@@ -629,7 +629,7 @@ describe('WorkerScanner Integration', () => {
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
 
-  it('allows holding a cart and canceling the held cart completely via tab ✕ button or banner', async () => {
+  it('allows holding a cart and canceling the held cart from the bottom bar (the tab has no ✕)', async () => {
     const showConfirmMock = vi.fn((msg, callback) => {
       if (callback) callback();
     });
@@ -677,11 +677,11 @@ describe('WorkerScanner Integration', () => {
     const holdCartBtn = screen.getByText('Hold Cart');
     fireEvent.click(holdCartBtn);
 
-    // After holding, held cart tab should appear with close button
+    // After holding, the held cart tab appears, without its own ✕
     await waitFor(() => {
-      const cancelHeldBtn = screen.getByTitle(/Cancel and discard/i);
-      expect(cancelHeldBtn).toBeInTheDocument();
+      expect(screen.getByTitle(/Switch to Hold/i)).toBeInTheDocument();
     });
+    expect(screen.queryByTitle(/Cancel and discard/i)).not.toBeInTheDocument();
 
     // Switch to held cart by clicking the tab
     const heldTabBtn = screen.getByTitle(/Switch to Hold/i);
