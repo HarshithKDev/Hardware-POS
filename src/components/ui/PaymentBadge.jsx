@@ -1,23 +1,27 @@
-import { Banknote, Smartphone, Store } from 'lucide-react';
-import Badge from './Badge';
+import { Banknote, QrCode, Split, Store } from 'lucide-react';
 
-// How a bill was paid: an icon plus a short word, so it reads at a glance and stays small
-// enough to sit on the same line as the amount on phones. Plain icons only (no payment
-// brand logos).
+// How a bill was paid: one small icon plus a short word, in a quiet neutral pill so it reads
+// at a glance next to the amount without competing with it. Only the icon carries the
+// method's colour. Every pill is the same width so a list of bills lines up.
+// Plain icons only (no payment brand logos).
 const KINDS = {
-  CASH: { tone: 'success', label: 'Cash', icons: [Banknote] },
-  UPI: { tone: 'accent', label: 'UPI', icons: [Smartphone] },
-  SPLIT: { tone: 'warning', label: 'Split', icons: [Banknote, Smartphone] },
-  SHOWROOM: { tone: 'neutral', label: 'Showroom', icons: [Store] },
+  CASH: { label: 'Cash', Icon: Banknote, color: 'var(--color-success)' },
+  UPI: { label: 'UPI', Icon: QrCode, color: 'var(--color-accent)' },
+  SPLIT: { label: 'Split', Icon: Split, color: 'var(--color-warning)', title: 'Split: part cash, part UPI' },
+  SHOWROOM: { label: 'Showroom', Icon: Store, color: 'var(--text-secondary)' },
 };
 
 export default function PaymentBadge({ method, className = '' }) {
   if (!method) return null;
-  const kind = KINDS[method] || { tone: 'neutral', label: method, icons: [] };
+  const kind = KINDS[method] || { label: method, Icon: null, color: 'var(--text-secondary)' };
+  const { Icon } = kind;
   return (
-    <Badge tone={kind.tone} className={`normal-case tracking-normal ${className}`} title={kind.label}>
-      {kind.icons.map((Icon, i) => <Icon key={i} className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />)}
+    <span
+      className={`inline-flex items-center justify-center gap-1.5 h-6 min-w-[4.5rem] px-2 rounded-md border border-[var(--border-medium)] bg-[var(--bg-tertiary)] text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap ${className}`}
+      title={kind.title || kind.label}
+    >
+      {Icon && <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={2} style={{ color: kind.color }} aria-hidden="true" />}
       <span>{kind.label}</span>
-    </Badge>
+    </span>
   );
 }
