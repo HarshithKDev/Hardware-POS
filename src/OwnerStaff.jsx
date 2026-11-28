@@ -5,10 +5,25 @@ import { supabase, provisioningClient } from './supabaseClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
 import { getWorkerEmail, getAdminEmail } from './constants';
+import { staffRoleFromTag, staffRoleLabel, staffTagForRole } from './services/staffRole';
 import { Spinner, LoadFailed } from './SharedUI';
 import { Trash2 } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass, Modal, Button, Input, TableSkeleton } from './components/ui';
+
+const ROLE_BADGE_COLORS = {
+  billable: { backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success)' },
+  helper: { backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' },
+  supervisor: { backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)' },
+};
+
+function StaffRoleBadge({ role, className = '' }) {
+  return (
+    <span className={`${className} text-[11px] font-bold uppercase tracking-wider rounded-sm`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
+      {staffRoleLabel(role)}
+    </span>
+  );
+}
 
 export default function OwnerStaff() {
   const { showAlert, showConfirm } = useApp();
@@ -16,7 +31,7 @@ export default function OwnerStaff() {
 
   const [newStaffName, setNewStaffName] = useState('');
   const [newStaffPassword, setNewStaffPassword] = useState('');
-  const [newStaffIsBillable, setNewStaffIsBillable] = useState("true");
+  const [newStaffRole, setNewStaffRole] = useState('billable');
   // Phones: the add form opens on demand so the staff list is visible first
   const [showAddForm, setShowAddForm] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -27,7 +42,7 @@ export default function OwnerStaff() {
   const handleResetStaff = () => {
     setNewStaffName('');
     setNewStaffPassword('');
-    setNewStaffIsBillable('true');
+    setNewStaffRole('billable');
   };
 
   const shopId = localStorage.getItem('shop_id');
@@ -46,7 +61,7 @@ export default function OwnerStaff() {
   });
 
   const addStaffMutation = useMutation({
-    mutationFn: async ({ name, password, isBillable }) => {
+    mutationFn: async ({ name, password, role }) => {
       const email = getWorkerEmail(name, shopId);
       const cleanName = name.trim();
 
@@ -93,7 +108,7 @@ export default function OwnerStaff() {
         id: userId,
         shop_id: shopId,
         name: cleanName,
-        password: isBillable ? 'SECURED_IN_AUTH:BILLABLE' : 'SECURED_IN_AUTH:NON_BILLABLE'
+        password: staffTagForRole(role)
       }]);
 
       if (dbError?.code === '23505') {
@@ -112,7 +127,7 @@ export default function OwnerStaff() {
         action_type: 'CREATE',
         barcode: 'STAFF',
         item_name: name.trim(),
-        changes: `Created Staff Account: ${name.trim()} (${isBillable ? 'Billable' : 'Non-Billable'})`,
+        changes: `Created Staff Account: ${name.trim()} (${staffRoleLabel(role)})`,
         performed_by: getPerformedBy()
       }]);
     },
@@ -120,7 +135,7 @@ export default function OwnerStaff() {
       queryClient.invalidateQueries({ queryKey: ['staff'] });
       setNewStaffName('');
       setNewStaffPassword('');
-      setNewStaffIsBillable("true");
+      setNewStaffRole('billable');
       showAlert(
         result?.reactivated
           ? `${result.name} is already on the staff list. Their login has been checked and now works with this password.`
@@ -195,7 +210,7 @@ export default function OwnerStaff() {
         return showAlert("Invalid Owner Password. Cannot add staff.", "Authentication Failed");
       }
 
-      addStaffMutation.mutate({ name: newStaffName, password: newStaffPassword, isBillable: newStaffIsBillable === "true" });
+      addStaffMutation.mutate({ name: newStaffName, password: newStaffPassword, role: newStaffRole });
       setShowPromptModal(false);
     } catch (err) {
       showAlert(err.message, "Error");
@@ -277,13 +292,14 @@ export default function OwnerStaff() {
             <div className="relative">
               <select
                 id="staff-type"
-                value={newStaffIsBillable}
-                onChange={(e) => setNewStaffIsBillable(e.target.value)}
+                value={newStaffRole}
+                onChange={(e) => setNewStaffRole(e.target.value)}
                 className="w-full h-10 px-3 text-sm focus:outline-none rounded-md appearance-none cursor-pointer"
                 style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
               >
-                <option value="true">Billable</option>
-                <option value="false">Non-Billable</option>
+                <option value="billable">Billable (billing counter)</option>
+                <option value="helper">Non-Billable (receive / move stock)</option>
+                <option value="supervisor">Supervisor (stock monitoring, no billing)</option>
               </select>
             </div>
           </div>
@@ -314,15 +330,7 @@ export default function OwnerStaff() {
               <div className="flex flex-col gap-1 min-w-0">
                 <span title={String(staff.name ?? '')} className="font-bold text-base truncate" style={{ color: 'var(--text-primary)' }}>{staff.name}</span>
                 <div>
-                  {staff.password?.includes('NON_BILLABLE') ? (
-                    <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-sm inline-block" style={{ backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
-                      Non-Billable
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-sm inline-block" style={{ backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success)' }}>
-                      Billable
-                    </span>
-                  )}
+                  <StaffRoleBadge role={staffRoleFromTag(staff.password)} className="px-2 py-0.5 inline-block" />
                 </div>
               </div>
               <button
@@ -357,15 +365,7 @@ export default function OwnerStaff() {
               <tr key={staff.id} className="transition-colors hover:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                 <td className="p-4 text-sm font-medium text-center" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>{staff.name}</td>
                 <td className="p-4 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                  {staff.password?.includes('NON_BILLABLE') ? (
-                    <span className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider rounded-sm" style={{ backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
-                      Non-Billable
-                    </span>
-                  ) : (
-                    <span className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider rounded-sm" style={{ backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success)' }}>
-                      Billable
-                    </span>
-                  )}
+                  <StaffRoleBadge role={staffRoleFromTag(staff.password)} className="px-2 py-1" />
                 </td>
                 <td className="p-4 text-center">
                   {/* Same look as every other delete button in the app */}
