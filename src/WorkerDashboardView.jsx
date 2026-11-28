@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useEffect, forwardRef } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from './supabaseClient';
-import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from './AppContext';
 import { PageLoader, EmptyState, LoadFailed } from './SharedUI';
@@ -12,7 +12,7 @@ import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE,
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
-import { buttonClass, useSort, SortControl } from './components/ui';
+import { buttonClass, useSort, SortControl, SortTh } from './components/ui';
 
 export default function WorkerDashboardView({ isBillable = true, staffRole = null }) {
   const isSupervisor = staffRole === 'supervisor';
@@ -23,6 +23,13 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   const [debouncedSearch, setDebouncedSearch] = useSessionState(`pos_worker_dash_debounced_${shopId}`, () => inventorySearch || '');
   const [selectedCategory, setSelectedCategory] = useSessionState(`pos_worker_dash_cat_${shopId}`, 'ALL');
   const [selectedSubcategory, setSelectedSubcategory] = useSessionState(`pos_worker_dash_subcat_${shopId}`, 'ALL');
+  // Order of the stock list (column + direction), e.g. 'barcode-asc', 'storestock-desc'
+  const [sortOption, setSortOption] = useSessionState(`pos_worker_dash_sort_${shopId}`, 'barcode-asc');
+  const listSort = { key: sortOption.replace(/-(asc|desc)$/, ''), dir: sortOption.endsWith('-desc') ? 'desc' : 'asc' };
+  const setListSort = ({ key, dir }) => setSortOption(`${key || 'barcode'}-${dir || 'asc'}`);
+  const toggleListSort = (key) => setListSort(listSort.key === key
+    ? { key, dir: listSort.dir === 'asc' ? 'desc' : 'asc' }
+    : { key, dir: 'asc' });
   const [lowStockModal, setLowStockModal] = useState({ isOpen: false, type: null });
   const lowStockModalRef = useDialogFocus(lowStockModal.isOpen);
 
@@ -31,11 +38,13 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
     setDebouncedSearch('');
     setSelectedCategory('ALL');
     setSelectedSubcategory('ALL');
+    setSortOption('barcode-asc');
     try {
       window.sessionStorage.removeItem(`pos_worker_dash_search_${shopId}`);
       window.sessionStorage.removeItem(`pos_worker_dash_debounced_${shopId}`);
       window.sessionStorage.removeItem(`pos_worker_dash_cat_${shopId}`);
       window.sessionStorage.removeItem(`pos_worker_dash_subcat_${shopId}`);
+      window.sessionStorage.removeItem(`pos_worker_dash_sort_${shopId}`);
     } catch (e) {}
   };
 
@@ -419,7 +428,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
     hasNextPage,
     isFetchingNextPage
   } = useInfiniteQuery({
-    queryKey: ['workerInventory', shopId, debouncedSearch, selectedCategory, selectedSubcategory],
+    queryKey: ['workerInventory', shopId, debouncedSearch, selectedCategory, selectedSubcategory, sortOption],
     queryFn: async ({ pageParam = 0 }) => {
       const from = pageParam * INV_PER_PAGE;
 
@@ -431,7 +440,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           search: debouncedSearch.trim(),
           category: selectedCategory !== 'ALL' ? selectedCategory : undefined,
           subcategory: selectedSubcategory !== 'ALL' ? selectedSubcategory : undefined,
-          sortOption: 'barcode-asc',
+          sortOption,
           status: 'active'
         });
         if (localRes && (localRes.data?.length > 0 || from > 0 || (localRes.totalCount === 0 && (debouncedSearch.trim() || selectedCategory !== 'ALL' || selectedSubcategory !== 'ALL')))) {
@@ -457,7 +466,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         if (selectedSubcategory && selectedSubcategory !== 'ALL') {
           query = query.eq('sub_category', selectedSubcategory);
         }
-        query = query.order('barcode', { ascending: true });
+        const SERVER_SORT_COLUMNS = { barcode: 'barcode', name: 'name', price: 'price', storestock: 'stock_store', whsestock: 'stock_warehouse' };
+        query = query.order(SERVER_SORT_COLUMNS[listSort.key] || 'barcode', { ascending: listSort.dir !== 'desc' });
 
         const { data, count, error } = await query.range(from, from + INV_PER_PAGE - 1);
         if (error) throw error;
@@ -470,6 +480,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
     staleTime: STALE_TIME_5MIN,
+    // Keep showing the current rows while a new order / filter loads (no blank flash)
+    placeholderData: keepPreviousData,
   });
 
   const paginatedInventory = useMemo(() => inventoryData?.pages.flatMap(page => page.items) || [], [inventoryData]);
@@ -579,18 +591,21 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
     // Supervisor: one tile on top, the two low-stock boxes side by side below it
     : (isSupervisor ? 'col-span-1 lg:col-span-(--span)' : 'col-span-1 sm:col-span-full lg:col-span-(--span)');
 
+  const headStyle = { backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' };
   const fixedHeaderContent = useCallback(() => (
     <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
-      <th className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={{ backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>Barcode</th>
-      <th className="p-2 md:p-3 w-[12%] md:w-auto align-middle" style={{ backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>Batch</th>
-      <th className={`p-2 md:p-3 ${isWarehouseDisabled ? 'w-[45%]' : 'w-[35%]'} md:w-auto align-middle`} style={{ backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>Name</th>
-      <th className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={{ backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>MRP</th>
+      <SortTh label="Barcode" sortKey="barcode" sort={listSort} onSort={toggleListSort} className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={headStyle} />
+      <th className="p-2 md:p-3 w-[12%] md:w-auto align-middle" style={headStyle}>Batch</th>
+      <SortTh label="Name" sortKey="name" sort={listSort} onSort={toggleListSort} className={`p-2 md:p-3 ${isWarehouseDisabled ? 'w-[45%]' : 'w-[35%]'} md:w-auto align-middle`} style={headStyle} />
+      <SortTh label="MRP" sortKey="price" sort={listSort} onSort={toggleListSort} className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={headStyle} />
       {!isWarehouseDisabled && (
-        <th className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={{ backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>Warehouse</th>
+        <SortTh label="Warehouse" sortKey="whsestock" sort={listSort} onSort={toggleListSort} className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={headStyle} />
       )}
-      <th className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>{isWarehouseDisabled ? 'Stock' : 'Store'}</th>
+      <SortTh label={isWarehouseDisabled ? 'Stock' : 'Store'} sortKey="storestock" sort={listSort} onSort={toggleListSort} className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={{ ...headStyle, borderRight: undefined }} />
     </tr>
-  ), [isWarehouseDisabled]);
+  // listSort / toggleListSort come from sortOption
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [isWarehouseDisabled, sortOption]);
 
   return (
     <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-xl border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
@@ -694,6 +709,22 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           </select>
         </div>
       </div>
+
+      {/* Phones: the list has no column headers to tap, so the order is picked here */}
+      {isPhone && (
+        <SortControl
+          className="mb-2.5"
+          options={[
+            { key: 'barcode', label: 'Barcode', textual: true },
+            { key: 'name', label: 'Name', textual: true },
+            { key: 'price', label: 'MRP', dir: 'asc' },
+            ...(isWarehouseDisabled ? [] : [{ key: 'whsestock', label: 'Warehouse qty', dir: 'asc' }]),
+            { key: 'storestock', label: isWarehouseDisabled ? 'Stock qty' : 'Store qty', dir: 'asc' },
+          ]}
+          sort={listSort}
+          onChange={setListSort}
+        />
+      )}
 
       <div 
         className="flex-1 overflow-hidden min-h-0 max-md:min-h-[60vh] max-md:supports-[height:100dvh]:min-h-[60dvh] rounded-lg border border-[var(--border-light)] relative" 
