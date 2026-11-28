@@ -5,7 +5,7 @@ import { useApp } from './AppContext';
 import { EXPENSES_CHANGED_EVENT } from './services/liveRefresh';
 import { generateId, formatDateTime, formatINR } from './utils';
 import { Receipt, Plus, CheckCircle, Trash2 } from 'lucide-react';
-import { Modal, Button, buttonClass, useSort, SortTh, TableSkeleton } from './components/ui';
+import { Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton } from './components/ui';
 
 const EXPENSE_SORT = {
   date: (e) => new Date(e.created_at).getTime() || 0,
@@ -14,6 +14,13 @@ const EXPENSE_SORT = {
   amount: (e) => Number(e.amount) || 0,
   by: { get: (e) => e.recorded_by || '', textual: true },
 };
+const EXPENSE_SORT_OPTIONS = [
+  { key: 'date', label: 'Date' },
+  { key: 'amount', label: 'Amount' },
+  { key: 'reason', label: 'Description', textual: true },
+  { key: 'staff', label: 'Staff / Category', textual: true },
+  { key: 'by', label: 'Recorded by', textual: true },
+];
 import PageTitleReset from './components/PageTitleReset';
 import { LoadFailed } from './SharedUI';
 import { useLatest } from './hooks/useLatest';
@@ -329,7 +336,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
   };
 
   const totalExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-  const { sorted: sortedExpenses, sort: expSort, toggleSort: toggleExpSort } = useSort(expenses, EXPENSE_SORT);
+  const { sorted: sortedExpenses, sort: expSort, toggleSort: toggleExpSort, setSort: setExpSort } = useSort(expenses, EXPENSE_SORT);
   return (
     <div className="h-full flex flex-col relative w-full animate-fade-in">
       {/* Header */}
@@ -388,9 +395,17 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
           </div>
         ) : (
           <>
+            {/* Mobile: no column headers to tap, so the order is picked here */}
+            <SortControl
+              className="md:hidden mb-3 shrink-0"
+              options={EXPENSE_SORT_OPTIONS}
+              sort={expSort}
+              onChange={setExpSort}
+              defaultLabel="Newest first"
+            />
             {/* Mobile Card List */}
             <div className="md:hidden flex-1 overflow-y-auto space-y-3">
-              {expenses.map((exp) => {
+              {sortedExpenses.map((exp) => {
                 const totalAmt = Number(exp.amount) || 0;
 
                 return (

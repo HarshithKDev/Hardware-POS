@@ -19,7 +19,7 @@ import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
 import { billPaymentSplit } from './services/dayClosing';
 import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
-import { buttonClass, useSort, SortTh } from './components/ui';
+import { buttonClass, useSort, SortTh, SortControl } from './components/ui';
 import { isMissingFunctionError } from './services/posRpc';
 import {
   billPoints, lineFigures, isScrewItem, resolveSelection, hourlyBuckets, dailyBuckets, compactINR,
@@ -32,6 +32,13 @@ const PROFIT_SORT = {
   revenue: (i) => Number(i.lineRev) || 0,
   profit: (i) => Number(i.lineProfit) || 0,
 };
+const PROFIT_SORT_OPTIONS = [
+  { key: 'profit', label: 'Profit' },
+  { key: 'revenue', label: 'Sold for' },
+  { key: 'cost', label: 'Cost' },
+  { key: 'qty', label: 'Quantity' },
+  { key: 'name', label: 'Item name', textual: true },
+];
 const DEAD_STOCK_SORT = {
   barcode: { get: (i) => String(i.barcode || ''), textual: true },
   category: { get: (i) => `${i.category || '~'} ${i.sub_category || '~'} ${i.name || ''}`, textual: true },
@@ -1198,7 +1205,7 @@ export default function OwnerStats({ isActive }) {
   }, [activeModal]);
 
   // Click-to-sort for the Profit and Dead stock tables (must run before the early returns below)
-  const { sorted: sortedSalesDetails, sort: profitSort, toggleSort: toggleProfitSort } = useSort(salesData?.tfSalesDetails, PROFIT_SORT);
+  const { sorted: sortedSalesDetails, sort: profitSort, toggleSort: toggleProfitSort, setSort: setProfitSort } = useSort(salesData?.tfSalesDetails, PROFIT_SORT);
   const { sorted: sortedDeadStock, sort: deadSort, toggleSort: toggleDeadSort, setSort: setDeadSort } = useSort(invData?.deadStockItems, DEAD_STOCK_SORT);
   // Keyboard focus moves into the breakdown window and back to the card when it closes
   const statsModalRef = useDialogFocus(Boolean(activeModal));
@@ -1478,12 +1485,20 @@ export default function OwnerStats({ isActive }) {
                   <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll">
                     {/* MOBILE PROFIT CARD LIST */}
                     <div className="block md:hidden divide-y divide-[var(--border-medium)] p-2.5 space-y-2">
+                      {tfSalesDetails.length > 1 && (
+                        <SortControl
+                          options={PROFIT_SORT_OPTIONS}
+                          sort={profitSort}
+                          onChange={setProfitSort}
+                          defaultLabel="Default order"
+                        />
+                      )}
                       {tfSalesDetails.length === 0 ? (
                         <div className="h-48 flex items-center justify-center text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>
                           No sales recorded.
                         </div>
                       ) : (
-                        tfSalesDetails.map((item, idx) => (
+                        sortedSalesDetails.map((item, idx) => (
                           <div key={idx} className="p-3 bg-[var(--bg-primary)] rounded-lg border border-[var(--border-light)] shadow-sm space-y-2">
                             <div className="flex items-start justify-between gap-2">
                               <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">{item.name}</span>
@@ -1550,22 +1565,21 @@ export default function OwnerStats({ isActive }) {
                 const listName = isDead ? 'dead stock' : 'low stock';
                 const sortState = isDead ? deadSort : lowSort;
                 const setSortState = isDead ? setDeadSort : setLowSort;
-                const defaultSort = isDead ? 'value:desc' : 'name:asc';
                 const options = isDead ? [
-                  ['value:desc', 'Sort: Capital tied up (high first)'],
-                  ['value:asc', 'Sort: Capital tied up (low first)'],
-                  ['qty:desc', 'Sort: Locked qty (high first)'],
-                  ['category:asc', 'Sort: Category A–Z'],
-                  ['name:asc', 'Sort: Name A–Z'],
-                  ['barcode:asc', 'Sort: Barcode'],
+                  { key: 'value', label: 'Capital tied up' },
+                  { key: 'qty', label: 'Locked qty' },
+                  { key: 'name', label: 'Name', textual: true },
+                  { key: 'category', label: 'Category', textual: true },
+                  { key: 'barcode', label: 'Barcode', textual: true },
                 ] : [
-                  ['name:asc', 'Sort: Name A–Z'],
-                  ['shortfall:desc', 'Sort: Furthest below minimum'],
-                  ['qty:asc', 'Sort: Current qty (low first)'],
-                  ['category:asc', 'Sort: Category A–Z'],
-                  ['barcode:asc', 'Sort: Barcode'],
+                  { key: 'name', label: 'Name', textual: true },
+                  { key: 'shortfall', label: 'Below minimum by' },
+                  { key: 'qty', label: 'Current qty', dir: 'asc' },
+                  { key: 'category', label: 'Category', textual: true },
+                  { key: 'barcode', label: 'Barcode', textual: true },
                 ];
-                const current = sortState.key ? `${sortState.key}:${sortState.dir}` : defaultSort;
+                const defaultSort = isDead ? { key: 'value', dir: 'desc' } : { key: 'name', dir: 'asc' };
+                const current = sortState.key ? sortState : defaultSort;
                 const shown = isDead ? filteredDeadStock : filteredLowStock;
                 return (
                 <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 md:flex md:items-center gap-2 border-b border-[var(--border-medium)]">
@@ -1592,18 +1606,13 @@ export default function OwnerStats({ isActive }) {
                     <option value="">All Sub Cat</option>
                     {stockSubOptions.map(sc => <option key={sc} value={sc}>{sc}</option>)}
                   </select>
-                  <select
-                    value={current}
-                    onChange={(e) => { const [key, dir] = e.target.value.split(':'); setSortState({ key, dir }); }}
-                    className="col-span-2 w-full md:w-60 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
-                    style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
-                    aria-label={`Sort ${listName}`}
-                  >
-                    {options.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-                    {!options.some(([v]) => v === current) && (
-                      <option value={current}>Sort: custom (from the table)</option>
-                    )}
-                  </select>
+                  <SortControl
+                    options={options}
+                    sort={current}
+                    onChange={setSortState}
+                    label="Sort"
+                    className="col-span-2 w-full md:w-80"
+                  />
                   <span className="col-span-2 md:ml-auto text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                     {shown.length} {shown.length === 1 ? 'item' : 'items'}{isDead ? ` • ₹${formatINR(filteredDeadValue, 2)}` : ''}
                   </span>

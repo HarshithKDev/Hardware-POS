@@ -64,3 +64,51 @@ export function SortTh({ label, sortKey, sort, onSort, className = '', align = '
     </th>
   );
 }
+
+/**
+ * Sort picker for phones (and anywhere a list has no clickable column headers): choose what
+ * to sort by, and flip between ascending and descending with the button next to it.
+ *   <SortControl options={[{ key: 'name', label: 'Name' }, …]} sort={sort} onChange={setSort} />
+ * options[].textual: text column (starts A→Z); others start highest first.
+ * defaultLabel: shows a "default order" choice (sort.key null) with that label.
+ */
+export function SortControl({ options, sort, onChange, defaultLabel = null, label = 'Sort', className = '', selectClassName = '' }) {
+  const key = sort?.key || '';
+  const dir = sort?.dir === 'asc' ? 'asc' : 'desc';
+  const current = options.find(o => o.key === key);
+  const textual = Boolean(current?.textual);
+  const dirLabel = dir === 'asc'
+    ? (textual ? 'A → Z' : 'Low → High')
+    : (textual ? 'Z → A' : 'High → Low');
+  const fieldStyle = { border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' };
+  return (
+    <div className={`flex items-center gap-2 min-w-0 ${className}`}>
+      <select
+        value={key}
+        onChange={(e) => {
+          const nextKey = e.target.value || null;
+          const opt = options.find(o => o.key === nextKey);
+          onChange({ key: nextKey, dir: nextKey ? (opt?.dir || (opt?.textual ? 'asc' : 'desc')) : dir });
+        }}
+        className={`flex-1 min-w-0 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate ${selectClassName}`}
+        style={fieldStyle}
+        aria-label={`${label} by`}
+      >
+        {defaultLabel !== null && <option value="">{`${label}: ${defaultLabel}`}</option>}
+        {options.map(o => <option key={o.key} value={o.key}>{`${label}: ${o.label}`}</option>)}
+      </select>
+      <button
+        type="button"
+        onClick={() => key && onChange({ key, dir: dir === 'asc' ? 'desc' : 'asc' })}
+        disabled={!key}
+        className="shrink-0 h-11 md:h-10 px-3 inline-flex items-center gap-1.5 text-sm font-semibold rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        style={fieldStyle}
+        aria-label={key ? `${dir === 'asc' ? 'Ascending' : 'Descending'} (${dirLabel}). Tap to reverse the order` : 'Choose what to sort by first'}
+        title={key ? 'Reverse the order' : undefined}
+      >
+        <span aria-hidden="true" className="text-[var(--color-accent)]">{dir === 'asc' ? '▲' : '▼'}</span>
+        <span className="whitespace-nowrap">{key ? dirLabel : 'Order'}</span>
+      </button>
+    </div>
+  );
+}

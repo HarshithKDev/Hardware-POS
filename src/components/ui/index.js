@@ -5,6 +5,6 @@ export { default as Modal } from './Modal';
 export { default as Badge } from './Badge';
 export { table } from './table';
 export { default as DateField, formatDayLabel } from './DateField';
-export { useSort, SortTh } from './sort';
+export { useSort, SortTh, SortControl } from './sort';
 export { TableSkeleton } from './Skeleton';
 export { default as PaymentBadge } from './PaymentBadge';

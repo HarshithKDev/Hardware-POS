@@ -10,6 +10,9 @@ import useScanFlash, { scanFlashClass } from './useScanFlash';
 const CartMobileView = React.memo(function CartMobileView({ 
   activeTab, 
   onUpdateQuantity, 
+  onCustomPriceChange,
+  onCustomTotalChange,
+  onCustomPriceBlur,
   onRemoveItem,
   onCancelHeldCart,
   onBackToLocal
@@ -108,7 +111,15 @@ const CartMobileView = React.memo(function CartMobileView({
 
   return cart.map((item) => {
     const safeQty = item.quantity === '' ? 0 : Number(item.quantity);
+    const billableQty = item.billableQuantity !== undefined && item.billableQuantity !== '' ? Number(item.billableQuantity) : safeQty;
     const sellPrice = item.customPriceInput !== undefined && item.customPriceInput !== '' ? Number(item.customPriceInput) : Number(item.price || 0);
+    const isScrewItem = Boolean(item.is_screw || item.barcode === 'SCREWS');
+    const itemMsp = Number(item.msp_price) || Number(item.msp) || Number(item.cost_price) || 0;
+    const isItemBelowMsp = !isScrewItem && activeTab === 'checkout' && itemMsp > 0 && sellPrice < itemMsp;
+    const isLooseKgUnit = Boolean(item.is_loose_item && ['KG', 'KGS', 'GRAMS', 'GRAM', 'G', 'GM'].includes(String(item.unit || '').toUpperCase()));
+    const canEditPrice = activeTab === 'checkout' && typeof onCustomPriceChange === 'function' && typeof onCustomPriceBlur === 'function';
+    const canEditTotal = activeTab === 'checkout' && typeof onCustomTotalChange === 'function' && typeof onCustomPriceBlur === 'function';
+    const blurOnEnter = (e) => { if (e.key === 'Enter') e.currentTarget.blur(); };
     return (
       <div key={item.id} className={`p-4 flex flex-col gap-3 animate-fade-in ${scanFlashClass(scanFlash, item.id)}`} style={{ borderBottom: '1px solid var(--border-light)' }}>
         <div className="flex justify-between items-start">
@@ -129,8 +140,8 @@ const CartMobileView = React.memo(function CartMobileView({
               </p>
             )}
           </div>
-          {activeTab === 'checkout' && (
-            <p className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>₹{formatINR((sellPrice * safeQty), 2)}</p>
+          {activeTab === 'checkout' && !canEditTotal && (
+            <p className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>₹{formatINR((sellPrice * billableQty), 2)}</p>
           )}
         </div>
         <div className="flex justify-between items-center mt-1 pt-3" style={{ borderTop: '1px solid var(--border-light)' }}>
@@ -275,6 +286,67 @@ const CartMobileView = React.memo(function CartMobileView({
             </div>
           )}
         </div>
+        {(canEditPrice || canEditTotal) && (
+          <div className="grid grid-cols-2 gap-3">
+            {canEditPrice && !isScrewItem ? (
+              <div className="flex flex-col gap-1 min-w-0">
+                <span aria-hidden="true" className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                  Price (₹){isLooseKgUnit ? ' / kg' : ''}
+                </span>
+                <span className="relative flex items-center">
+                  <span className="absolute left-3 text-xs font-bold pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>₹</span>
+                  <input
+                    type="number" inputMode="decimal"
+                    step="0.01"
+                    min={itemMsp > 0 ? itemMsp : 0}
+                    value={item.customPriceInput !== undefined ? (typeof item.customPriceInput === 'number' ? item.customPriceInput.toFixed(2) : item.customPriceInput) : Number(item.price || 0).toFixed(2)}
+                    onChange={(e) => onCustomPriceChange(item.id, e.target.value)}
+                    onBlur={() => onCustomPriceBlur(item.id)}
+                    onKeyDown={blurOnEnter}
+                    onFocus={(e) => e.currentTarget.select()}
+                    placeholder="0.00"
+                    className="w-full h-11 pl-6 pr-2 text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] focus:ring-1 focus:ring-[var(--color-accent)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    style={{
+                      border: isItemBelowMsp ? '1px solid var(--color-error)' : '1px solid var(--border-medium)',
+                      color: isItemBelowMsp ? 'var(--color-error)' : 'var(--text-primary)'
+                    }}
+                    aria-label={`${item.name} price`}
+                  />
+                </span>
+                {isItemBelowMsp && (
+                  <span className="text-xs font-bold leading-none" style={{ color: 'var(--color-error)' }}>Min: ₹{formatINR(itemMsp, 2)}</span>
+                )}
+              </div>
+            ) : <span aria-hidden="true" />}
+            {canEditTotal && (
+              <div className="flex flex-col gap-1 min-w-0">
+                <span aria-hidden="true" className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Total (₹)</span>
+                <span className="relative flex items-center">
+                  <span className="absolute left-3 text-xs font-bold pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>₹</span>
+                  <input
+                    type="number" inputMode="decimal"
+                    step="0.01"
+                    value={item.customTotalInput !== undefined ? item.customTotalInput : (sellPrice * billableQty).toFixed(2)}
+                    onChange={(e) => onCustomTotalChange(item.id, e.target.value, billableQty)}
+                    onBlur={() => onCustomPriceBlur(item.id)}
+                    onKeyDown={blurOnEnter}
+                    onFocus={(e) => e.currentTarget.select()}
+                    placeholder="0.00"
+                    className="w-full h-11 pl-6 pr-2 text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] focus:ring-1 focus:ring-[var(--color-accent)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    style={{
+                      border: isItemBelowMsp ? '1px solid var(--color-error)' : '1px solid var(--border-medium)',
+                      color: 'var(--text-primary)'
+                    }}
+                    aria-label={`${item.name} total`}
+                  />
+                </span>
+                {safeQty !== billableQty && (
+                  <span className="text-xs text-[var(--text-tertiary)] leading-none">Billed: {billableQty} {item.unit}</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   });
