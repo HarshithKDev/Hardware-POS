@@ -2366,27 +2366,6 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     <span>{pc.worker_name}'s Cart</span>
                     <span className={`${isActive ? 'bg-white/20' : 'bg-[var(--bg-hover)]'} px-1.5 rounded-full text-xs`}>{pc.items?.length || 0}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      showConfirm(
-                        `Discard ${pc.worker_name}'s Cart?`,
-                        () => handleDiscardPendingCart(pc.id),
-                        'Discard Cart',
-                        'Discard',
-                        'Keep Cart',
-                        true
-                      );
-                    }}
-                    className="px-2 py-1.5 transition-colors opacity-70 hover:opacity-100 hover:text-[var(--color-error)] focus:outline-none"
-                    title={`Discard ${pc.worker_name}'s Cart`}
-                    aria-label={`Discard ${pc.worker_name}'s Cart`}
-                  >
-                    <svg className="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
                 </div>
               );
             })}
@@ -2558,6 +2537,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             onCustomPriceBlurGroup={handleCustomPriceBlurGroup}
             onRemoveItem={handleRemoveItem}
             onCancelHeldCart={() => handleCancelHeldCart(activeCartTab)}
+            onDiscardWorkerCart={() => showConfirm('Discard this worker cart?', () => handleDiscardPendingCart(activeCartTab), 'Discard Cart', 'Discard', 'Keep Cart', true)}
             onBackToLocal={() => switchCartTab('local')}
           />
         </div>
@@ -2594,6 +2574,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             onCustomPriceBlur={applyCustomPriceBlur}
             onRemoveItem={handleRemoveItem}
             onCancelHeldCart={() => handleCancelHeldCart(activeCartTab)}
+            onDiscardWorkerCart={() => showConfirm('Discard this worker cart?', () => handleDiscardPendingCart(activeCartTab), 'Discard Cart', 'Discard', 'Keep Cart', true)}
             onBackToLocal={() => switchCartTab('local')}
           />
         </div>

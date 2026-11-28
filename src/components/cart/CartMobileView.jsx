@@ -15,29 +15,31 @@ const CartMobileView = React.memo(function CartMobileView({
   onCustomPriceBlur,
   onRemoveItem,
   onCancelHeldCart,
+  onDiscardWorkerCart,
   onBackToLocal
 }) {
   const { cart, activeCartTab, cancelHeldCart, switchCartTab } = useCart();
   const { userRole } = useApp();
   const scanFlash = useScanFlash(cart, activeCartTab);
   if (cart.length === 0) {
-    if (activeCartTab && activeCartTab.startsWith('held_')) {
+    const isWorkerCart = Boolean(activeCartTab && activeCartTab !== 'local' && !activeCartTab.startsWith('held_') && onDiscardWorkerCart);
+    if (activeCartTab && (activeCartTab.startsWith('held_') || isWorkerCart)) {
       return (
         <div className="p-8 h-full min-h-full text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
           </div>
-          <p className="text-base font-bold mb-1" style={{ color: 'var(--text-primary)' }}>This Held Cart is Empty</p>
-          <p className="text-xs mb-4" style={{ color: 'var(--text-tertiary)' }}>All items have been removed from this held cart.</p>
+          <p className="text-base font-bold mb-1" style={{ color: 'var(--text-primary)' }}>{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
+          <p className="text-xs mb-4" style={{ color: 'var(--text-tertiary)' }}>{isWorkerCart ? 'All items have been removed from this worker cart.' : 'All items have been removed from this held cart.'}</p>
           <div className="flex flex-col w-full gap-2">
             <button
               type="button"
-              onClick={() => onCancelHeldCart ? onCancelHeldCart(activeCartTab) : cancelHeldCart(activeCartTab)}
+              onClick={() => isWorkerCart ? onDiscardWorkerCart() : (onCancelHeldCart ? onCancelHeldCart(activeCartTab) : cancelHeldCart(activeCartTab))}
               className="w-full py-3 text-sm font-bold rounded-md text-white transition-opacity hover:opacity-90 shadow-sm flex items-center justify-center gap-2"
               style={{ backgroundColor: 'var(--color-error-solid)' }}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-              Cancel & Delete Held Cart
+              {isWorkerCart ? 'Discard Worker Cart' : 'Cancel & Delete Held Cart'}
             </button>
             <button
               type="button"
