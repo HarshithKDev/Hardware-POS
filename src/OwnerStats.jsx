@@ -646,16 +646,6 @@ function DashboardDateFilter({
                   {monthName}
                 </span>
                 <div className="flex items-center gap-1">
-                  {activeTab === 'date' && !isTodaySelected && (
-                    <button
-                      type="button"
-                      onClick={handleSelectToday}
-                      className="px-2 py-1 rounded text-xs font-semibold hover:bg-[var(--bg-tertiary)] cursor-pointer"
-                      style={{ color: 'var(--color-accent)' }}
-                    >
-                      Today
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={prevMonth}
