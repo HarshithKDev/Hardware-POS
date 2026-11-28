@@ -454,6 +454,8 @@ const applySort = (items, sortOption) => {
     const getStore = (item) => (item.batches?.length ? item.batches.filter(b => b.is_active !== false).reduce((sum, batch) => sum + Number(batch.stock_store), 0) : Number(item.stock_store || 0));
     return getStore(b) - getStore(a);
   });
+  else if (sortOption === 'price-asc') items.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  else if (sortOption === 'price-desc') items.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   else items.sort((a, b) => compareBarcodes(a.barcode, b.barcode));
 };
 

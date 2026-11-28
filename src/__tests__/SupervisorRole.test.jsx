@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import '@testing-library/jest-dom';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -113,5 +113,30 @@ describe('supervisor screens', () => {
     workerTag = null; // the type could not be read from the server
     renderAt('/terminal/checkout');
     expect(await screen.findByText('Access Denied')).toBeInTheDocument();
+  });
+});
+
+describe('staff dashboard stock list order', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem('shop_id', 'shop-1');
+    workerTag = 'SECURED_IN_AUTH:NON_BILLABLE:SUPERVISOR';
+  });
+
+  it('sorts by a column header, ascending then descending', async () => {
+    const db = await import('../services/db');
+    db.getInventoryByQuery.mockImplementation(async () => ({
+      data: [{ id: '1', barcode: '1001', name: 'Mirror', price: 500, stock_store: 4, stock_warehouse: 2 }],
+      totalCount: 1,
+    }));
+    renderAt('/terminal/dashboard');
+    const mrp = await screen.findByTitle('Sort by MRP');
+    fireEvent.click(mrp);
+    await waitFor(() => expect(db.getInventoryByQuery).toHaveBeenCalledWith(expect.objectContaining({ sortOption: 'price-asc' })));
+    fireEvent.click(await screen.findByTitle('Sort by MRP'));
+    await waitFor(() => expect(db.getInventoryByQuery).toHaveBeenCalledWith(expect.objectContaining({ sortOption: 'price-desc' })));
+    fireEvent.click(await screen.findByTitle('Sort by Store'));
+    await waitFor(() => expect(db.getInventoryByQuery).toHaveBeenCalledWith(expect.objectContaining({ sortOption: 'storestock-asc' })));
   });
 });
