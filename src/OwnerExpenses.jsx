@@ -391,7 +391,6 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
               No expenses recorded yet.
             </p>
-            <Button variant="primary" className="mt-4" onClick={() => setIsModalOpen(true)}>Add Expense</Button>
           </div>
         ) : (
           <>
