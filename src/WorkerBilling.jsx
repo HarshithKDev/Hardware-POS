@@ -38,7 +38,7 @@ const DENIED_MESSAGES = {
   'print-barcode': 'Print Barcodes is available for billable and supervisor accounts.',
   receive: 'Receiving stock is only available for non-billable helper accounts.',
   transfer: 'Moving stock is only available for non-billable helper accounts.',
-  lookup: 'Item Lookup is available for helper and supervisor accounts.',
+  lookup: 'Item Lookup is only available for non-billable helper accounts.',
   scanner: 'Scanner is only available for non-billable helper accounts.',
 };
 

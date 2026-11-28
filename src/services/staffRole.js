@@ -27,7 +27,7 @@ export function staffRoleLabel(role) {
 
 /** Staff screens (tab keys under /terminal) in each account type's bottom bar. */
 export function staffTabsForRole(role, { isWarehouseDisabled = false } = {}) {
-  if (role === 'supervisor') return ['dashboard', 'lookup', 'print-barcode'];
+  if (role === 'supervisor') return ['dashboard', 'print-barcode'];
   if (role === 'helper') return ['dashboard', 'receive', ...(isWarehouseDisabled ? [] : ['transfer']), 'lookup', 'scanner'];
   return ['dashboard', 'checkout', 'sales', 'print-barcode', 'expenses', 'screw-boxes'];
 }
