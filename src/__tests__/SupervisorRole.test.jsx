@@ -1,0 +1,117 @@
+import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@testing-library/jest-dom';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  staffRoleFromTag, staffTagForRole, staffTabsForRole, staffAllowedTabs, STAFF_ROLES,
+} from '../services/staffRole';
+
+describe('staff account types', () => {
+  it('reads the account type from the staff tag', () => {
+    expect(staffRoleFromTag('SECURED_IN_AUTH:BILLABLE')).toBe('billable');
+    expect(staffRoleFromTag('SECURED_IN_AUTH:NON_BILLABLE')).toBe('helper');
+    expect(staffRoleFromTag('SECURED_IN_AUTH:NON_BILLABLE:SUPERVISOR')).toBe('supervisor');
+    expect(staffRoleFromTag(undefined)).toBe('billable');
+    expect(staffRoleFromTag(staffTagForRole('supervisor'))).toBe('supervisor');
+  });
+
+  it("keeps NON_BILLABLE in the supervisor tag so the database refuses sales", () => {
+    expect(STAFF_ROLES.supervisor.tag).toContain('NON_BILLABLE');
+  });
+
+  it('gives the supervisor stock pages only: no billing, receiving or moving stock', () => {
+    const tabs = staffAllowedTabs('supervisor');
+    expect(tabs).toEqual(['dashboard', 'lookup', 'print-barcode']);
+    ['checkout', 'sales', 'expenses', 'receive', 'transfer', 'screw-boxes', 'scanner'].forEach(t => expect(tabs).not.toContain(t));
+  });
+
+  it('keeps the other account types as before', () => {
+    expect(staffTabsForRole('billable')).toEqual(['dashboard', 'checkout', 'sales', 'print-barcode', 'expenses', 'screw-boxes']);
+    expect(staffAllowedTabs('billable')).toEqual(expect.arrayContaining(['receive', 'transfer']));
+    expect(staffAllowedTabs('billable', { isWarehouseDisabled: true })).not.toContain('transfer');
+    expect(staffTabsForRole('helper')).toEqual(['dashboard', 'receive', 'transfer', 'lookup', 'scanner']);
+  });
+});
+
+// ---- The staff screens for a supervisor ----
+let workerTag = 'SECURED_IN_AUTH:NON_BILLABLE:SUPERVISOR';
+vi.mock('../supabaseClient', () => ({
+  supabase: {
+    from: () => {
+      const b = {
+        select: () => b, eq: () => b, lt: () => b, order: () => b, ilike: () => b, or: () => b, in: () => b,
+        range: () => Promise.resolve({ data: [], count: 0, error: null }),
+        maybeSingle: () => Promise.resolve({ data: workerTag ? { password: workerTag } : null, error: null }),
+        then: (resolve) => Promise.resolve({ data: [], count: 0, error: null }).then(resolve),
+      };
+      return b;
+    },
+    channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+    removeChannel: () => {},
+  },
+}));
+vi.mock('../services/db', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getInventoryByQuery: vi.fn(async () => ({ data: [], totalCount: 0 })),
+  getLocalCategories: vi.fn(async () => []),
+  setLocalCategories: vi.fn(async () => {}),
+  getLocalSubcategories: vi.fn(async () => []),
+  setLocalSubcategories: vi.fn(async () => {}),
+}));
+vi.mock('../AppContext', () => ({
+  useApp: () => ({
+    shopSettings: { id: 'shop-1' }, cashierName: 'Suresh', userRole: 'Suresh', isWarehouseDisabled: false,
+    showAlert: vi.fn(), showConfirm: vi.fn(), showToast: vi.fn(), alertConfig: {}, confirmConfig: {},
+  }),
+}));
+
+const { default: WorkerBilling } = await import('../WorkerBilling');
+
+function renderAt(path) {
+  return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/terminal/:tab" element={<WorkerBilling />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+describe('supervisor screens', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('shop_id', 'shop-1');
+    workerTag = 'SECURED_IN_AUTH:NON_BILLABLE:SUPERVISOR';
+  });
+
+  it('shows stock lookup and barcode printing on the dashboard, and no billing or stock-in tiles', async () => {
+    renderAt('/terminal/dashboard');
+    expect(await screen.findByText(/Item & Stock/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Print/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Checkout/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Receiving Stock/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sending Stock/)).not.toBeInTheDocument();
+    // bottom bar: only the supervisor's pages
+    const nav = screen.getByRole('navigation');
+    expect(nav).toHaveTextContent('Lookup');
+    expect(nav).toHaveTextContent('Labels');
+    expect(nav).not.toHaveTextContent('Checkout');
+    expect(nav).not.toHaveTextContent('Receive');
+    expect(nav).not.toHaveTextContent('Transfer');
+  });
+
+  it.each(['checkout', 'receive', 'transfer', 'sales', 'expenses', 'screw-boxes', 'scanner'])('blocks the %s page', async (tab) => {
+    renderAt(`/terminal/${tab}`);
+    expect(await screen.findByText('Access Denied')).toBeInTheDocument();
+  });
+
+  it('remembers a supervisor offline (no billing while the account type cannot be loaded)', async () => {
+    localStorage.setItem('pos_worker_role_shop-1_Suresh', 'supervisor');
+    workerTag = null; // the type could not be read from the server
+    renderAt('/terminal/checkout');
+    expect(await screen.findByText('Access Denied')).toBeInTheDocument();
+  });
+});

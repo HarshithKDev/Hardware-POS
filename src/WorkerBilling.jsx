@@ -7,6 +7,7 @@ import WorkerDashboardView from './WorkerDashboardView';
 import { CartProvider } from './contexts/CartContext';
 import { PageLoader } from './SharedUI';
 import StaffBottomNav from './components/nav/StaffBottomNav';
+import { staffRoleFromTag, staffTabsForRole, staffAllowedTabs } from './services/staffRole';
 
 const WorkerTerminal = lazy(() => import('./WorkerTerminal'));
 const WorkerScanner = lazy(() => import('./WorkerScanner'));
@@ -15,6 +16,31 @@ const OwnerLedger = lazy(() => import('./OwnerLedger'));
 const OwnerExpenses = lazy(() => import('./OwnerExpenses'));
 const WorkerPrintBarcode = lazy(() => import('./WorkerPrintBarcode'));
 const ScrewBoxesView = lazy(() => import('./ScrewBoxesView'));
+
+const TAB_LABELS = {
+  dashboard: 'Dashboard',
+  checkout: 'Terminal',
+  sales: 'Sales & Returns',
+  'print-barcode': 'Print Barcodes',
+  expenses: 'Expenses',
+  'screw-boxes': 'Screw Boxes',
+  receive: 'Inbound',
+  transfer: 'Transfer',
+  lookup: 'Item Lookup',
+  scanner: 'Scanner',
+};
+
+const DENIED_MESSAGES = {
+  checkout: 'Your account does not have checkout permissions.',
+  sales: 'Sales & Returns are only accessible by billable accounts.',
+  expenses: 'Expenses are only accessible by billable accounts.',
+  'screw-boxes': 'Opening screw boxes is only available for billable accounts.',
+  'print-barcode': 'Print Barcodes is available for billable and supervisor accounts.',
+  receive: 'Receiving stock is only available for non-billable helper accounts.',
+  transfer: 'Moving stock is only available for non-billable helper accounts.',
+  lookup: 'Item Lookup is available for helper and supervisor accounts.',
+  scanner: 'Scanner is only available for non-billable helper accounts.',
+};
 
 export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = false }) {
   const { tab } = useParams();
@@ -57,27 +83,37 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
     enabled: userRole !== 'owner' && !!cashierName,
   });
 
-  // Remember the last known billing permission so a non-billable worker doesn't get the
-  // checkout while permissions are loading or unavailable (e.g. offline). Workers we have
-  // never seen keep the previous default (billable) so offline cashiers are not blocked.
+  // Remember the last known account type so a non-billable worker doesn't get the checkout
+  // while permissions are loading or unavailable (e.g. offline). Workers we have never seen
+  // keep the previous default (billable) so offline cashiers are not blocked.
+  const roleCacheKey = `pos_worker_role_${shopId || 'default'}_${cashierName}`;
   const billableCacheKey = `pos_worker_billable_${shopId || 'default'}_${cashierName}`;
   useEffect(() => {
     if (userRole === 'owner' || !workerData) return;
     try {
-      localStorage.setItem(billableCacheKey, String(!workerData.password?.includes('NON_BILLABLE')));
-    } catch (e) { /* storage full / unavailable */ }
-  }, [workerData, billableCacheKey, userRole]);
+      const role = staffRoleFromTag(workerData.password);
+      localStorage.setItem(roleCacheKey, role);
+      localStorage.setItem(billableCacheKey, String(role === 'billable'));
+    } catch { /* storage full / unavailable */ }
+  }, [workerData, roleCacheKey, billableCacheKey, userRole]);
 
-  let isBillable;
+  let staffRole;
   if (userRole === 'owner') {
-    isBillable = true;
+    staffRole = 'owner';
   } else if (workerData) {
-    isBillable = !workerData.password?.includes('NON_BILLABLE');
+    staffRole = staffRoleFromTag(workerData.password);
   } else {
-    let cached = null;
-    try { cached = localStorage.getItem(billableCacheKey); } catch (e) { /* ignore */ }
-    isBillable = cached !== 'false';
+    let cachedRole = null;
+    let cachedBillable = null;
+    try {
+      cachedRole = localStorage.getItem(roleCacheKey);
+      cachedBillable = localStorage.getItem(billableCacheKey);
+    } catch { /* ignore */ }
+    staffRole = ['billable', 'helper', 'supervisor'].includes(cachedRole)
+      ? cachedRole
+      : (cachedBillable === 'false' ? 'helper' : 'billable');
   }
+  const isBillable = staffRole === 'owner' || staffRole === 'billable';
 
   if (isLoading) {
     return (
@@ -87,23 +123,22 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
     );
   }
 
-  const tabs = [
-    { key: 'dashboard', label: 'Dashboard' },
-  ];
-  if (isBillable) {
-    tabs.push({ key: 'checkout', label: 'Terminal' });
-    tabs.push({ key: 'sales', label: 'Sales & Returns' });
-    tabs.push({ key: 'print-barcode', label: 'Print Barcodes' });
-    tabs.push({ key: 'expenses', label: 'Expenses' });
-    tabs.push({ key: 'screw-boxes', label: 'Screw Boxes' });
-  } else {
-    tabs.push({ key: 'receive', label: 'Inbound' });
-    if (!isWarehouseDisabled) {
-      tabs.push({ key: 'transfer', label: 'Transfer' });
-    }
-    tabs.push({ key: 'lookup', label: 'Item Lookup' });
-    tabs.push({ key: 'scanner', label: 'Scanner' });
-  }
+  // The owner opens checkout / receive / transfer from the owner screens
+  const allowedTabs = staffRole === 'owner'
+    ? [...staffTabsForRole('billable'), 'receive', 'transfer']
+    : staffAllowedTabs(staffRole, { isWarehouseDisabled });
+  const tabKey = activeTab === 'price-check' ? 'lookup' : activeTab === 'returns' ? 'sales' : activeTab;
+  const canOpen = allowedTabs.includes(tabKey);
+
+  const navRole = staffRole === 'owner' ? 'billable' : staffRole;
+  const tabs = staffTabsForRole(navRole, { isWarehouseDisabled }).map(key => ({ key, label: TAB_LABELS[key] || key }));
+
+  const denied = (message) => (
+    <div className="flex flex-col items-center justify-center h-full flex-1 p-6 text-center">
+      <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
+      <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{message}</p>
+    </div>
+  );
 
   return (
     // On phones the staff bottom bar sits under the screen, so leave room for it
@@ -122,75 +157,30 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
         )}
 
         <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading..." /></div>}>
-          {activeTab === 'dashboard' ? (
-            <WorkerDashboardView isBillable={isBillable} />
-          ) : activeTab === 'scanner' ? (
-            isBillable ? (
-              <div className="flex flex-col items-center justify-center h-full flex-1">
-                <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Scanner is only available for non-billable helper accounts.</p>
-              </div>
-            ) : (
-              <WorkerScanner cashierName={cashierName} />
-            )
-          ) : (activeTab === 'lookup' || activeTab === 'price-check') ? (
-            isBillable ? (
-              <div className="flex flex-col items-center justify-center h-full flex-1">
-                <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Item Lookup is only available for non-billable helper accounts.</p>
-              </div>
-            ) : (
-              <WorkerPriceCheck />
-            )
-          ) : activeTab === 'screw-boxes' ? (
-            isBillable ? (
-              <ScrewBoxesView />
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full flex-1">
-                <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Opening screw boxes is only available for billable accounts.</p>
-              </div>
-            )
-          ) : activeTab === 'expenses' ? (
-            isBillable ? (
-              // Same page margins as the other staff screens (it had none on phones)
-              <div className="h-full min-h-0 flex-1 flex flex-col p-3 md:p-4 overflow-y-auto">
-                <OwnerExpenses isOwner={false} cashierName={cashierName} />
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full flex-1">
-                <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Expenses are only accessible by billable accounts.</p>
-              </div>
-            )
-          ) : (activeTab === 'sales' || activeTab === 'returns') ? (
-            isBillable ? (
-              <div className="h-full p-3 md:p-4 overflow-y-auto">
-                <OwnerLedger isActive={true} />
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full flex-1">
-                <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Sales & Returns are only accessible by billable accounts.</p>
-              </div>
-            )
-          ) : activeTab === 'print-barcode' ? (
-            isBillable ? (
-              <div className="h-full p-3 md:p-4 overflow-hidden flex flex-col flex-1 min-h-0">
-                <WorkerPrintBarcode />
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center h-full flex-1">
-                <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Print Barcode is only accessible by billable accounts.</p>
-              </div>
-            )
-          ) : activeTab === 'checkout' && !isBillable ? (
-            <div className="flex flex-col items-center justify-center h-full flex-1">
-              <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-              <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Your account does not have checkout permissions.</p>
+          {!canOpen ? (
+            denied(DENIED_MESSAGES[tabKey] || 'This page is not available for your account.')
+          ) : tabKey === 'dashboard' ? (
+            <WorkerDashboardView isBillable={isBillable} staffRole={staffRole} />
+          ) : tabKey === 'scanner' ? (
+            <WorkerScanner cashierName={cashierName} />
+          ) : tabKey === 'lookup' ? (
+            <WorkerPriceCheck />
+          ) : tabKey === 'screw-boxes' ? (
+            <ScrewBoxesView />
+          ) : tabKey === 'expenses' ? (
+            // Same page margins as the other staff screens (it had none on phones)
+            <div className="h-full min-h-0 flex-1 flex flex-col p-3 md:p-4 overflow-y-auto">
+              <OwnerExpenses isOwner={false} cashierName={cashierName} />
             </div>
-          ) : (
+          ) : tabKey === 'sales' ? (
+            <div className="h-full p-3 md:p-4 overflow-y-auto">
+              <OwnerLedger isActive={true} />
+            </div>
+          ) : tabKey === 'print-barcode' ? (
+            <div className="h-full p-3 md:p-4 overflow-hidden flex flex-col flex-1 min-h-0">
+              <WorkerPrintBarcode />
+            </div>
+          ) : (tabKey === 'checkout' || tabKey === 'receive' || tabKey === 'transfer') ? (
             <CartProvider activeTab={activeTab}>
               <WorkerTerminal
                 activeTab={activeTab}
@@ -198,6 +188,8 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
                 cashierName={cashierName}
               />
             </CartProvider>
+          ) : (
+            denied('This page is not available for your account.')
           )}
         </Suspense>
       </div>

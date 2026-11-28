@@ -3,6 +3,7 @@ import { fetchAllRows as fetchAllRowsPaged } from './fetchAll';
 import { withLegacyScrews } from './legacyScrews';
 const fetchAllRowsWithExportSize = (buildQuery) => fetchAllRowsPaged(buildQuery, { pageSize: EXPORT_PAGE_SIZE });
 import { formatDateTime } from '../utils';
+import { staffRoleFromTag, STAFF_ROLES } from './staffRole';
 
 // Indian digit grouping in Excel: ₹1,00,000.00 / ₹12,34,56,789.00
 const INR_EXCEL_FORMAT = '[>=10000000]"₹"##\\,##\\,##\\,##0.00;[>=100000]"₹"##\\,##\\,##0.00;"₹"#,##0.00';
@@ -1187,8 +1188,9 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
 
   // 2. All Floor Staff & Cashiers
   (workers || []).forEach((w, idx) => {
-    const isNonBillable = w.password?.includes('NON_BILLABLE');
-    const roleLabel = isNonBillable ? 'Floor Staff (Non-Billable Stock Only)' : 'Cashier (Billable Counter Terminal)';
+    const staffRole = staffRoleFromTag(w.password);
+    const isNonBillable = staffRole !== 'billable';
+    const roleLabel = STAFF_ROLES[staffRole].exportLabel;
     const row = staffSheet.addRow({
       name: w.name || 'Staff Member',
       role: roleLabel,
