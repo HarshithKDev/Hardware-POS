@@ -83,7 +83,6 @@ export function MobileScannerModal({ onClose, setScannedProduct, onScan }) {
       focusFirst={false}
       restoreFocus={false}
       bodyClassName="p-5 flex flex-col items-center"
-      footer={<button onClick={onClose} className={buttonClass({ variant: 'secondary', size: 'md', className: 'w-full md:w-auto' })}>Close</button>}
     >
       <div id="reader" className="w-full rounded-md overflow-hidden" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }} />
       <p className="mt-4 text-xs" style={{ color: 'var(--text-secondary)' }}>Position the barcode within the frame.</p>
@@ -104,7 +103,6 @@ export function ProductInfoModal({ product, onClose }) {
       zIndex={500}
       focusFirst={false}
       restoreFocus={false}
-      footer={<button onClick={onClose} className={buttonClass({ variant: 'secondary', size: 'md' })}>Close</button>}
     >
       <p className="text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Item Name</p>
       <p className="text-xl font-semibold mb-5" style={{ color: 'var(--text-primary)' }}>{product.name}</p>
@@ -231,14 +229,6 @@ export function PrintPreviewModal({
               : 'Press Enter or click Print to print barcode labels.'}
           </p>
           <div className="flex gap-2 flex-wrap justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className={buttonClass({ variant: 'secondary', size: 'md' })}
-              title="Close (Esc)"
-            >
-              Close
-            </button>
             <button
               type="button"
               onClick={handleUnifiedPrint}
