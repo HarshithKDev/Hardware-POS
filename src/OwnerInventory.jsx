@@ -14,7 +14,7 @@ import { productEditChanges } from './services/productEdit';
 import { STALE_TIME_5MIN } from './constants';
 import InventoryRow from './InventoryRow';
 import BatchDetailsModal from './BatchDetailsModal';
-import { buttonClass, TableSkeleton } from './components/ui';
+import { buttonClass, TableSkeleton, SortControl } from './components/ui';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 
 export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
@@ -722,6 +722,21 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
                 </select>
               </div>
             </div>
+
+            {/* Phones: the table headers (tap to sort) are hidden, so the order is picked here */}
+            <SortControl
+              className="md:hidden w-full"
+              options={[
+                { key: 'barcode', label: 'Barcode', textual: true },
+                { key: 'name', label: 'Name', textual: true },
+                { key: 'category', label: 'Category', textual: true },
+                { key: 'subcategory', label: 'Sub category', textual: true },
+                ...(isWarehouseDisabled ? [] : [{ key: 'whsestock', label: 'Warehouse qty', dir: 'asc' }]),
+                { key: 'storestock', label: isWarehouseDisabled ? 'Stock qty' : 'Store qty', dir: 'asc' },
+              ]}
+              sort={{ key: sortOption.replace(/-(asc|desc)$/, ''), dir: sortOption.endsWith('-desc') ? 'desc' : 'asc' }}
+              onChange={({ key, dir }) => setSortOption(`${key || 'barcode'}-${dir}`)}
+            />
 
             {/* Select Items button: desktop only, since mobile uses long-press */}
             <button

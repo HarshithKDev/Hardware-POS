@@ -256,7 +256,11 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
       }
 
       if (authError) {
-        setError('Incorrect Password or Username. Access denied.');
+        setError(/not confirmed/i.test(String(authError.message || ''))
+          ? (role === 'owner'
+            ? 'This email is not confirmed yet. Open the confirmation email from Supabase, then log in.'
+            : 'This staff login was never activated. Ask the owner to add this staff member again (same name and password) from the Staff page.')
+          : 'Incorrect Password or Username. Access denied.');
         setIsAuthenticating(false);
         return;
       }
@@ -536,6 +540,9 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                     value={operatorId}
                     onChange={(e) => setOperatorId(e.target.value)}
                     placeholder="Staff Name"
+                    autoCapitalize="words"
+                    autoCorrect="off"
+                    spellCheck={false}
                     className="w-full h-12 px-3 focus:outline-none text-lg"
                     style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
                     autoFocus
@@ -547,6 +554,10 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                   type={showLoginPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete="current-password"
                   placeholder={role === 'owner' ? 'Owner Password' : 'Login PIN'}
                   className="w-full h-12 px-3 pr-10 focus:outline-none text-lg"
                   style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}

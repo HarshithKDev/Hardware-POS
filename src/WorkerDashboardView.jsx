@@ -12,7 +12,7 @@ import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE,
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
-import { buttonClass } from './components/ui';
+import { buttonClass, useSort, SortControl } from './components/ui';
 
 export default function WorkerDashboardView({ isBillable = true }) {
   const { isWarehouseDisabled } = useApp();
@@ -257,6 +257,40 @@ export default function WorkerDashboardView({ isBillable = true }) {
     enabled: lowStockModal.isOpen && !!lowStockModal.type,
     staleTime: STALE_TIME_5MIN,
   });
+
+  // Low stock list: narrow down by category / sub-category and choose the order, like the
+  // owner's dashboard
+  const [lowCat, setLowCat] = useState('');
+  const [lowSub, setLowSub] = useState('');
+  const lowCol = lowStockModal.type === 'warehouse' ? 'stock_warehouse' : 'stock_store';
+  const lowAccessors = useMemo(() => ({
+    qty: (i) => Number(i[lowCol]) || 0,
+    name: { get: (i) => i.name || '', textual: true },
+    category: { get: (i) => `${i.category || '~'} ${i.sub_category || '~'} ${i.name || ''}`, textual: true },
+    barcode: { get: (i) => String(i.barcode || ''), textual: true },
+  }), [lowCol]);
+  const { sorted: sortedLowItems, sort: lowSort, setSort: setLowSort } = useSort(modalItems, lowAccessors, { key: 'qty', dir: 'asc' });
+  const lowCategories = useMemo(() => {
+    const cats = new Map();
+    (modalItems || []).forEach(i => {
+      const c = i.category || '';
+      if (!cats.has(c)) cats.set(c, new Set());
+      if (i.sub_category) cats.get(c).add(i.sub_category);
+    });
+    return cats;
+  }, [modalItems]);
+  // A choice no longer in the list (e.g. after a refresh) counts as "All"
+  const activeLowCat = lowCat && lowCategories.has(lowCat) ? lowCat : '';
+  const lowSubOptions = useMemo(() => {
+    const subs = new Set();
+    lowCategories.forEach((set, cat) => { if (!activeLowCat || cat === activeLowCat) set.forEach(sc => subs.add(sc)); });
+    return [...subs].sort((a, b) => a.localeCompare(b));
+  }, [lowCategories, activeLowCat]);
+  const activeLowSub = lowSub && lowSubOptions.includes(lowSub) ? lowSub : '';
+  const filteredLowItems = useMemo(() => sortedLowItems.filter(i =>
+    (!activeLowCat || (i.category || '') === activeLowCat) && (!activeLowSub || i.sub_category === activeLowSub)
+  ), [sortedLowItems, activeLowCat, activeLowSub]);
+  const openLowStock = (type) => { setLowCat(''); setLowSub(''); setLowSort({ key: 'qty', dir: 'asc' }); setLowStockModal({ isOpen: true, type }); };
 
   // Fetch distinct categories: Local-First from cached products, 0ms load
   const { data: rawCategories = [] } = useQuery({
@@ -566,14 +600,14 @@ export default function WorkerDashboardView({ isBillable = true }) {
             </span>
           </button>
         ))}
-        <button onClick={() => setLowStockModal({ isOpen: true, type: 'store' })}
+        <button onClick={() => openLowStock('store')}
           className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: storeAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
           <p className="text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
           <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
         </button>
         {!isWarehouseDisabled && (
-          <button onClick={() => setLowStockModal({ isOpen: true, type: 'warehouse' })}
+          <button onClick={() => openLowStock('warehouse')}
             className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
             <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: whseAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
             <p className="text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
@@ -765,18 +799,65 @@ export default function WorkerDashboardView({ isBillable = true }) {
               </button>
             </div>
             
+            {!isModalLoading && (modalItems?.length || 0) > 0 && (
+              <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 md:flex md:items-center gap-2 border-b border-[var(--border-light)]">
+                <select
+                  value={activeLowCat}
+                  onChange={(e) => { setLowCat(e.target.value); setLowSub(''); }}
+                  className="w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
+                  style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+                  aria-label="Filter low stock by category"
+                >
+                  <option value="">All Categories</option>
+                  {[...lowCategories.keys()].sort((a, b) => a.localeCompare(b)).map(c => (
+                    <option key={c || '_none'} value={c}>{c || 'No category'}</option>
+                  ))}
+                </select>
+                <select
+                  value={activeLowSub}
+                  onChange={(e) => setLowSub(e.target.value)}
+                  disabled={lowSubOptions.length === 0}
+                  className="w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
+                  style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+                  aria-label="Filter low stock by sub-category"
+                >
+                  <option value="">All Sub Cat</option>
+                  {lowSubOptions.map(sc => <option key={sc} value={sc}>{sc}</option>)}
+                </select>
+                <SortControl
+                  options={[
+                    { key: 'qty', label: isWarehouseDisabled || lowStockModal.type === 'store' ? 'Stock qty' : 'Warehouse qty', dir: 'asc' },
+                    { key: 'name', label: 'Name', textual: true },
+                    { key: 'category', label: 'Category', textual: true },
+                    { key: 'barcode', label: 'Barcode', textual: true },
+                  ]}
+                  sort={lowSort.key ? lowSort : { key: 'qty', dir: 'asc' }}
+                  onChange={setLowSort}
+                  className="col-span-2 w-full md:w-72"
+                />
+                <span className="col-span-2 md:ml-auto text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                  {filteredLowItems.length} {filteredLowItems.length === 1 ? 'item' : 'items'}
+                </span>
+              </div>
+            )}
+
             <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3 modal-scroll">
               {isModalLoading ? (
                 <div className="flex justify-center items-center py-10"><PageLoader text="Loading..." /></div>
-              ) : modalItems?.length === 0 ? (
+              ) : !modalItems?.length ? (
                 <p className="text-center py-10 text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>All stock levels are good.</p>
+              ) : filteredLowItems.length === 0 ? (
+                <p className="text-center py-10 text-sm" style={{ color: 'var(--text-tertiary)' }}>No low stock in this category.</p>
               ) : (
                 <div className="flex flex-col gap-3">
-                  {modalItems?.map(item => (
+                  {filteredLowItems.map(item => (
                     <div key={item.id} className="p-3 border flex justify-between items-center shadow-sm" style={{ borderColor: 'var(--border-light)', backgroundColor: 'var(--bg-primary)' }}>
                       <div className="flex flex-col gap-1">
                         <span className="font-bold text-sm leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
                         <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-sm self-start" style={{ color: 'var(--color-accent)' }}>#{item.barcode}</span>
+                        {(item.category || item.sub_category) && (
+                          <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
+                        )}
                       </div>
                       <div className="flex items-center gap-4 md:gap-6">
                         <div className="flex flex-col items-center">

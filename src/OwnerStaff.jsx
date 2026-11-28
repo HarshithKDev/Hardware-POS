@@ -48,36 +48,63 @@ export default function OwnerStaff() {
   const addStaffMutation = useMutation({
     mutationFn: async ({ name, password, isBillable }) => {
       const email = getWorkerEmail(name, shopId);
+      const cleanName = name.trim();
 
-      const { data: authData, error: authError } = await provisioningClient.auth.signUp({
-        email,
-        password,
-      });
-
-      let userId = authData?.user?.id || null;
-      if (authError) {
-        if (!authError.message.toLowerCase().includes('already registered')) throw new Error(authError.message);
-        // A sign-in with this name already exists: usually an earlier attempt that created the
-        // sign-in but lost the connection before the staff list was saved. If the PIN entered
-        // now opens it, it is that same account, so finish adding it.
-        const { data: existing, error: signInError } = await provisioningClient.auth.signInWithPassword({ email, password });
-        userId = existing?.user?.id || null;
+      // Signs in as the new staff member on the side client (the owner stays signed in) and
+      // returns their account id, or the error the login page would get.
+      const tryStaffSignIn = async () => {
+        const { data, error } = await provisioningClient.auth.signInWithPassword({ email, password });
         try { await provisioningClient.auth.signOut({ scope: 'local' }); } catch { /* nothing to clean up */ }
-        if (signInError || !userId) {
-          throw new Error(`A sign-in named "${name.trim()}" already exists with a different PIN. Enter that PIN to finish adding them, or use a different name.`);
+        return { id: data?.user?.id || null, error };
+      };
+      const isUnconfirmed = (err) => /not confirmed/i.test(String(err?.message || ''));
+
+      const { error: authError } = await provisioningClient.auth.signUp({ email, password });
+      if (authError && !/already (been )?registered|already exists/i.test(authError.message || '')) {
+        throw new Error(authError.message);
+      }
+
+      // Check the login really works before saving the staff member. signUp alone is not proof:
+      // with "Confirm email" on, Supabase keeps the account unconfirmed (staff addresses can
+      // never receive the email) and, for a name that already has a login, it hands back a
+      // stand-in account instead of an error. Either way the staff member would be told
+      // "wrong password" at the login page.
+      let { id: userId, error: signInError } = await tryStaffSignIn();
+      if (!userId && isUnconfirmed(signInError)) {
+        const { error: confirmError } = await supabase.rpc('pos_confirm_worker_login', { p_email: email });
+        if (confirmError) {
+          if (isMissingFunctionError(confirmError, 'pos_confirm_worker_login')) {
+            throw new Error('The new login was created but Supabase is waiting for an email confirmation that staff accounts can never receive. Run supabase/migrations/20261128_staff_login_confirm.sql in the Supabase SQL Editor (or turn off "Confirm email" under Authentication → Sign In / Providers → Email), then add this staff member again with the same name and password.');
+          }
+          throw new Error(confirmError.message);
         }
-      } else if (!userId) {
-        throw new Error("Failed to create worker account.");
+        ({ id: userId, error: signInError } = await tryStaffSignIn());
+      }
+      if (!userId) {
+        if (authError || /invalid login credentials/i.test(String(signInError?.message || ''))) {
+          // A sign-in with this name already exists, usually from an earlier attempt or a staff
+          // member removed before their login could be deleted, and this password does not open it.
+          throw new Error(`A login named "${cleanName}" already exists with a different password. Enter that password to finish adding them, or use a different name.`);
+        }
+        throw new Error(signInError?.message || 'Failed to create worker account.');
       }
 
       const { error: dbError } = await supabase.from('workers').insert([{
         id: userId,
         shop_id: shopId,
-        name: name.trim(),
+        name: cleanName,
         password: isBillable ? 'SECURED_IN_AUTH:BILLABLE' : 'SECURED_IN_AUTH:NON_BILLABLE'
       }]);
 
-      if (dbError?.code === '23505') throw new Error(`"${name.trim()}" is already in the staff list.`);
+      if (dbError?.code === '23505') {
+        // Already in the list with this same login (e.g. added again to fix a login that was
+        // never activated): the login works now, so nothing more to save.
+        let existingQuery = supabase.from('workers').select('id').eq('id', userId);
+        if (shopId) existingQuery = existingQuery.eq('shop_id', shopId);
+        const { data: existingRow } = await existingQuery.maybeSingle();
+        if (existingRow) return { reactivated: true, name: cleanName };
+        throw new Error(`"${cleanName}" is already in the staff list.`);
+      }
       if (dbError) throw new Error(dbError.message);
 
       await supabase.from('audit_logs').insert([{
@@ -89,12 +116,17 @@ export default function OwnerStaff() {
         performed_by: getPerformedBy()
       }]);
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['staff'] });
       setNewStaffName('');
       setNewStaffPassword('');
       setNewStaffIsBillable("true");
-      showAlert('Staff member added successfully.', 'Success');
+      showAlert(
+        result?.reactivated
+          ? `${result.name} is already on the staff list. Their login has been checked and now works with this password.`
+          : 'Staff member added successfully.',
+        'Success'
+      );
     },
     onError: (e) => showAlert(e.message, 'Failed to add staff'),
   });
@@ -140,6 +172,8 @@ export default function OwnerStaff() {
     e.preventDefault();
     if (!newStaffName.trim()) return showAlert("Name cannot be empty.", "Validation");
     if (newStaffPassword.length < 6) return showAlert("Password must be at least 6 characters.", "Validation");
+    if (newStaffPassword !== newStaffPassword.trim()) return showAlert("The password starts or ends with a space. Remove the space so the staff member can type it at login.", "Validation");
+    if (!newStaffName.trim().toLowerCase().replace(/[^a-z0-9]/g, '')) return showAlert("The name needs at least one English letter or number (it is used for the staff login).", "Validation");
     
     setPromptPassword('');
     setShowPromptModal(true);
@@ -219,6 +253,9 @@ export default function OwnerStaff() {
                 id="staff-pwd"
                 type={showNewPassword ? 'text' : 'password'}
                 autoComplete="new-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={newStaffPassword}
                 onChange={(e) => setNewStaffPassword(e.target.value)}
                 placeholder="Min. 6 characters"

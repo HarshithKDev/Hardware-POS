@@ -1,7 +1,12 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { useApp } from '../AppContext';
+import {
+  mergeHeldCarts, pendingHeldCartChanges, heldCartFingerprint, readHeldSnapshot, writeHeldSnapshot, isHeldCartsUnavailable,
+  fetchSharedHeldCarts, saveSharedHeldCart, deleteSharedHeldCart, subscribeToSharedHeldCarts,
+} from '../services/heldCartsSync';
 
 const CartContext = createContext(null);
+const EMPTY_CART = [];
 
 export function useCart() {
   const ctx = useContext(CartContext);
@@ -10,16 +15,47 @@ export function useCart() {
 }
 
 export function CartProvider({ children, activeTab }) {
-  const { showToast, shopSettings } = useApp();
+  const { showToast, shopSettings, cashierName } = useApp();
   const shopId = shopSettings?.id || (typeof localStorage !== 'undefined' ? localStorage.getItem('shop_id') : '') || 'default';
   const [activeCartTab, setActiveCartTab] = useState('local');
+
+  // Held carts first: the local cart is cleaned against them below
+  const [heldCarts, setHeldCarts] = useState(() => {
+    try {
+      const scoped = localStorage.getItem(`pos_held_carts_${shopId}_${activeTab}`);
+      if (scoped) return JSON.parse(scoped);
+      const legacy = localStorage.getItem(`pos_held_carts_${activeTab}`);
+      return legacy ? JSON.parse(legacy) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Lines that belong to a held cart are never also in the local cart. Older versions saved
+  // whichever cart was on screen as "the local cart", so a held cart that was open when the
+  // app closed (or the user switched account) came back twice: as itself and as the local cart.
+  const withoutHeldLines = (items) => {
+    if (!Array.isArray(items) || items.length === 0) return Array.isArray(items) ? items : [];
+    const heldIds = new Set();
+    (Array.isArray(heldCarts) ? heldCarts : []).forEach(hc => (hc?.items || []).forEach(i => { if (i?.id) heldIds.add(i.id); }));
+    if (heldIds.size === 0) return items;
+    const kept = items.filter(i => !heldIds.has(i?.id));
+    return kept.length === items.length ? items : kept;
+  };
 
   const [cartSessions, setCartSessions] = useState(() => {
     try {
       const scoped = localStorage.getItem(`pos_cart_sessions_${shopId}_${activeTab}`);
-      if (scoped) return JSON.parse(scoped);
-      const legacy = localStorage.getItem(`pos_cart_sessions_${activeTab}`);
-      return legacy ? JSON.parse(legacy) : { local: [] };
+      const legacy = scoped ? null : localStorage.getItem(`pos_cart_sessions_${activeTab}`);
+      const parsed = scoped ? JSON.parse(scoped) : (legacy ? JSON.parse(legacy) : { local: [] });
+      // Held carts reload from the held-cart list (which may have been changed on another
+      // screen meanwhile), so their old open copies are not restored
+      const restored = {};
+      Object.keys(parsed || {}).forEach(key => {
+        if (key !== 'local' && !key.startsWith('held_') && Array.isArray(parsed[key])) restored[key] = parsed[key];
+      });
+      restored.local = withoutHeldLines(Array.isArray(parsed?.local) ? parsed.local : []);
+      return restored;
     } catch {
       return { local: [] };
     }
@@ -28,20 +64,9 @@ export function CartProvider({ children, activeTab }) {
   const [cart, setCart] = useState(() => {
     try {
       const scoped = localStorage.getItem(`pos_cart_${shopId}_${activeTab}`);
-      if (scoped) return JSON.parse(scoped);
+      if (scoped) return withoutHeldLines(JSON.parse(scoped));
       const legacy = localStorage.getItem(`pos_cart_${activeTab}`);
-      return legacy ? JSON.parse(legacy) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [heldCarts, setHeldCarts] = useState(() => {
-    try {
-      const scoped = localStorage.getItem(`pos_held_carts_${shopId}_${activeTab}`);
-      if (scoped) return JSON.parse(scoped);
-      const legacy = localStorage.getItem(`pos_held_carts_${activeTab}`);
-      return legacy ? JSON.parse(legacy) : [];
+      return legacy ? withoutHeldLines(JSON.parse(legacy)) : [];
     } catch {
       return [];
     }
@@ -55,12 +80,15 @@ export function CartProvider({ children, activeTab }) {
     return () => clearTimeout(timer);
   }, [cartSessions, activeTab, shopId]);
 
+  // The saved "local cart" is always the local cart, even while a held or worker cart is open
+  // on screen (saving the open cart here made a held cart show up twice after a reload)
+  const localCartToSave = activeCartTab === 'local' ? cart : (cartSessions.local || EMPTY_CART);
   useEffect(() => {
     const timer = setTimeout(() => {
-      localStorage.setItem(`pos_cart_${shopId}_${activeTab}`, JSON.stringify(cart));
+      localStorage.setItem(`pos_cart_${shopId}_${activeTab}`, JSON.stringify(localCartToSave));
     }, 300);
     return () => clearTimeout(timer);
-  }, [cart, activeTab, shopId]);
+  }, [localCartToSave, activeTab, shopId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -84,6 +112,139 @@ export function CartProvider({ children, activeTab }) {
     }
   }, [cart, activeCartTab]);
 
+
+  // ---- Held carts shared with the shop's other billing screens (phone, laptop, counters) ----
+  const shareHeldCarts = activeTab === 'checkout' && Boolean(shopId) && shopId !== 'default';
+  const heldCartsRef = useRef(heldCarts);
+  heldCartsRef.current = heldCarts;
+  const heldSnapshotRef = useRef(null);
+  if (heldSnapshotRef.current === null) heldSnapshotRef.current = shareHeldCarts ? readHeldSnapshot(shopId) : {};
+  const heldSyncOffRef = useRef(false); // database not updated yet: keep held carts on this device
+  const heldPushRef = useRef({ running: false, again: false });
+  const heldRemoteRef = useRef({ removed: [], updated: [] });
+  const [heldRemoteTick, setHeldRemoteTick] = useState(0);
+
+  // Send this device's held-cart changes (new, edited, finished) to the shared copy
+  const pushHeldCarts = useCallback(async () => {
+    if (!shareHeldCarts || heldSyncOffRef.current) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const state = heldPushRef.current;
+    if (state.running) { state.again = true; return; }
+    state.running = true;
+    try {
+      do {
+        state.again = false;
+        const { upserts, deletes } = pendingHeldCartChanges(heldCartsRef.current, heldSnapshotRef.current);
+        for (const hc of upserts) {
+          const sent = { ...hc, heldBy: hc.heldBy || cashierName || null };
+          const { error } = await saveSharedHeldCart(sent, shopId);
+          if (error) {
+            if (isHeldCartsUnavailable(error)) { heldSyncOffRef.current = true; return; }
+            throw error;
+          }
+          heldSnapshotRef.current = { ...heldSnapshotRef.current, [hc.id]: heldCartFingerprint(hc) };
+        }
+        for (const id of deletes) {
+          const { error } = await deleteSharedHeldCart(id, shopId);
+          if (error) {
+            if (isHeldCartsUnavailable(error)) { heldSyncOffRef.current = true; return; }
+            throw error;
+          }
+          const nextSnap = { ...heldSnapshotRef.current };
+          delete nextSnap[id];
+          heldSnapshotRef.current = nextSnap;
+        }
+        writeHeldSnapshot(shopId, heldSnapshotRef.current);
+      } while (state.again);
+    } catch (err) {
+      // Offline or a passing error: the changes stay pending and are sent on the next try
+      console.warn('Held carts not shared yet:', err?.message || err);
+    } finally {
+      state.running = false;
+    }
+  }, [shareHeldCarts, shopId, cashierName]);
+
+  // Bring in held carts held, edited or finished on other devices
+  const refreshHeldCarts = useCallback(async () => {
+    if (!shareHeldCarts || heldSyncOffRef.current) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    try {
+      const { data, error } = await fetchSharedHeldCarts(shopId);
+      if (error) {
+        if (isHeldCartsUnavailable(error)) heldSyncOffRef.current = true;
+        return;
+      }
+      const result = mergeHeldCarts(heldCartsRef.current, data || [], heldSnapshotRef.current);
+      heldSnapshotRef.current = result.snapshot;
+      writeHeldSnapshot(shopId, result.snapshot);
+      if (result.changed) {
+        heldCartsRef.current = result.next;
+        setHeldCarts(result.next);
+        if (result.removedIds.length || result.updatedIds.length) {
+          heldRemoteRef.current = { removed: result.removedIds, updated: result.updatedIds };
+          setHeldRemoteTick(t => t + 1);
+        }
+      }
+      pushHeldCarts();
+    } catch (err) {
+      console.warn('Could not load shared held carts:', err?.message || err);
+    }
+  }, [shareHeldCarts, shopId, pushHeldCarts]);
+
+  // Local changes are sent shortly after they happen
+  useEffect(() => {
+    if (!shareHeldCarts) return undefined;
+    const timer = setTimeout(() => { pushHeldCarts(); }, 500);
+    return () => clearTimeout(timer);
+  }, [heldCarts, shareHeldCarts, pushHeldCarts]);
+
+  // Load on open, then live updates; also when the internet returns or the app comes back on
+  // screen, and every 45 s as a fallback in case live updates are unavailable
+  useEffect(() => {
+    if (!shareHeldCarts) return undefined;
+    let timer = null;
+    const soon = () => { clearTimeout(timer); timer = setTimeout(() => { refreshHeldCarts(); }, 250); };
+    refreshHeldCarts();
+    let unsubscribe = () => {};
+    try { unsubscribe = subscribeToSharedHeldCarts(shopId, soon); } catch { /* live updates unavailable */ }
+    const onVisible = () => { if (document.visibilityState === 'visible') soon(); };
+    window.addEventListener('online', soon);
+    document.addEventListener('visibilitychange', onVisible);
+    const poll = setInterval(() => { if (document.visibilityState !== 'hidden') refreshHeldCarts(); }, 45000);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(poll);
+      unsubscribe();
+      window.removeEventListener('online', soon);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [shareHeldCarts, shopId, refreshHeldCarts]);
+
+  // A held cart changed or finished on another device: refresh what this screen shows
+  useEffect(() => {
+    if (heldRemoteTick === 0) return;
+    const { removed, updated } = heldRemoteRef.current;
+    heldRemoteRef.current = { removed: [], updated: [] };
+    const touched = [...removed, ...updated];
+    if (touched.length) {
+      setCartSessions(prev => {
+        if (!touched.some(id => id in prev)) return prev;
+        const next = { ...prev };
+        touched.forEach(id => { delete next[id]; });
+        return next;
+      });
+    }
+    if (removed.includes(activeCartTab)) {
+      setActiveCartTab('local');
+      setCart(cartSessions.local || []);
+      showToast?.('This held cart was billed or cancelled on another screen');
+    } else if (updated.includes(activeCartTab)) {
+      const hc = heldCartsRef.current.find(c => c.id === activeCartTab);
+      if (hc) setCart(hc.items || []);
+    }
+  // Runs only when another device changed held carts (heldRemoteTick)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heldRemoteTick]);
 
   const switchCartTab = useCallback((tabId, overrideItems = null) => {
     setActiveCartTab(tabId);

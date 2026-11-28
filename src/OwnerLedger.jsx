@@ -22,7 +22,7 @@ import DayClosingModal from './components/reports/DayClosingModal';
 
 // Day closing report: hidden for now at the owner's request. Set to true to bring the button back.
 const SHOW_DAY_CLOSING = false;
-import { Badge, Button, buttonClass, DateField, useSort, SortTh, TableSkeleton, Modal, PaymentBadge } from './components/ui';
+import { Badge, Button, buttonClass, DateField, useSort, SortTh, SortControl, TableSkeleton, Modal, PaymentBadge } from './components/ui';
 
 // Click-to-sort columns for the sales list (sorting happens on the loaded day/page only)
 const LEDGER_SORT = {
@@ -32,6 +32,13 @@ const LEDGER_SORT = {
   payment: { get: (b) => (b.status === 'voided' ? 'VOIDED' : (b.payment_method || '')), textual: true },
   total: (b) => Number(b.total_amount) || 0,
 };
+const LEDGER_SORT_OPTIONS = [
+  { key: 'date', label: 'Date & time' },
+  { key: 'total', label: 'Total' },
+  { key: 'customer', label: 'Customer', textual: true },
+  { key: 'cashier', label: 'Cashier', textual: true },
+  { key: 'payment', label: 'Payment', textual: true },
+];
 
 
 // Searching by bill number is switched on once bills loaded from the database include
@@ -289,7 +296,7 @@ export default function OwnerLedger({ isActive }) {
     const kept = bills.filter(b => b.status !== 'voided');
     return { count: kept.length, total: kept.reduce((sum, b) => sum + (Number(b.total_amount) || 0), 0) };
   }, [bills]);
-  const { sorted: sortedBills, sort: billSort, toggleSort: toggleBillSort } = useSort(bills, LEDGER_SORT);
+  const { sorted: sortedBills, sort: billSort, toggleSort: toggleBillSort, setSort: setBillSort } = useSort(bills, LEDGER_SORT);
 
   const handleOpenReturnModal = async (bill) => {
     if (bill.status === 'voided') {
@@ -699,6 +706,17 @@ export default function OwnerLedger({ isActive }) {
             )}
           </div>
         </div>
+
+        {/* Mobile: no column headers to tap, so the order is picked here */}
+        {bills.length > 1 && (
+          <SortControl
+            className="md:hidden mb-3"
+            options={LEDGER_SORT_OPTIONS}
+            sort={billSort}
+            onChange={setBillSort}
+            defaultLabel="Newest first"
+          />
+        )}
 
         {/* Ledger Table */}
         <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg border border-[var(--border-light)] mb-4" style={{ backgroundColor: 'transparent' }}>
