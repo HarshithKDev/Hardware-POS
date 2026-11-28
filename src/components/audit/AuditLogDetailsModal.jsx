@@ -1,4 +1,4 @@
-import { Modal, Button } from '../ui';
+import { Modal } from '../ui';
 import { formatINR } from '../../utils';
 
 const hasValue = (v) => v !== null && v !== undefined && v !== '' && v !== '---';
@@ -96,7 +96,6 @@ export default function AuditLogDetailsModal({ log, badgeStyle, actionLabel, onC
       titleId="audit-log-details-title"
       size="lg"
       closeOnBackdrop
-      footer={<Button variant="secondary" onClick={onClose}>Close</Button>}
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3">

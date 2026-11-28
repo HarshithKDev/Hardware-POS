@@ -151,7 +151,6 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
         <>
           <span className="mr-auto text-xs text-[var(--text-tertiary)] hidden sm:inline">Amounts you type are saved on this device for this day.</span>
           <Button variant="ghost" onClick={() => refetch()} loading={isFetching && !isLoading}>Refresh</Button>
-          <Button variant="secondary" onClick={onClose}>Close</Button>
           <Button
             variant="primary"
             disabled={!report}
