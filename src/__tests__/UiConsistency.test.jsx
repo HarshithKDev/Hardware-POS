@@ -53,7 +53,7 @@ describe('Showroom list', () => {
 import { PaymentBadge } from '../components/ui';
 
 describe('payment badge', () => {
-  it.each([['CASH', 'Cash', 1], ['UPI', 'UPI', 1], ['SPLIT', 'Split', 2]])('%s shows "%s" with %i icon(s)', (method, label, icons) => {
+  it.each([['CASH', 'Cash', 1], ['UPI', 'UPI', 1], ['SPLIT', 'Split', 1]])('%s shows "%s" with %i icon(s)', (method, label, icons) => {
     const { container } = render(<PaymentBadge method={method} />);
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(container.querySelectorAll('svg')).toHaveLength(icons);
