@@ -27,13 +27,15 @@ const CartTable = React.memo(function CartTable({
   onCustomPriceBlur, 
   onRemoveItem,
   onCancelHeldCart,
+  onDiscardWorkerCart,
   onBackToLocal
 }) {
   const { cart, activeCartTab, cancelHeldCart, switchCartTab } = useCart();
   const { userRole } = useApp();
   const scanFlash = useScanFlash(cart, activeCartTab);
   if (cart.length === 0) {
-    if (activeCartTab && activeCartTab.startsWith('held_')) {
+    const isWorkerCart = Boolean(activeCartTab && activeCartTab !== 'local' && !activeCartTab.startsWith('held_') && onDiscardWorkerCart);
+    if (activeCartTab && (activeCartTab.startsWith('held_') || isWorkerCart)) {
       return (
         <div className="h-full flex flex-col items-center justify-center min-h-[320px] text-center p-6" data-testid="empty-held-cart-view">
           <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
@@ -41,20 +43,20 @@ const CartTable = React.memo(function CartTable({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </div>
-          <p className="text-base font-bold mb-1" style={{ color: 'var(--text-primary)' }}>This Held Cart is Empty</p>
-          <p className="text-xs mb-5 max-w-sm" style={{ color: 'var(--text-tertiary)' }}>All items have been removed from this held cart. You can cancel and delete it completely, or return to your local cart.</p>
+          <p className="text-base font-bold mb-1" style={{ color: 'var(--text-primary)' }}>{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
+          <p className="text-xs mb-5 max-w-sm" style={{ color: 'var(--text-tertiary)' }}>{isWorkerCart ? 'All items have been removed from this worker cart. You can discard it completely, or return to your local cart.' : 'All items have been removed from this held cart. You can cancel and delete it completely, or return to your local cart.'}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               data-testid="empty-held-cart-cancel"
-              onClick={() => onCancelHeldCart ? onCancelHeldCart(activeCartTab) : cancelHeldCart(activeCartTab)}
+              onClick={() => isWorkerCart ? onDiscardWorkerCart() : (onCancelHeldCart ? onCancelHeldCart(activeCartTab) : cancelHeldCart(activeCartTab))}
               className="px-5 py-2.5 text-xs font-bold rounded-md text-white transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
               style={{ backgroundColor: 'var(--color-error-solid)' }}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
-              Cancel & Delete Held Cart
+              {isWorkerCart ? 'Discard Worker Cart' : 'Cancel & Delete Held Cart'}
             </button>
             <button
               type="button"

@@ -259,3 +259,26 @@ describe('staff dashboard low stock filters', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('1 item');
   });
 });
+
+// ---------------------------------------------------------------------------
+// Worker cart tabs have no ✕: an emptied worker cart can still be discarded
+// ---------------------------------------------------------------------------
+describe('empty worker cart', () => {
+  it('offers to discard the worker cart once all its items are removed', async () => {
+    localStorage.clear();
+    const { default: CartTable } = await import('../components/cart/CartTable');
+    const { CartProvider: FreshCartProvider, useCart: useFreshCart } = await import('../contexts/CartContext');
+    const onDiscardWorkerCart = vi.fn();
+    function OpenWorkerCart() {
+      const { switchCartTab, activeCartTab } = useFreshCart();
+      return activeCartTab === 'local'
+        ? <button onClick={() => switchCartTab('pc-1', [])}>open worker cart</button>
+        : <CartTable activeTab="checkout" onUpdateQuantity={vi.fn()} onRemoveItem={vi.fn()} onDiscardWorkerCart={onDiscardWorkerCart} />;
+    }
+    render(<FreshCartProvider activeTab="checkout"><OpenWorkerCart /></FreshCartProvider>);
+    fireEvent.click(screen.getByText('open worker cart'));
+    expect(screen.getByText('This Worker Cart is Empty')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Discard Worker Cart'));
+    expect(onDiscardWorkerCart).toHaveBeenCalled();
+  });
+});
