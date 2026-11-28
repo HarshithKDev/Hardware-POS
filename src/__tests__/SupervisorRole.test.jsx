@@ -22,8 +22,8 @@ describe('staff account types', () => {
 
   it('gives the supervisor stock pages only: no billing, receiving or moving stock', () => {
     const tabs = staffAllowedTabs('supervisor');
-    expect(tabs).toEqual(['dashboard', 'lookup', 'print-barcode']);
-    ['checkout', 'sales', 'expenses', 'receive', 'transfer', 'screw-boxes', 'scanner'].forEach(t => expect(tabs).not.toContain(t));
+    expect(tabs).toEqual(['dashboard', 'print-barcode']);
+    ['checkout', 'sales', 'expenses', 'receive', 'transfer', 'screw-boxes', 'scanner', 'lookup'].forEach(t => expect(tabs).not.toContain(t));
   });
 
   it('keeps the other account types as before', () => {
@@ -87,23 +87,23 @@ describe('supervisor screens', () => {
     workerTag = 'SECURED_IN_AUTH:NON_BILLABLE:SUPERVISOR';
   });
 
-  it('shows stock lookup and barcode printing on the dashboard, and no billing or stock-in tiles', async () => {
+  it('shows barcode printing on the dashboard, and no lookup, billing or stock-in tiles', async () => {
     renderAt('/terminal/dashboard');
-    expect(await screen.findByText(/Item & Stock/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Print/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Print/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Item & Stock/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Checkout/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Receiving Stock/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Sending Stock/)).not.toBeInTheDocument();
     // bottom bar: only the supervisor's pages
     const nav = screen.getByRole('navigation');
-    expect(nav).toHaveTextContent('Lookup');
+    expect(nav).not.toHaveTextContent('Lookup');
     expect(nav).toHaveTextContent('Labels');
     expect(nav).not.toHaveTextContent('Checkout');
     expect(nav).not.toHaveTextContent('Receive');
     expect(nav).not.toHaveTextContent('Transfer');
   });
 
-  it.each(['checkout', 'receive', 'transfer', 'sales', 'expenses', 'screw-boxes', 'scanner'])('blocks the %s page', async (tab) => {
+  it.each(['checkout', 'receive', 'transfer', 'sales', 'expenses', 'screw-boxes', 'scanner', 'lookup'])('blocks the %s page', async (tab) => {
     renderAt(`/terminal/${tab}`);
     expect(await screen.findByText('Access Denied')).toBeInTheDocument();
   });

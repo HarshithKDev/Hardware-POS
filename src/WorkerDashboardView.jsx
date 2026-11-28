@@ -45,21 +45,10 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   };
 
   const actionCards = useMemo(() => {
-    // Supervisor: watches stock (this dashboard's stock list and low-stock alerts), looks items
-    // up and prints barcode labels; no billing and no stock changes
+    // Supervisor: watches stock (this dashboard's stock list, search and low-stock alerts) and
+    // prints barcode labels; no billing and no stock changes
     if (isSupervisor) {
       return [
-        {
-          key: 'lookup',
-          path: '/terminal/lookup',
-          title: 'Item & Stock\nLookup',
-          bg: '#6D28D9',
-          icon: (
-            <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          )
-        },
         {
           key: 'print-barcode',
           path: '/terminal/print-barcode',
@@ -585,7 +574,10 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   const secondRowCount = boxCount - firstRowCount;
   const boxSpan = (index) => (index < firstRowCount ? 60 / firstRowCount : 60 / secondRowCount);
   // Low-stock boxes: full width below the tiles on phones/tablets, part of the rows on laptops
-  const alertSpanClass = isWarehouseDisabled ? 'col-span-full lg:col-span-(--span)' : 'col-span-1 sm:col-span-full lg:col-span-(--span)';
+  const alertSpanClass = isWarehouseDisabled
+    ? 'col-span-full lg:col-span-(--span)'
+    // Supervisor: one tile on top, the two low-stock boxes side by side below it
+    : (isSupervisor ? 'col-span-1 lg:col-span-(--span)' : 'col-span-1 sm:col-span-full lg:col-span-(--span)');
 
   const fixedHeaderContent = useCallback(() => (
     <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
@@ -614,7 +606,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           full width (e.g. 7 boxes = 4 on top, 3 below). Phones/tablets keep the simple grid. */}
       <div className={`grid gap-2.5 md:gap-4 mb-3 md:mb-4 lg:grid-cols-[repeat(60,minmax(0,1fr))] ${
         isSupervisor
-          ? 'grid-cols-2 sm:grid-cols-3'
+          ? 'grid-cols-2'
           : isBillable 
           ? 'grid-cols-2 sm:grid-cols-3'
           : (isWarehouseDisabled ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')
@@ -623,7 +615,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           <button 
             key={card.key}
             onClick={() => navigate(card.path)}
-            className="lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-xl flex flex-col items-center justify-center text-center transition-transform hover:scale-105 active:scale-95 shadow-md relative group cursor-pointer"
+            className={`${isSupervisor ? 'col-span-full ' : ''}lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-xl flex flex-col items-center justify-center text-center transition-transform hover:scale-105 active:scale-95 shadow-md relative group cursor-pointer`}
             style={{ backgroundColor: card.bg, color: 'white', '--span': boxSpan(idx) }}
           >
             {card.icon}
