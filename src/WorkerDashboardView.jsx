@@ -920,6 +920,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                             {item.stock_store}
                           </span>
+                          <span className="text-[11px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>Min {STORE_LOW_STOCK_THRESHOLD}</span>
                         </div>
                         {!isWarehouseDisabled && (
                           <>
@@ -929,6 +930,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                               <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                                 {item.stock_warehouse}
                               </span>
+                              <span className="text-[11px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>Min {WAREHOUSE_LOW_STOCK_THRESHOLD}</span>
                             </div>
                           </>
                         )}
