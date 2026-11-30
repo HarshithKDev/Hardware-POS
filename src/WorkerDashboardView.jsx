@@ -757,7 +757,9 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
               const stockStore = batch ? Number(batch.stock_store ?? 0) : Number(item.stock_store ?? 0);
               const stockWarehouse = batch ? Number(batch.stock_warehouse ?? 0) : Number(item.stock_warehouse ?? 0);
-              const lowStore = stockStore < STORE_LOW_STOCK_THRESHOLD;
+              // Red when the product's total stock is below its own minimum (same rule as the low-stock list)
+              const lowStore = isLowStore(item);
+              const lowWarehouse = isLowWarehouse(item);
               return (
                 <div className="flex items-start justify-between gap-3 px-3.5 py-3" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                   <div className="min-w-0 flex-1">
@@ -772,7 +774,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                     <p className="text-lg font-bold leading-none tabular-nums" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>{stockStore}</p>
                     <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'in stock' : 'store'}</p>
                     {!isWarehouseDisabled && (
-                      <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: stockWarehouse < WAREHOUSE_LOW_STOCK_THRESHOLD ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} whse</p>
+                      <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} whse</p>
                     )}
                   </div>
                 </div>
@@ -804,6 +806,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
               const stockStore = batch ? Number(batch.stock_store ?? 0) : Number(item.stock_store ?? 0);
               const stockWarehouse = batch ? Number(batch.stock_warehouse ?? 0) : Number(item.stock_warehouse ?? 0);
+              const lowStore = isLowStore(item);
+              const lowWarehouse = isLowWarehouse(item);
               return (
                 <>
                   <td className="p-1.5 md:p-3 font-semibold tracking-wider truncate align-middle" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{item.barcode}</td>
@@ -815,9 +819,9 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   </td>
                   <td className="p-1.5 md:p-3 align-middle font-semibold" style={{ borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>₹{formatINR(mrp, 2)}</td>
                   {!isWarehouseDisabled && (
-                    <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: stockWarehouse < WAREHOUSE_LOW_STOCK_THRESHOLD ? 'var(--color-error)' : 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{stockWarehouse}</td>
+                    <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{stockWarehouse}</td>
                   )}
-                  <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: stockStore < STORE_LOW_STOCK_THRESHOLD ? 'var(--color-error)' : 'var(--text-primary)', borderBottom: '1px solid var(--border-medium)' }}>{stockStore}</td>
+                  <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)', borderBottom: '1px solid var(--border-medium)' }}>{stockStore}</td>
                 </>
               );
             }}
