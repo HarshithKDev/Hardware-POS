@@ -920,7 +920,6 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                             {item.stock_store}
                           </span>
-                          <span className="text-[11px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>Min {STORE_LOW_STOCK_THRESHOLD}</span>
                         </div>
                         {!isWarehouseDisabled && (
                           <>
@@ -930,10 +929,16 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                               <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                                 {item.stock_warehouse}
                               </span>
-                              <span className="text-[11px] tabular-nums" style={{ color: 'var(--text-tertiary)' }}>Min {WAREHOUSE_LOW_STOCK_THRESHOLD}</span>
                             </div>
                           </>
                         )}
+                        <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
+                        <div className="flex flex-col items-center min-w-[2.5rem]">
+                          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
+                          <span className="text-lg font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                            {lowStockModal.type === 'warehouse' ? WAREHOUSE_LOW_STOCK_THRESHOLD : STORE_LOW_STOCK_THRESHOLD}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   ))}
