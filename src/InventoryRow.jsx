@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { formatINR } from './utils';
+import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
 import { createPortal } from 'react-dom';
 import { useApp } from './AppContext';
 import { buttonClass } from './components/ui';
@@ -93,6 +94,11 @@ export default function InventoryRow({
   const totalStore = isWarehouseDisabled
     ? (activeBatches.length > 0 ? activeBatches.reduce((sum, b) => sum + Number(b.stock_store || 0) + Number(b.stock_warehouse || 0), 0) : (Number(item.stock_store || 0) + Number(item.stock_warehouse || 0)))
     : (activeBatches.length > 0 ? activeBatches.reduce((sum, b) => sum + Number(b.stock_store || 0), 0) : Number(item.stock_store || 0));
+
+  // Red when below the product's own minimum (shop default if none is set), same rule as the
+  // low-stock alerts
+  const lowStore = totalStore < Number(item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD);
+  const lowWhse = !isWarehouseDisabled && totalWhse < Number(item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD);
 
   // In edit mode: stock of an item with batches is the sum of its batches, so it is changed with
   // Receive Stock or the batch Scrap action, not typed here (that value would never be used)
@@ -534,14 +540,14 @@ export default function InventoryRow({
             {/* Right side: Stock KPI & Selection Checkbox */}
             <div className="flex items-center gap-2 shrink-0">
               <div className="text-right">
-                <div className="text-xs font-bold text-[var(--text-primary)] tabular-nums leading-none">
+                <div className="text-xs font-bold tabular-nums leading-none" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
                   {totalStore}
                   <span className="text-[11px] font-normal text-[var(--text-secondary)] uppercase ml-0.5">
                     {displayUnit}
                   </span>
                 </div>
                 {!isWarehouseDisabled && (
-                  <div className="text-xs text-[var(--text-tertiary)] tabular-nums mt-0.5">
+                  <div className="text-xs tabular-nums mt-0.5" style={{ color: lowWhse ? 'var(--color-error)' : 'var(--text-tertiary)' }}>
                     Whse: {totalWhse} {displayUnit}
                   </div>
                 )}
@@ -660,11 +666,11 @@ export default function InventoryRow({
       </td>
       {/* Pricing removed from parent row */}
       {!isWarehouseDisabled && (
-        <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+        <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowWhse ? 'var(--color-error)' : 'var(--text-primary)' }}>
           {totalWhse} <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>{displayUnit}</span>
         </td>
       )}
-      <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+      <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
         {totalStore} <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>{displayUnit}</span>
       </td>
       <td className="hidden md:table-cell p-3 w-28 lg:w-32 text-center">
