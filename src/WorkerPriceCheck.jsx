@@ -246,6 +246,10 @@ export default function WorkerPriceCheck() {
 
   const storeStock = activeBatch ? activeBatch.stock_store : (scannedItem?.stock_store ?? 0);
   const whseStock = activeBatch ? activeBatch.stock_warehouse : (scannedItem?.stock_warehouse ?? 0);
+  // Low when the product's total stock (all batches) is below its own minimum, shop default if
+  // none is set: the same rule as the dashboards' low-stock alerts
+  const lowStore = Number(scannedItem?.stock_store ?? 0) < Number(scannedItem?.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD);
+  const lowWhse = Number(scannedItem?.stock_warehouse ?? 0) < Number(scannedItem?.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD);
   const totalStock = isWarehouseDisabled ? Number(storeStock || 0) : (Number(storeStock || 0) + Number(whseStock || 0));
 
   return (
@@ -335,12 +339,12 @@ export default function WorkerPriceCheck() {
                         {isWarehouseDisabled ? 'Current Stock' : 'Store'}
                       </span>
                       <div className="flex items-baseline gap-1.5 my-2">
-                        <span className={`text-3xl md:text-5xl font-black ${Number(storeStock) < STORE_LOW_STOCK_THRESHOLD ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
+                        <span className={`text-3xl md:text-5xl font-black ${lowStore ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
                           {storeStock}
                         </span>
                         <span className="text-xs font-semibold text-[var(--text-tertiary)]">{displayUnit || 'pcs'}</span>
                       </div>
-                      {Number(storeStock) < STORE_LOW_STOCK_THRESHOLD ? (
+                      {lowStore ? (
                         <span className="text-xs font-bold text-[var(--color-warning)] flex items-center gap-1">
                           <AlertTriangle size={11} /> Low stock
                         </span>
@@ -356,12 +360,12 @@ export default function WorkerPriceCheck() {
                           Warehouse
                         </span>
                         <div className="flex items-baseline gap-1.5 my-2">
-                          <span className={`text-3xl md:text-5xl font-black ${Number(whseStock) < WAREHOUSE_LOW_STOCK_THRESHOLD ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
+                          <span className={`text-3xl md:text-5xl font-black ${lowWhse ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
                             {whseStock}
                           </span>
                           <span className="text-xs font-semibold text-[var(--text-tertiary)]">{displayUnit || 'pcs'}</span>
                         </div>
-                        {Number(whseStock) < WAREHOUSE_LOW_STOCK_THRESHOLD ? (
+                        {lowWhse ? (
                           <span className="text-xs font-bold text-[var(--color-warning)] flex items-center gap-1">
                             <AlertTriangle size={11} /> Low stock
                           </span>
