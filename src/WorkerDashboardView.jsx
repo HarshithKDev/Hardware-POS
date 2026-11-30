@@ -14,6 +14,13 @@ import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
 import { buttonClass, useSort, SortControl, SortTh } from './components/ui';
 
+// Each product's own minimum (set in the catalogue), falling back to the shop-wide default,
+// the same rule the owner's dashboard uses
+const minStore = (i) => Number(i.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD);
+const minWarehouse = (i) => Number(i.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD);
+const isLowStore = (i) => Number(i.stock_store || 0) < minStore(i);
+const isLowWarehouse = (i) => Number(i.stock_warehouse || 0) < minWarehouse(i);
+
 export default function WorkerDashboardView({ isBillable = true, staffRole = null }) {
   const isSupervisor = staffRole === 'supervisor';
   const { isWarehouseDisabled } = useApp();
@@ -230,26 +237,23 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       try {
         const { data: localItems } = await getInventoryByQuery({ limit: 1000000, status: 'active' });
         if (localItems && localItems.length > 0) {
-          const storeCount = localItems.filter(i => Number(i.stock_store || 0) < STORE_LOW_STOCK_THRESHOLD).length;
-          const whseCount = isWarehouseDisabled ? 0 : localItems.filter(i => Number(i.stock_warehouse || 0) < WAREHOUSE_LOW_STOCK_THRESHOLD).length;
+          const storeCount = localItems.filter(isLowStore).length;
+          const whseCount = isWarehouseDisabled ? 0 : localItems.filter(isLowWarehouse).length;
           return { store: storeCount, warehouse: whseCount };
         }
       } catch (e) {}
 
       // Fallback if local DB not yet populated
       if (navigator.onLine) {
-        let storeQuery = supabase.from('product_master_public').select('*', { count: 'exact', head: true }).eq('is_active', true).lt('stock_store', STORE_LOW_STOCK_THRESHOLD);
-        if (shopId) storeQuery = storeQuery.eq('shop_id', shopId);
-        const { count: storeCount } = await storeQuery;
-        
-        let whseCount = 0;
-        if (!isWarehouseDisabled) {
-          let whseQuery = supabase.from('product_master_public').select('*', { count: 'exact', head: true }).eq('is_active', true).lt('stock_warehouse', WAREHOUSE_LOW_STOCK_THRESHOLD);
-          if (shopId) whseQuery = whseQuery.eq('shop_id', shopId);
-          const { count } = await whseQuery;
-          whseCount = count || 0;
-        }
-        return { store: storeCount || 0, warehouse: whseCount || 0 };
+        // Each product has its own minimum, so compare row by row here
+        let query = supabase.from('product_master_public').select('stock_store, stock_warehouse, min_quantity_store, min_quantity_warehouse').eq('is_active', true);
+        if (shopId) query = query.eq('shop_id', shopId);
+        const { data: rows } = await query;
+        const list = rows || [];
+        return {
+          store: list.filter(isLowStore).length,
+          warehouse: isWarehouseDisabled ? 0 : list.filter(isLowWarehouse).length,
+        };
       }
       return { store: 0, warehouse: 0 };
     },
@@ -260,7 +264,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
     queryKey: ['lowStockModal', shopId, lowStockModal.type],
     queryFn: async () => {
       if (!lowStockModal.type) return [];
-      const threshold = lowStockModal.type === 'store' ? STORE_LOW_STOCK_THRESHOLD : WAREHOUSE_LOW_STOCK_THRESHOLD;
+      const isLow = lowStockModal.type === 'store' ? isLowStore : isLowWarehouse;
       const col = lowStockModal.type === 'store' ? 'stock_store' : 'stock_warehouse';
 
       // 1. Local-first: filter directly from IndexedDB
@@ -268,17 +272,17 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         const { data: localItems } = await getInventoryByQuery({ limit: 1000000, status: 'active' });
         if (localItems && localItems.length > 0) {
           return localItems
-            .filter(i => Number(i[col] || 0) < threshold)
+            .filter(isLow)
             .sort((a, b) => Number(a[col] || 0) - Number(b[col] || 0));
         }
       } catch (e) {}
 
       if (navigator.onLine) {
-        let query = supabase.from('product_master_public').select('*').eq('is_active', true).lt(col, threshold).order(col, { ascending: true });
+        let query = supabase.from('product_master_public').select('*').eq('is_active', true).order(col, { ascending: true });
         if (shopId) query = query.eq('shop_id', shopId);
         const { data, error } = await query;
         if (error) throw error;
-        return data || [];
+        return (data || []).filter(isLow);
       }
       return [];
     },
@@ -936,7 +940,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                         <div className="flex flex-col items-center min-w-[2.5rem]">
                           <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
                           <span className="text-lg font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                            {lowStockModal.type === 'warehouse' ? WAREHOUSE_LOW_STOCK_THRESHOLD : STORE_LOW_STOCK_THRESHOLD}
+                            {lowStockModal.type === 'warehouse' ? minWarehouse(item) : minStore(item)}
                           </span>
                         </div>
                       </div>
