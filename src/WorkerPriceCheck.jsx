@@ -248,8 +248,20 @@ export default function WorkerPriceCheck() {
   const whseStock = activeBatch ? activeBatch.stock_warehouse : (scannedItem?.stock_warehouse ?? 0);
   // Low when the product's total stock (all batches) is below its own minimum, shop default if
   // none is set: the same rule as the dashboards' low-stock alerts
-  const lowStore = Number(scannedItem?.stock_store ?? 0) < Number(scannedItem?.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD);
-  const lowWhse = Number(scannedItem?.stock_warehouse ?? 0) < Number(scannedItem?.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD);
+  const minStore = Number(scannedItem?.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD);
+  const minWhse = Number(scannedItem?.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD);
+  const lowStore = Number(scannedItem?.stock_store ?? 0) < minStore;
+  const lowWhse = Number(scannedItem?.stock_warehouse ?? 0) < minWhse;
+  // Min column beside a stock number
+  const minColumn = (value) => (
+    <div className="flex flex-col justify-between items-center pl-3 ml-3 md:pl-4 md:ml-4 shrink-0" style={{ borderLeft: '1px solid var(--border-light)' }}>
+      <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Min</span>
+      <div className="flex items-baseline gap-1.5 my-2">
+        <span className="text-2xl md:text-5xl font-black tabular-nums text-[var(--text-secondary)]">{value}</span>
+      </div>
+      <span className="text-xs invisible" aria-hidden="true">.</span>
+    </div>
+  );
   const totalStock = isWarehouseDisabled ? Number(storeStock || 0) : (Number(storeStock || 0) + Number(whseStock || 0));
 
   return (
@@ -334,7 +346,8 @@ export default function WorkerPriceCheck() {
 
                   <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
                     {/* Store */}
-                    <div className="p-4 md:p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex flex-col justify-between">
+                    <div className="p-4 md:p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
+                      <div className="flex flex-col justify-between flex-1 min-w-0">
                       <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                         {isWarehouseDisabled ? 'Current Stock' : 'Store'}
                       </span>
@@ -351,11 +364,14 @@ export default function WorkerPriceCheck() {
                       ) : (
                         <span className="text-xs font-medium text-[var(--color-success)]">In Stock</span>
                       )}
+                      </div>
+                      {minColumn(minStore)}
                     </div>
 
                     {/* Warehouse */}
                     {!isWarehouseDisabled && (
-                      <div className="p-4 md:p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex flex-col justify-between">
+                      <div className="p-4 md:p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
+                      <div className="flex flex-col justify-between flex-1 min-w-0">
                         <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                           Warehouse
                         </span>
@@ -372,6 +388,8 @@ export default function WorkerPriceCheck() {
                         ) : (
                           <span className="text-xs font-medium text-[var(--color-success)]">In Stock</span>
                         )}
+                        </div>
+                        {minColumn(minWhse)}
                       </div>
                     )}
                   </div>
