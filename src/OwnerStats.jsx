@@ -1638,7 +1638,7 @@ export default function OwnerStats({ isActive }) {
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
                           <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
                             <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Min Alert</span>
-                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_store ?? 10} {item.unit || 'PCS'}</span>
+                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
                           </div>
                           <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded">
                             <span className="text-[11px] text-[var(--color-error)] uppercase block font-semibold">Current Stock</span>
@@ -1672,7 +1672,7 @@ export default function OwnerStats({ isActive }) {
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
                           <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
                             <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Min Alert</span>
-                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_warehouse ?? 50} {item.unit || 'PCS'}</span>
+                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
                           </div>
                           <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded">
                             <span className="text-[11px] text-[var(--color-error)] uppercase block font-semibold">Current Whse</span>
@@ -1767,7 +1767,7 @@ export default function OwnerStats({ isActive }) {
                               <span className="block text-xs font-normal text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_store ?? 10} {item.unit || 'PCS'}</td>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>{item.stock_store} {item.unit || 'PCS'}</td>
                         </tr>
                       ))}
@@ -1792,7 +1792,7 @@ export default function OwnerStats({ isActive }) {
                               <span className="block text-xs font-normal text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_warehouse ?? 50} {item.unit || 'PCS'}</td>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>{item.stock_warehouse} {item.unit || 'PCS'}</td>
                         </tr>
                       ))}
