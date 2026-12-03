@@ -66,6 +66,9 @@ const mockItems = [
   }
 ];
 
+// every .or() search filter the ledger sends, in order
+const orFilters = [];
+
 const createMockBuilder = (resultData) => {
   const builder = {
     select: vi.fn(() => builder),
@@ -76,7 +79,8 @@ const createMockBuilder = (resultData) => {
     limit: vi.fn(() => Promise.resolve({ data: resultData, error: null })),
     gte: vi.fn(() => builder),
     lte: vi.fn(() => builder),
-    or: vi.fn(() => builder),
+    or: vi.fn((f) => { orFilters.push(f); return builder; }),
+    ilike: vi.fn(() => builder),
     single: vi.fn(() => Promise.resolve({ data: Array.isArray(resultData) ? resultData[0] : resultData, error: null })),
     in: vi.fn(() => builder),
     update: vi.fn(() => builder),
@@ -136,7 +140,7 @@ describe('OwnerLedger (Sales History & Merged Returns)', () => {
   it('renders sales history with search input and customer suggestion support', async () => {
     renderComponent();
 
-    const searchInput = screen.getByPlaceholderText(/search phone, name, or bill #/i);
+    const searchInput = screen.getByPlaceholderText(/search customer, phone, item or bill #/i);
     expect(searchInput).toBeInTheDocument();
 
     await waitFor(() => {
@@ -218,7 +222,7 @@ describe('OwnerLedger (Sales History & Merged Returns)', () => {
   it('switches to global search mode across all history when search term is entered', async () => {
     renderComponent();
 
-    const searchInput = screen.getByPlaceholderText(/search phone, name, or bill #/i);
+    const searchInput = screen.getByPlaceholderText(/search customer, phone, item or bill #/i);
     fireEvent.change(searchInput, { target: { value: 'Ramesh' } });
 
     await waitFor(() => {
@@ -226,5 +230,15 @@ describe('OwnerLedger (Sales History & Merged Returns)', () => {
       expect(screen.getByText(/searching all dates across all history/i)).toBeInTheDocument();
     });
   });
-});
 
+  it('finds sales by an item name in the bill, not only by customer', async () => {
+    renderComponent();
+    const searchInput = screen.getByPlaceholderText(/search customer, phone, item or bill #/i);
+    fireEvent.change(searchInput, { target: { value: 'Copper' } });
+
+    await waitFor(() => {
+      // bill-101 has the "Copper Wire Cut" line, so it is part of the search
+      expect(orFilters.some(f => f.includes('customer_name.ilike.%Copper%') && f.includes('id.in.(bill-101)'))).toBe(true);
+    });
+  });
+});
