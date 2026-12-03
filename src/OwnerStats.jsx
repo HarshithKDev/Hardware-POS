@@ -5,6 +5,8 @@ import { supabase } from './supabaseClient';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useApp } from './AppContext';
 import { PageLoader } from './SharedUI';
+import { BatchHoverCard, BatchStockList } from './components/BatchStockBreakdown';
+import { hasBatchBreakdown, stockBatches } from './services/batchStock';
 import OwnerFailedSyncsModal from './OwnerFailedSyncsModal';
 import { getFailedTransactions, getInventoryByQuery } from './services/db';
 import {
@@ -1033,7 +1035,7 @@ export default function OwnerStats({ isActive }) {
       const pageSize = 1000;
       for (let from = 0; ; from += pageSize) {
         let pageQuery = supabase.from('product_master')
-          .select('barcode, name, category, sub_category, unit, price, cost_price, is_cuttable, stock_warehouse, stock_store, min_quantity_warehouse, min_quantity_store, inventory_batches(stock_warehouse, stock_store, purchase_cost, is_active)')
+          .select('barcode, name, category, sub_category, unit, price, cost_price, is_cuttable, stock_warehouse, stock_store, min_quantity_warehouse, min_quantity_store, inventory_batches(batch_id, batch_number, selling_price, stock_warehouse, stock_store, purchase_cost, is_active)')
           .eq('is_active', true);
         if (shopId) {
           pageQuery = pageQuery.eq('shop_id', shopId);
@@ -1183,6 +1185,16 @@ export default function OwnerStats({ isActive }) {
 
   // Modal state (local — only used here)
   const [activeModal, setActiveModal] = useState(null);
+  // Low stock row being hovered: its batches are shown in a card ({ item, field, rect })
+  const [batchHover, setBatchHover] = useState(null);
+  useEffect(() => { setBatchHover(null); }, [activeModal]);
+  const batchRowProps = (item, field) => (hasBatchBreakdown(item, field) ? {
+    tabIndex: 0,
+    onMouseEnter: (e) => setBatchHover({ item, field, rect: e.currentTarget.getBoundingClientRect() }),
+    onMouseLeave: () => setBatchHover(null),
+    onFocus: (e) => setBatchHover({ item, field, rect: e.currentTarget.getBoundingClientRect() }),
+    onBlur: () => setBatchHover(null),
+  } : {});
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -1413,6 +1425,7 @@ export default function OwnerStats({ isActive }) {
       )}
 
       {/* MODALS */}
+      {activeModal && batchHover && <BatchHoverCard {...batchHover} />}
       {activeModal && createPortal(
         <div
           className="fixed inset-0 flex items-end sm:items-center justify-center z-[10001] p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fade-in"
@@ -1611,7 +1624,7 @@ export default function OwnerStats({ isActive }) {
               })()}
 
               {(activeModal === 'low-store' || activeModal === 'low-warehouse' || activeModal === 'dead-stock') && (
-                <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll">
+                <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll" onScroll={() => batchHover && setBatchHover(null)}>
                   {/* MOBILE STOCK CARD VIEW */}
                   <div className="block md:hidden divide-y divide-[var(--border-medium)] p-2.5 space-y-2">
                     {activeModal === 'low-store' && lowStoreItems.length === 0 && (
@@ -1645,6 +1658,7 @@ export default function OwnerStats({ isActive }) {
                             <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_store} {item.unit || 'PCS'}</span>
                           </div>
                         </div>
+                        <BatchStockList item={item} field="stock_store" />
                       </div>
                     ))}
 
@@ -1679,6 +1693,7 @@ export default function OwnerStats({ isActive }) {
                             <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_warehouse} {item.unit || 'PCS'}</span>
                           </div>
                         </div>
+                        <BatchStockList item={item} field="stock_warehouse" />
                       </div>
                     ))}
 
@@ -1759,7 +1774,7 @@ export default function OwnerStats({ isActive }) {
                         </tr>
                       )}
                       {activeModal === 'low-store' && filteredLowStock.map(item => (
-                        <tr key={item.barcode} className="hover:bg-[var(--bg-hover)] transition-colors" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+                        <tr key={item.barcode} {...batchRowProps(item, 'stock_store')} className="hover:bg-[var(--bg-hover)] transition-colors outline-none focus-visible:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                           <td className="p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
                           <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
                             {item.name}
@@ -1768,7 +1783,12 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>{item.stock_store} {item.unit || 'PCS'}</td>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
+                            {item.stock_store} {item.unit || 'PCS'}
+                            {hasBatchBreakdown(item, 'stock_store') && (
+                              <span className="block text-[11px] font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_store').length} batches</span>
+                            )}
+                          </td>
                         </tr>
                       ))}
                       {activeModal === 'low-warehouse' && lowWarehouseItems.length === 0 && (
@@ -1784,7 +1804,7 @@ export default function OwnerStats({ isActive }) {
                         </tr>
                       )}
                       {activeModal === 'low-warehouse' && filteredLowStock.map(item => (
-                        <tr key={item.barcode} className="hover:bg-[var(--bg-hover)] transition-colors" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+                        <tr key={item.barcode} {...batchRowProps(item, 'stock_warehouse')} className="hover:bg-[var(--bg-hover)] transition-colors outline-none focus-visible:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                           <td className="p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
                           <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
                             {item.name}
@@ -1793,7 +1813,12 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>{item.stock_warehouse} {item.unit || 'PCS'}</td>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
+                            {item.stock_warehouse} {item.unit || 'PCS'}
+                            {hasBatchBreakdown(item, 'stock_warehouse') && (
+                              <span className="block text-[11px] font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_warehouse').length} batches</span>
+                            )}
+                          </td>
                         </tr>
                       ))}
                       {activeModal === 'dead-stock' && deadStockItems.length === 0 && (
