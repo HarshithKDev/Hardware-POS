@@ -43,6 +43,9 @@ const LEDGER_SORT_OPTIONS = [
 
 // Searching by bill number is switched on once bills loaded from the database include
 // the bill_no column (after the bill-number SQL update); before that the query would fail.
+// Most bills an item-name search adds (their ids go in the request address, which has a size limit)
+const MAX_ITEM_SEARCH_BILLS = 150;
+
 let billNoSearchEnabled = false;
 // Same for the sale reference (client_ref) that offline receipt numbers are made from
 let clientRefSearchEnabled = false;
@@ -240,6 +243,24 @@ export default function OwnerLedger({ isActive }) {
   }, [customers, searchQuery]);
 
   const fetchBills = useCallback(async () => {
+    // Searching by item: find the bills that have a line whose product name matches
+    // ("laxmi" -> every sale with a Laxmi item), then include them in the bills search below.
+    let itemBillIds = [];
+    const itemText = isSearching ? searchQuery.trim().replace(/^#/, '').replace(/[,()]/g, '') : '';
+    if (itemText.length >= 2) {
+      const { data: itemRows, error: itemErr } = await readRows('bill_items', (q) => {
+        let iq = q.select('bill_id').ilike('name', `%${escapeIlike(itemText)}%`);
+        if (shopId) iq = iq.eq('shop_id', shopId);
+        return iq.order('id', { ascending: false }).limit(2000);
+      }, { owner: isOwner });
+      if (itemErr) {
+        // Item search is extra: if it fails, still search customers and bill numbers
+        console.warn('[Sales search] Item name search failed:', itemErr.message);
+      } else {
+        itemBillIds = [...new Set((itemRows || []).map(r => r.bill_id).filter(Boolean))].slice(0, MAX_ITEM_SEARCH_BILLS);
+      }
+    }
+
     const build = (q) => {
       let query = q
         .select('*')
@@ -266,6 +287,7 @@ export default function OwnerLedger({ isActive }) {
             idFilter,
             billNoSearchEnabled && /^\d{1,12}$/.test(raw) ? `bill_no.eq.${raw}` : null,
             offlineRef ? `client_ref.ilike.${offlineRef}%` : null,
+            itemBillIds.length ? `id.in.(${itemBillIds.join(',')})` : null,
           ].filter(Boolean).join(','));
         }
         const from = salesPage * SALES_PER_PAGE;
@@ -608,7 +630,7 @@ export default function OwnerLedger({ isActive }) {
                   setShowCustomerDropdown(true);
                 }}
                 onFocus={() => setShowCustomerDropdown(true)}
-                placeholder="Search Phone, Name, or Bill #..."
+                placeholder="Search customer, phone, item or bill #..."
                 aria-label="Search sales by phone, name or bill number"
                 className="w-full h-10 text-sm rounded-lg focus:outline-none shadow-sm transition-all"
                 style={{
