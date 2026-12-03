@@ -55,6 +55,23 @@ export function offlineReceiptRef(text) {
   return m ? m[1].toLowerCase() : null;
 }
 
+/**
+ * PostgREST filter that finds bills by their id from what was typed in a search.
+ * Bill ids are UUIDs, and a UUID column cannot be searched with ilike (the database
+ * answers "operator does not exist", which PostgREST sends back as a 404 and the whole
+ * search fails). Instead:
+ *   full id ("7f3a2b1c-....")       -> id.eq.<id>
+ *   start of an id ("7f3a2b1c", "#7f3a") -> a range from 7f3a0000-0000-... to 7f3affff-ffff-...
+ *   anything else ("laxmi")         -> null (no id filter)
+ */
+export function billIdFilter(text) {
+  const t = String(text || '').trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(t)) return `id.eq.${t}`;
+  if (!/^[0-9a-f]{4,8}$/.test(t)) return null;
+  const pad = (c) => `${t.padEnd(8, c)}-${c.repeat(4)}-${c.repeat(4)}-${c.repeat(4)}-${c.repeat(12)}`;
+  return `and(id.gte.${pad('0')},id.lte.${pad('f')})`;
+}
+
 export function generateId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();

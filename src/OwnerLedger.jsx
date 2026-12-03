@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { localToUtcIso, formatINR, billLabel, offlineReceiptRef } from './utils';
+import { localToUtcIso, formatINR, billLabel, offlineReceiptRef, billIdFilter } from './utils';
 import { getPerformedBy } from './utils';
 import { supabase } from './supabaseClient';
 import { casUpdateRow } from './services/atomicStock';
@@ -258,7 +258,15 @@ export default function OwnerLedger({ isActive }) {
           const cleanQ = escapeIlike(raw);
           // A receipt printed offline ("OFFL-7F3A2B") finds the bill it became
           const offlineRef = clientRefSearchEnabled ? offlineReceiptRef(raw) : null;
-          query = query.or(`customer_phone.ilike.%${cleanQ}%,customer_name.ilike.%${cleanQ}%,id.ilike.%${cleanQ}%${billNoSearchEnabled && /^\d{1,12}$/.test(raw) ? `,bill_no.eq.${raw}` : ''}${offlineRef ? `,client_ref.ilike.${offlineRef}%` : ''}`);
+          // Bill ids are UUIDs: they are matched by range, never with ilike (that fails the whole search)
+          const idFilter = billIdFilter(raw);
+          query = query.or([
+            `customer_phone.ilike.%${cleanQ}%`,
+            `customer_name.ilike.%${cleanQ}%`,
+            idFilter,
+            billNoSearchEnabled && /^\d{1,12}$/.test(raw) ? `bill_no.eq.${raw}` : null,
+            offlineRef ? `client_ref.ilike.${offlineRef}%` : null,
+          ].filter(Boolean).join(','));
         }
         const from = salesPage * SALES_PER_PAGE;
         query = query
