@@ -20,5 +20,8 @@ export function stockBatches(item, field) {
     .sort((a, b) => a.no - b.no);
 }
 
-/** Only products kept in more than one batch get a breakdown. */
+/** Products kept in more than one batch (they get the "N batches" hint and the phone list). */
 export const hasBatchBreakdown = (item, field) => stockBatches(item, field).length > 1;
+
+/** Products with at least one batch get the hover card (a single batch still shows its MRP). */
+export const hasBatchCard = (item, field) => stockBatches(item, field).length > 0;

@@ -6,7 +6,7 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useApp } from './AppContext';
 import { PageLoader } from './SharedUI';
 import { BatchHoverCard, BatchStockList } from './components/BatchStockBreakdown';
-import { hasBatchBreakdown, stockBatches } from './services/batchStock';
+import { hasBatchBreakdown, hasBatchCard, stockBatches } from './services/batchStock';
 import OwnerFailedSyncsModal from './OwnerFailedSyncsModal';
 import { getFailedTransactions, getInventoryByQuery } from './services/db';
 import {
@@ -1188,7 +1188,7 @@ export default function OwnerStats({ isActive }) {
   // Low stock row being hovered: its batches are shown in a card ({ item, field, rect })
   const [batchHover, setBatchHover] = useState(null);
   useEffect(() => { setBatchHover(null); }, [activeModal]);
-  const batchRowProps = (item, field) => (hasBatchBreakdown(item, field) ? {
+  const batchRowProps = (item, field) => (hasBatchCard(item, field) ? {
     tabIndex: 0,
     onMouseEnter: (e) => setBatchHover({ item, field, rect: e.currentTarget.getBoundingClientRect() }),
     onMouseLeave: () => setBatchHover(null),

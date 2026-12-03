@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stockBatches, hasBatchBreakdown } from '../services/batchStock';
+import { stockBatches, hasBatchBreakdown, hasBatchCard } from '../services/batchStock';
 
 const item = {
   barcode: '1306', price: 450, unit: 'PCS',
@@ -23,5 +23,10 @@ describe('stockBatches (low stock batch breakdown)', () => {
     expect(hasBatchBreakdown(item, 'stock_store')).toBe(true);
     expect(hasBatchBreakdown({ ...item, inventory_batches: [item.inventory_batches[0]] }, 'stock_store')).toBe(false);
     expect(hasBatchBreakdown({ barcode: 'x', stock_store: 2 }, 'stock_store')).toBe(false);
+  });
+
+  it('gives every product with a batch a hover card, even a single batch', () => {
+    expect(hasBatchCard({ ...item, inventory_batches: [item.inventory_batches[0]] }, 'stock_store')).toBe(true);
+    expect(hasBatchCard({ barcode: 'x', stock_store: 2 }, 'stock_store')).toBe(false);
   });
 });
