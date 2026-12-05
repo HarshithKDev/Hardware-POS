@@ -356,13 +356,21 @@ body {
   scrollbar-width: thin;
 }
 
+/* Default padding lives in the base layer so an input's own padding classes (px-3, pr-10, p-0…)
+   win. Unlayered, it overrode them: text ran under right-side icons and narrow fields clipped. */
+@layer base {
+  input,
+  textarea {
+    padding: 0.625rem 0.875rem;
+  }
+}
+
 input,
 textarea {
   background-color: var(--bg-input);
   color: var(--text-input);
   border: 1px solid var(--border-medium);
   border-radius: 8px;
-  padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.5;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
