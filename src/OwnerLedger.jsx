@@ -330,7 +330,7 @@ export default function OwnerLedger({ isActive }) {
 
   const handleOpenReturnModal = async (bill) => {
     if (bill.status === 'voided') {
-      showAlert('This bill has already been fully returned.', 'Info');
+      showAlert('This bill has already been fully returned.', 'Already returned');
       return;
     }
 
@@ -351,7 +351,7 @@ export default function OwnerLedger({ isActive }) {
         items = await enrichBillItems(rawItems);
         setBillItemsCache(prev => ({ ...prev, [bill.id]: items }));
       } catch (err) {
-        showAlert(`Failed to load items: ${err.message}`, 'Error');
+        showAlert(`Failed to load items: ${err.message}`, "Couldn't load bill items");
         return;
       } finally {
         setIsLoadingItems(false);
@@ -359,7 +359,7 @@ export default function OwnerLedger({ isActive }) {
     }
 
     if (items.length === 0) {
-      showAlert('No items found for this bill.', 'Warning');
+      showAlert('No items found for this bill.', 'No items on this bill');
       return;
     }
 
@@ -523,7 +523,7 @@ export default function OwnerLedger({ isActive }) {
       if (stockRestoreFailures.length > 0) {
         showAlert(`Return recorded, but stock could not be added back for: ${stockRestoreFailures.join(', ')}. Please adjust these items' stock manually.`, "Partial Stock Restore");
       } else {
-        showAlert(`Successfully returned ${isAll ? 'full bill' : 'selected items'}.`, "Success");
+        showAlert(`${isAll ? 'Full bill' : 'Selected items'} returned.`, "Success");
       }
       queryClient.invalidateQueries({ queryKey: ['bills'] });
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
@@ -616,7 +616,7 @@ export default function OwnerLedger({ isActive }) {
       )}
 
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-4 pb-3" style={{ borderBottom: '1px solid var(--border-light)' }}>
+        <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-4 pb-3 border-b border-b-[var(--border-light)]">
           {/* Customer Search Bar with Phone prioritized */}
           <div className="relative w-full lg:w-96" ref={searchContainerRef}>
             <div className="relative flex items-center">
@@ -730,7 +730,7 @@ export default function OwnerLedger({ isActive }) {
                 )}
               </>
             ) : (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold" style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)' }}>
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent-bg)] text-[var(--color-accent)]">
                 <span>Searching all dates across all history</span>
               </div>
             )}
@@ -749,7 +749,7 @@ export default function OwnerLedger({ isActive }) {
         )}
 
         {/* Ledger Table */}
-        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg border border-[var(--border-light)] mb-4" style={{ backgroundColor: 'transparent' }}>
+        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg border border-[var(--border-light)] mb-4 bg-transparent">
           <div className="w-full max-w-full h-full">
             <table className={`block md:table w-full md:table-fixed text-left md:text-center border-collapse ${(isLoadingBills && bills.length === 0 || bills.length === 0) ? 'h-full' : ''}`}>
             <colgroup className="hidden md:table-column-group">
@@ -812,7 +812,7 @@ export default function OwnerLedger({ isActive }) {
                       </div>
                     )}
                     <div className="flex justify-between items-center pt-2 border-t border-[var(--border-light)] mt-2.5">
-                      <div className="text-xs font-medium capitalize" style={{ color: 'var(--text-secondary)' }}>Cashier: {bill.cashier_name}</div>
+                      <div className="text-xs font-medium capitalize text-[var(--text-secondary)]">Cashier: {bill.cashier_name}</div>
                       <div className="flex items-center gap-2">
                         {bill.status === 'voided' ? (
                           <Badge tone="error">RETURNED</Badge>
@@ -902,7 +902,7 @@ export default function OwnerLedger({ isActive }) {
         </div>
         </div>
 
-        <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-medium)' }}>
+        <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
           {!isSearching ? (
             <>
               <button 
@@ -918,7 +918,7 @@ export default function OwnerLedger({ isActive }) {
               </button>
 
               <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-1.5 gap-y-1 sm:gap-2 text-xs font-medium text-[var(--text-secondary)] text-center min-w-0">
-                <span className="font-bold text-[var(--text-primary)] px-2 sm:px-2.5 py-1 rounded-md inline-flex items-center gap-1 sm:gap-1.5 truncate max-md:shrink-0" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-light)' }}>
+                <span className="font-bold text-[var(--text-primary)] px-2 sm:px-2.5 py-1 rounded-md inline-flex items-center gap-1 sm:gap-1.5 truncate max-md:shrink-0 bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                   <Calendar className="w-3.5 h-3.5 text-[var(--color-accent)] shrink-0" />
                   <span className="truncate">{formatDayHeader(currentDay)}</span>
                 </span>
@@ -1083,7 +1083,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
         <div className="w-full flex flex-col gap-3">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold text-[var(--text-secondary)]">Total Refund Amount:</span>
-            <span className="text-2xl font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>₹{formatINR(refundAmount, 2)}</span>
+            <span className="text-2xl font-bold tabular-nums text-[var(--color-error)]">₹{formatINR(refundAmount, 2)}</span>
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={onClose} disabled={isReturning}>

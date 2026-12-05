@@ -89,12 +89,11 @@ export default function OwnerDashboard() {
   const moreIsActive = moreItems.some(item => item.key === activeTab);
 
   return (
-    <div className="flex flex-col md:flex-row h-full overflow-hidden relative md:gap-4" style={{ backgroundColor: 'transparent' }}>
+    <div className="flex flex-col md:flex-row h-full overflow-hidden relative md:gap-4 bg-transparent">
       {/* Overlay for mobile drawer */}
       {isSidebarOpen && (
         <div 
-          className="md:hidden fixed inset-0 z-40 transition-opacity" 
-          style={{ backgroundColor: 'var(--overlay-bg)' }} 
+          className="md:hidden fixed inset-0 z-40 transition-opacity bg-[var(--overlay-bg)]" 
           onClick={() => setIsSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -122,7 +121,7 @@ export default function OwnerDashboard() {
         <div className="md:hidden flex items-center justify-between px-4 pb-3 mb-2 border-b border-[var(--border-light)] shrink-0">
           <div className="flex items-center gap-2">
             <LayoutDashboard size={18} className="text-[var(--color-accent)]" />
-            <span className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+            <span className="font-semibold text-sm text-[var(--text-primary)]">
               Navigation
             </span>
           </div>
@@ -162,12 +161,11 @@ export default function OwnerDashboard() {
 
       {/* MAIN CONTENT */}
       <main
-        className="has-bottom-nav flex-1 min-w-0 min-h-0 flex flex-col p-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:p-4 overflow-y-auto overflow-x-hidden relative m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm"
-        style={{ backgroundColor: 'var(--bg-secondary)' }}
+        className="has-bottom-nav flex-1 min-w-0 min-h-0 flex flex-col p-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:p-4 overflow-y-auto overflow-x-hidden relative m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm bg-[var(--bg-secondary)]"
         role="main"
         aria-label="Dashboard content"
       >
-        <Suspense fallback={<div className="w-full h-full flex flex-1 flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading view..." /></div>}>
+        <Suspense fallback={<div className="w-full h-full flex flex-1 flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading view…" /></div>}>
         {activeTab === 'dashboard' && <OwnerStats isActive={true} />}
 
         {activeTab === 'register' && <OwnerCatalog />}

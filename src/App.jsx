@@ -585,17 +585,16 @@ function App() {
   if (isInitialLoad) {
     return (
       <div
-        className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center"
-        style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
+        className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-primary)]"
       >
-        <PageLoader text="Loading your shop" />
+        <PageLoader text="Loading your shop…" />
       </div>
     );
   }
 
   if (isSetupNeeded || !userRole) {
     return (
-      <Suspense fallback={<div className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center bg-[var(--bg-tertiary)]"><PageLoader text="Loading..." /></div>}>
+      <Suspense fallback={<div className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center bg-[var(--bg-tertiary)]"><PageLoader text="Loading…" /></div>}>
         <EntryFlow
           onLoginSuccess={handleLoginSuccess}
           isSetupNeeded={isSetupNeeded}
@@ -615,17 +614,16 @@ function App() {
 
   return (
     <div
-      className="w-full max-w-[1920px] mx-auto h-[100vh] supports-[height:100dvh]:h-[100dvh] flex flex-col overflow-hidden relative pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
-      style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
+      className="w-full max-w-[1920px] mx-auto h-[100vh] supports-[height:100dvh]:h-[100dvh] flex flex-col overflow-hidden relative pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
       {!isOnline && (
-        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 z-[100] print:hidden" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', borderBottom: '1px solid var(--color-warning-border)' }}>
+        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 print:hidden bg-[var(--color-warning-bg)] text-[var(--color-warning)] border-b border-b-[var(--color-warning-border)]">
           <WifiOff size={15} aria-hidden="true" />
           <span>Offline: sales are saved on this device and sent when the internet is back.</span>
         </div>
       )}
       {isOnline && isSyncing && (
-        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 z-[100] print:hidden" style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)', borderBottom: '1px solid var(--color-accent-border)' }}>
+        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 print:hidden bg-[var(--color-accent-bg)] text-[var(--color-accent)] border-b border-b-[var(--color-accent-border)]">
           <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
           <span>Sending {syncCount} saved sale{syncCount !== 1 ? 's' : ''} to the server…</span>
         </div>
@@ -674,10 +672,7 @@ function App() {
 
       {/* NAVBAR */}
       <nav
-        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-[9999] print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)]"
-        style={{
-          backgroundColor: 'var(--bg-secondary)',
-        }}
+        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-(--z-header) print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)] bg-[var(--bg-secondary)]"
         role="navigation"
         aria-label="Main navigation"
       >
@@ -691,10 +686,10 @@ function App() {
               </span>
             )}
             <div className="min-w-0 leading-tight">
-              <p className="text-sm font-semibold truncate md:max-w-[260px]" style={{ color: 'var(--text-primary)' }} title={shopSettings?.shop_name || ''}>
+              <p className="text-sm font-semibold truncate md:max-w-[260px] text-[var(--text-primary)]" title={shopSettings?.shop_name || ''}>
                 {shopSettings?.shop_name || 'Hardware POS'}
               </p>
-              <p className="text-xs truncate md:max-w-[260px]" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-xs truncate md:max-w-[260px] text-[var(--text-secondary)]">
                 {cashierName}{userRole ? ` · ${userRole === 'owner' ? 'Owner' : 'Staff'}` : ''}
               </p>
             </div>
@@ -703,8 +698,7 @@ function App() {
           <div className="flex-1 max-md:flex-none min-w-0 flex items-center justify-end gap-1.5 md:gap-3 h-full pl-2 pr-2.5 md:pr-4 overflow-x-hidden md:overflow-x-auto hide-scrollbar" style={{ scrollbarWidth: 'none' }}>
             {pendingCount > 0 && (
               <span
-                className="inline-flex items-center gap-1.5 h-8 md:h-9 px-2.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 border"
-                style={{ color: 'var(--color-warning)', backgroundColor: 'var(--color-warning-bg)', borderColor: 'var(--color-warning-border)' }}
+                className="inline-flex items-center gap-1.5 h-8 md:h-9 px-2.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 border text-[var(--color-warning)] bg-[var(--color-warning-bg)] border-[var(--color-warning-border)]"
                 title="Sales saved on this device that have not reached the server yet"
               >
                 <CloudUpload size={14} aria-hidden="true" />
@@ -756,7 +750,7 @@ function App() {
         role="main"
         aria-label="Application content"
       >
-        <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading..." /></div>}>
+        <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading…" /></div>}>
           <Routes>
             {userRole === 'owner' && (
               <>

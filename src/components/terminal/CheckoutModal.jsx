@@ -1,6 +1,7 @@
 import { formatINR } from '../../utils';
 import { Modal, Button } from '../ui';
 
+import { Info } from 'lucide-react';
 export default function CheckoutModal({
   isOpen,
   onClose,
@@ -39,7 +40,7 @@ export default function CheckoutModal({
       footer={(
         <div className="w-full flex flex-col gap-2">
           {checkoutModal.error && (
-            <p className="text-sm font-semibold text-center" style={{ color: 'var(--color-error)' }}>
+            <p className="text-sm font-semibold text-center text-[var(--color-error)]">
               {checkoutModal.error}
             </p>
           )}
@@ -63,14 +64,14 @@ export default function CheckoutModal({
       )}
     >
         <div>
-          <div className="flex justify-between items-end mb-4 pb-3" style={{ borderBottom: '1px solid var(--border-light)' }}>
-            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Total Due</span>
-            <span className="text-3xl sm:text-4xl font-semibold tabular-nums" style={{ color: 'var(--color-accent)' }} aria-live="polite">₹{formatINR(activeTotal, 2)}</span>
+          <div className="flex justify-between items-end mb-4 pb-3 border-b border-b-[var(--border-light)]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Total Due</span>
+            <span className="text-3xl sm:text-4xl font-semibold tabular-nums text-[var(--color-accent)]" aria-live="polite">₹{formatINR(activeTotal, 2)}</span>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
             <div>
-              <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                 Customer Name (Optional)
               </label>
               <input 
@@ -84,7 +85,7 @@ export default function CheckoutModal({
               />
             </div>
             <div>
-              <label htmlFor="customer-phone" className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="customer-phone" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                 Customer Phone (Optional)
               </label>
               <input 
@@ -104,7 +105,7 @@ export default function CheckoutModal({
           {/* Showroom dispatch is a stock movement, not a sale: no negotiated amount / MSP rules */}
           {checkoutModal.paymentMethod !== 'SHOWROOM' && (
           <div className="mb-3.5">
-            <label htmlFor="negotiated-total" className="text-xs font-bold mb-1.5 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-0.5" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="negotiated-total" className="text-xs font-bold mb-1.5 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-0.5 text-[var(--text-secondary)]">
               <span className="whitespace-nowrap">Final Negotiated Amount (₹)</span>
               <span className="font-normal normal-case tracking-normal text-xs text-[var(--text-tertiary)] whitespace-nowrap">
                 System Total: ₹{formatINR(cartTotal, 2)}{minPossibleTotal > 0 ? ` | Min Allowed: ₹${formatINR(minPossibleTotal, 2)}` : ''}
@@ -133,24 +134,24 @@ export default function CheckoutModal({
               }} 
             />
             {screwPrice > 0 && (
-              <div className="mt-1.5 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)]" style={{ color: 'var(--text-secondary)' }}>
+              <div className="mt-1.5 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)]">
                 <span>Screws: ₹{formatINR(screwPrice, 2)} (Fixed price)</span>
                 <span className="text-xs text-[var(--text-tertiary)] font-normal">Discount applies to other items only</span>
               </div>
             )}
             {freeScrewValue > 0 && (
-              <div className="mt-1.5 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-md border" style={{ backgroundColor: 'var(--color-success-bg)', borderColor: 'var(--color-success)', color: 'var(--color-success)' }}>
+              <div className="mt-1.5 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-md border bg-[var(--color-success-bg)] border-[var(--color-success)] text-[var(--color-success)]">
                 <span>Screws: FREE (₹{formatINR(freeScrewValue, 2)})</span>
                 <span className="text-xs font-normal">Not added to the total</span>
               </div>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < screwPrice && (
-              <p className="text-xs font-semibold mt-1.5 leading-snug" style={{ color: 'var(--color-error)' }}>
+              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)]">
                 Warning: Negotiated amount cannot be less than ₹{formatINR(screwPrice, 2)} (Screws price is fixed at ₹{formatINR(screwPrice, 2)}).
               </p>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < minPossibleTotal && Number(checkoutModal.negotiatedTotal) >= screwPrice && (
-              <p className="text-xs font-semibold mt-1.5 leading-snug" style={{ color: 'var(--color-error)' }}>
+              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)]">
                 Warning: Cannot discount below minimum selling limit (₹{formatINR(minPossibleTotal, 2)}{screwPrice > 0 ? ` including ₹${formatINR(screwPrice, 2)} for screws` : ''}). Products cannot be sold below MSP.
               </p>
             )}
@@ -158,7 +159,7 @@ export default function CheckoutModal({
           )}
 
           <div className="mb-3.5">
-            <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>Payment Method</label>
+            <label className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Payment Method</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
               {[
                 { key: 'CASH', label: 'Cash', shortcut: '1' },
@@ -193,10 +194,8 @@ export default function CheckoutModal({
               })}
             </div>
             {checkoutModal.paymentMethod === 'SHOWROOM' && (
-              <div className="p-3 mt-2 rounded-md border flex items-start gap-2.5 animate-fade-in" style={{ backgroundColor: 'var(--color-warning-bg)', borderColor: 'var(--color-warning-border)', color: 'var(--color-warning)' }}>
-                <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+              <div className="p-3 mt-2 rounded-md border flex items-start gap-2.5 animate-fade-in bg-[var(--color-warning-bg)] border-[var(--color-warning-border)] text-[var(--color-warning)]">
+                <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-xs font-medium leading-relaxed">
                   Stock transfer to the showroom. Items are removed from store stock (and from inventory value). Not a sale: no payment, revenue or profit is recorded.
                 </p>
@@ -212,7 +211,7 @@ export default function CheckoutModal({
               return (
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-1.5">
-                    <label htmlFor="cash-given" className="block text-xs font-semibold " style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="cash-given" className="block text-xs font-semibold  text-[var(--text-secondary)]">
                       Cash Given (Optional)
                     </label>
                   </div>
@@ -265,18 +264,18 @@ export default function CheckoutModal({
                   
                   {/* Live Change / Shortfall Display */}
                   {isChange && (
-                    <div className="mt-3 p-3 rounded-md flex items-center justify-between animate-fade-in" style={{ backgroundColor: 'var(--color-success-bg)', border: '1px solid var(--color-success)' }}>
-                      <div className="text-xs font-bold " style={{ color: 'var(--color-success)' }}>Change to Return:</div>
-                      <div className="text-3xl font-bold tabular-nums" style={{ color: 'var(--color-success)' }}>
+                    <div className="mt-3 p-3 rounded-md flex items-center justify-between animate-fade-in bg-[var(--color-success-bg)] border border-[var(--color-success)]">
+                      <div className="text-xs font-bold  text-[var(--color-success)]">Change to Return:</div>
+                      <div className="text-3xl font-bold tabular-nums text-[var(--color-success)]">
                         ₹{formatINR((numCashGiven - activeTotal), 2)}
                       </div>
                     </div>
                   )}
 
                   {isUnderpaid && (
-                    <div className="mt-3 p-3 rounded-md flex items-center justify-between animate-fade-in" style={{ backgroundColor: 'var(--color-error-bg)', border: '1px solid var(--color-error)' }}>
-                      <div className="text-xs font-bold " style={{ color: 'var(--color-error)' }}>Shortfall (Remaining Due):</div>
-                      <div className="text-xl font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>
+                    <div className="mt-3 p-3 rounded-md flex items-center justify-between animate-fade-in bg-[var(--color-error-bg)] border border-[var(--color-error)]">
+                      <div className="text-xs font-bold  text-[var(--color-error)]">Shortfall (Remaining Due):</div>
+                      <div className="text-xl font-bold tabular-nums text-[var(--color-error)]">
                         ₹{formatINR((activeTotal - numCashGiven), 2)}
                       </div>
                     </div>
@@ -288,7 +287,7 @@ export default function CheckoutModal({
             {checkoutModal.paymentMethod === 'SPLIT' && (
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label htmlFor="split-upi" className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>UPI (₹)</label>
+                  <label htmlFor="split-upi" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">UPI (₹)</label>
                   <input 
                     id="split-upi" 
                     type="number" inputMode="decimal" 
@@ -312,7 +311,7 @@ export default function CheckoutModal({
                   />
                 </div>
                 <div className="flex-1">
-                  <label htmlFor="split-cash" className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>Cash (₹)</label>
+                  <label htmlFor="split-cash" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Cash (₹)</label>
                   <input 
                     id="split-cash" 
                     type="number" inputMode="decimal" 

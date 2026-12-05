@@ -227,7 +227,7 @@ export default function WorkerPriceCheck() {
       setAvailableInstances([]);
     } catch (err) {
       console.error("Item lookup error:", err);
-      showAlert("Failed to retrieve item information.", "Error");
+      showAlert("Failed to retrieve item information.", "Couldn't load item");
     }
   };
   // Keep the camera's lookup handler current (see lookupRef above)
@@ -254,10 +254,10 @@ export default function WorkerPriceCheck() {
   const lowWhse = Number(scannedItem?.stock_warehouse ?? 0) < minWhse;
   // Min column beside a stock number
   const minColumn = (value) => (
-    <div className="flex flex-col justify-between items-center pl-3 ml-3 md:pl-4 md:ml-4 shrink-0" style={{ borderLeft: '1px solid var(--border-light)' }}>
+    <div className="flex flex-col justify-between items-center pl-3 ml-3 md:pl-4 md:ml-4 shrink-0 border-l border-l-[var(--border-light)]">
       <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Min</span>
       <div className="flex items-baseline gap-1.5 my-2">
-        <span className="text-2xl md:text-5xl font-black tabular-nums text-[var(--text-secondary)]">{value}</span>
+        <span className="text-2xl md:text-5xl font-bold tabular-nums text-[var(--text-secondary)]">{value}</span>
       </div>
       <span className="text-xs invisible" aria-hidden="true">.</span>
     </div>
@@ -279,13 +279,13 @@ export default function WorkerPriceCheck() {
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Barcode
                   </span>
-                  <span className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] text-base md:text-xl font-mono font-extrabold text-[var(--color-accent)] tracking-wider">
+                  <span className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] text-base md:text-xl font-mono font-bold text-[var(--color-accent)] tracking-wider">
                     {scannedItem.scannedCode || scannedItem.barcode}
                   </span>
                 </div>
                 {/* Product Name ON TOP */}
                 <div className="flex flex-col gap-2">
-                  <h2 className="text-2xl md:text-3xl font-extrabold text-[var(--text-primary)] leading-tight capitalize">
+                  <h2 className="text-2xl md:text-3xl font-bold text-[var(--text-primary)] leading-tight capitalize">
                     {scannedItem.name}
                   </h2>
                   <div className="flex items-center gap-2 flex-wrap">
@@ -309,7 +309,7 @@ export default function WorkerPriceCheck() {
                       Selling Price (MRP)
                     </span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl md:text-5xl font-black text-[var(--color-success)] tracking-tight">
+                      <span className="text-4xl md:text-5xl font-bold text-[var(--color-success)] tracking-tight">
                         ₹{formatINR(Number(price), 2)}
                       </span>
                       <span className="text-sm text-[var(--text-tertiary)] font-semibold">
@@ -341,7 +341,7 @@ export default function WorkerPriceCheck() {
                 <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-col gap-4">
                   <div className="flex items-center justify-between text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                     <span>Stock Availability</span>
-                    <span>Total: <strong className="text-[var(--text-primary)] font-extrabold text-sm">{totalStock}</strong> {displayUnit || 'pcs'}</span>
+                    <span>Total: <strong className="text-[var(--text-primary)] font-bold text-sm">{totalStock}</strong> {displayUnit || 'pcs'}</span>
                   </div>
 
                   <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
@@ -352,7 +352,7 @@ export default function WorkerPriceCheck() {
                         {isWarehouseDisabled ? 'Current Stock' : 'Store'}
                       </span>
                       <div className="flex items-baseline gap-1.5 my-2">
-                        <span className={`text-3xl md:text-5xl font-black ${lowStore ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
+                        <span className={`text-3xl md:text-5xl font-bold ${lowStore ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
                           {storeStock}
                         </span>
                         <span className="text-xs font-semibold text-[var(--text-tertiary)]">{displayUnit || 'pcs'}</span>
@@ -376,7 +376,7 @@ export default function WorkerPriceCheck() {
                           Warehouse
                         </span>
                         <div className="flex items-baseline gap-1.5 my-2">
-                          <span className={`text-3xl md:text-5xl font-black ${lowWhse ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
+                          <span className={`text-3xl md:text-5xl font-bold ${lowWhse ? 'text-[var(--color-warning)]' : 'text-[var(--text-primary)]'}`}>
                             {whseStock}
                           </span>
                           <span className="text-xs font-semibold text-[var(--text-tertiary)]">{displayUnit || 'pcs'}</span>
@@ -417,7 +417,7 @@ export default function WorkerPriceCheck() {
                   <span className="p-2 rounded-lg bg-[var(--color-accent-bg)] text-[var(--color-accent)]">
                     <Camera className="w-5 h-5" />
                   </span>
-                  Item & Stock Lookup
+                  Item Lookup
                 </h1>
                 <p className="text-xs text-[var(--text-secondary)] mt-1">Point camera at barcode to look up stock & price</p>
               </div>

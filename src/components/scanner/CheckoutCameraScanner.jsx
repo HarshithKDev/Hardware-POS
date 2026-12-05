@@ -9,15 +9,15 @@ const friendlyError = (err) => {
   const name = err?.name || '';
   const msg = String(err?.message || err || '');
   if (name === 'NotAllowedError' || /permission|denied|not allowed/i.test(msg)) {
-    return 'Camera access is blocked. Allow the camera for this site in your browser settings, then tap Try again.';
+    return 'Camera access is blocked. Allow the camera for this site in your browser settings, then tap Try Again.';
   }
   if (name === 'NotFoundError' || /not found|no camera|requested device/i.test(msg)) {
     return 'No camera was found on this device.';
   }
   if (name === 'NotReadableError' || /in use|could not start|readable/i.test(msg)) {
-    return 'The camera is being used by another app. Close it and tap Try again.';
+    return 'The camera is being used by another app. Close it and tap Try Again.';
   }
-  return 'The camera could not start. Tap Try again.';
+  return 'The camera could not start. Tap Try Again.';
 };
 
 /**
@@ -29,10 +29,10 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
   const [attempt, setAttempt] = useState(0);
 
   return (
-    <div className="md:hidden px-3 pt-3 shrink-0 border-b border-[var(--border-medium)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+    <div className="md:hidden px-3 pt-3 shrink-0 border-b border-[var(--border-medium)] bg-[var(--bg-tertiary)]">
       <div className="relative rounded-lg overflow-hidden border border-[var(--border-medium)] bg-black" style={{ height: 210 }}>
         {error ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center bg-[var(--bg-secondary)]">
             <CameraOff className="w-8 h-8 text-[var(--text-tertiary)]" aria-hidden="true" />
             <p className="text-sm text-[var(--text-secondary)]">{friendlyError(error)}</p>
             <button
@@ -40,7 +40,7 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
               onClick={() => { setError(null); setAttempt(a => a + 1); }}
               className={buttonClass({ variant: 'primary', size: 'md' })}
             >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
+              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try Again
             </button>
           </div>
         ) : (

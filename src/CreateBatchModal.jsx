@@ -135,7 +135,7 @@ export default function CreateBatchModal({ item, onClose, onBatchCreated }) {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
       queryClient.invalidateQueries({ queryKey: ['product_master'] });
-      showAlert(`Batch ${data.batch_number} created.`, "Batch Created");
+      showAlert(`Batch ${data.batch_number} created.`, "Success");
       onClose();
     },
     onError: (e) => {
@@ -151,19 +151,19 @@ export default function CreateBatchModal({ item, onClose, onBatchCreated }) {
     const price = Number(form.price);
 
     if (form.cost_price === '' || isNaN(cost) || cost < 0) {
-      return showAlert("Please enter a valid Cost Price (greater than or equal to 0).", "Validation Error");
+      return showAlert("Please enter a valid Cost Price (greater than or equal to 0).", "Check the prices");
     }
     if (form.msp === '' || isNaN(msp) || msp < 0) {
-      return showAlert("Please enter a valid Minimum Selling Price (MSP).", "Validation Error");
+      return showAlert("Please enter a valid Minimum Selling Price (MSP).", "Check the prices");
     }
     if (form.price === '' || isNaN(price) || price < 0) {
-      return showAlert("Please enter a valid Selling Price (MRP).", "Validation Error");
+      return showAlert("Please enter a valid Selling Price (MRP).", "Check the prices");
     }
     if (msp < cost) {
-      return showAlert("MSP cannot be lower than Cost Price.", "Validation Error");
+      return showAlert("MSP cannot be lower than Cost Price.", "Check the prices");
     }
     if (price < msp) {
-      return showAlert("Selling Price (MRP) cannot be lower than MSP.", "Validation Error");
+      return showAlert("Selling Price (MRP) cannot be lower than MSP.", "Check the prices");
     }
 
     createBatchMutation.mutate(form);

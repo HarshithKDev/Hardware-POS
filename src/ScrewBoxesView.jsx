@@ -59,7 +59,7 @@ export default function ScrewBoxesView() {
           await load();
           showAlert(`1 box of ${item.name} opened for loose sale.`, 'Box Opened');
         } catch (err) {
-          showAlert(err.message || 'Could not open the box.', 'Error');
+          showAlert(err.message || 'Could not open the box.', "Couldn't open box");
         } finally {
           setOpeningBarcode(null);
         }
@@ -82,13 +82,13 @@ export default function ScrewBoxesView() {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search screw box name or barcode..."
+          placeholder="Search screw box name or barcode…"
           aria-label="Search screw boxes"
           className="w-full h-10 px-3 text-sm rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
         />
 
         {isLoading ? (
-          <div className="py-16 flex justify-center"><PageLoader text="Loading screw boxes..." /></div>
+          <div className="py-16 flex justify-center"><PageLoader text="Loading screw boxes…" /></div>
         ) : filtered.length === 0 ? (
           <p className="py-16 text-center text-sm text-[var(--text-secondary)]">
             {items.length === 0 ? 'No Screw Box products yet. The owner can add them in Add Items (type: Screw Box).' : 'No screw boxes match your search.'}

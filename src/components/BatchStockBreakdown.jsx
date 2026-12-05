@@ -44,7 +44,7 @@ export function BatchHoverCard({ item, field, rect }) {
     width,
     left: Math.max(8, Math.min(rect.right - width - 8, window.innerWidth - width - 8)),
     top: below ? rect.bottom + 6 : Math.max(8, rect.top - 6 - estHeight),
-    zIndex: 10002,
+    zIndex: 'var(--z-panel-tooltip)',
   };
   const total = rows.reduce((s, r) => s + r.qty, 0);
   return createPortal(

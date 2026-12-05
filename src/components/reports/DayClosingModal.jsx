@@ -172,7 +172,7 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
       {isLoading ? (
         <TableSkeleton rows={8} cols={3} label="Loading the day's figures…" />
       ) : error ? (
-        <p className="py-10 text-center text-sm font-semibold" style={{ color: 'var(--color-error)' }}>
+        <p className="py-10 text-center text-sm font-semibold text-[var(--color-error)]">
           Could not load the day's figures: {error.message}
         </p>
       ) : report && (

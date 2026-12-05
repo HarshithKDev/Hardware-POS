@@ -84,17 +84,17 @@ export default function OwnerCategories() {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setSelectedCategory(newCategory.trim());
       setNewCategory('');
-      showAlert('Category added successfully.', 'Success');
+      showAlert('Category added.', 'Success');
     },
     onError: (e) => {
-      if (e.code === '23505') showAlert('This category already exists.', 'Error');
-      else showAlert(e.message, 'System Error');
+      if (e.code === '23505') showAlert('This category already exists.', 'Category already exists');
+      else showAlert(e.message, "Couldn't add category");
     }
   });
 
   const handleAddCategory = (e) => {
     e.preventDefault();
-    if (!newCategory.trim()) return showAlert('Category name cannot be empty.', 'Warning');
+    if (!newCategory.trim()) return showAlert('Category name cannot be empty.', 'Enter a category name');
     addCategoryMutation.mutate(newCategory.trim());
   };
 
@@ -119,15 +119,15 @@ export default function OwnerCategories() {
       queryClient.invalidateQueries({ queryKey: ['subcategories'] });
       setNewSubcategory('');
       setSelectedCategory(category_name);
-      showAlert('Sub-category added successfully.', 'Success');
+      showAlert('Sub-category added.', 'Success');
     },
-    onError: (e) => showAlert(e.message, 'System Error')
+    onError: (e) => showAlert(e.message, "Couldn't add sub-category")
   });
 
   const handleAddSubcategory = (e) => {
     e.preventDefault();
-    if (!selectedCategory) return showAlert('Please select a parent category first.', 'Warning');
-    if (!newSubcategory.trim()) return showAlert('Sub-category name cannot be empty.', 'Warning');
+    if (!selectedCategory) return showAlert('Please select a parent category first.', 'Choose a category');
+    if (!newSubcategory.trim()) return showAlert('Sub-category name cannot be empty.', 'Enter a sub-category name');
     addSubcategoryMutation.mutate({ name: newSubcategory.trim(), category_name: selectedCategory });
   };
 
@@ -141,7 +141,7 @@ export default function OwnerCategories() {
       const { count, error: countError } = await countQuery;
       // Never delete without knowing: a failed check used to count as "not in use"
       if (countError) throw new Error(`Could not check whether any items use "${name}", so nothing was deleted. Check the internet connection and try again.`);
-      if (count && count > 0) throw new Error(`Cannot delete category "${name}" because it is assigned to ${count} active item(s) in the inventory.`);
+      if (count && count > 0) throw new Error(`Cannot delete category "${name}" because it is assigned to ${count} active ${count === 1 ? 'item' : 'items'} in the inventory.`);
 
       let delQuery = supabase.from('categories').delete().eq('name', name);
       if (shopId) delQuery = delQuery.eq('shop_id', shopId);
@@ -186,7 +186,7 @@ export default function OwnerCategories() {
       if (shopId) countQuery = countQuery.eq('shop_id', shopId);
       const { count, error: countError } = await countQuery;
       if (countError) throw new Error(`Could not check whether any items use "${name}", so nothing was deleted. Check the internet connection and try again.`);
-      if (count && count > 0) throw new Error(`Cannot delete sub-category "${name}" because it is assigned to ${count} active item(s) in the inventory.`);
+      if (count && count > 0) throw new Error(`Cannot delete sub-category "${name}" because it is assigned to ${count} active ${count === 1 ? 'item' : 'items'} in the inventory.`);
 
       let query = supabase.from('subcategories').delete().eq('name', name);
       if (category_name) query = query.eq('category_name', category_name);
@@ -238,7 +238,7 @@ export default function OwnerCategories() {
   const subsState = subcategoriesLoading ? 'loading' : (subcategoriesFailed && subcategories.length === 0 ? 'failed' : 'ready');
   const retryButton = (onClick) => (
     <button type="button" onClick={onClick} className={buttonClass({ variant: 'secondary', size: 'sm', className: 'mt-3' })}>
-      <RotateCw className="w-3.5 h-3.5" aria-hidden="true" /> Try again
+      <RotateCw className="w-3.5 h-3.5" aria-hidden="true" /> Try Again
     </button>
   );
 
@@ -260,7 +260,7 @@ export default function OwnerCategories() {
           className={`${mobileDetailOpen ? 'max-md:hidden' : ''} flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] overflow-hidden`}
           style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
-          <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+          <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)]">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold text-[var(--text-secondary)]">Categories</h2>
               <span className="text-xs font-semibold tabular-nums text-[var(--text-tertiary)]">{listState === 'ready' ? categories.length : ''}</span>
@@ -333,7 +333,7 @@ export default function OwnerCategories() {
             </div>
           ) : (
             <>
-              <div className="p-4 flex flex-col gap-3 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+              <div className="p-4 flex flex-col gap-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)]">
                 <button type="button" onClick={() => setMobileDetailOpen(false)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'md:hidden self-start -ml-2' })}>
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" /> All categories
                 </button>
@@ -382,7 +382,7 @@ export default function OwnerCategories() {
                 ) : (
                   <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                     {activeSubs.map(sub => (
-                      <li key={sub.name} className="flex items-center justify-between gap-2 pl-3 pr-1 min-h-[44px] rounded-lg border border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                      <li key={sub.name} className="flex items-center justify-between gap-2 pl-3 pr-1 min-h-[44px] rounded-lg border border-[var(--border-light)] bg-[var(--bg-tertiary)]">
                         <span className="text-sm font-medium text-[var(--text-primary)] break-words min-w-0">{sub.name}</span>
                         <button
                           type="button"

@@ -17,7 +17,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
       showAlert('Transaction requeued. It will attempt to sync shortly.', 'Success');
     },
     onError: (error) => {
-      showAlert(`Failed to requeue transaction: ${error.message}`, 'Retry Error');
+      showAlert(`Failed to requeue transaction: ${error.message}`, "Couldn't retry transaction");
     }
   });
 
@@ -27,7 +27,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
-      showAlert('Transaction permanently discarded.', 'Info');
+      showAlert('Transaction permanently discarded.', 'Discarded');
     },
     onError: (error) => {
       showAlert(`Failed to discard transaction: ${error.message}`, 'Discard Error');
@@ -65,9 +65,9 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
                   {formatDateTime(tx.queued_at).full}
                 </td>
                 <td className="p-3 text-sm" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
-                  <div className="font-bold mb-1" style={{ color: 'var(--color-accent)' }}>{tx.p_action} ({tx.p_location})</div>
+                  <div className="font-bold mb-1 text-[var(--color-accent)]">{tx.p_action} ({tx.p_location})</div>
                   <div className="text-xs">Cashier: {tx.p_cashier_name}</div>
-                  <div className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="text-xs mt-1 text-[var(--text-secondary)]">
                     {tx.p_items?.length || 0} item{(tx.p_items?.length === 1) ? '' : 's'} ({tx.p_items?.map(i => `${i.billable_quantity ?? i.actual_quantity ?? i.quantity ?? 1}x ${i.name || i.barcode}`).join(', ') || 'No item data'})
                   </div>
                 </td>

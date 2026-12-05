@@ -17,7 +17,7 @@ describe('groupTransactionLogs', () => {
     expect(out).toHaveLength(1);
     expect(out[0].action_type).toBe('SHOWROOM');
     expect(out[0].barcodeLabel).toBe('2 items');
-    expect(out[0].summary).toBe('Sent 2 item(s) to the showroom · value ₹1,500.00');
+    expect(out[0].summary).toBe('Sent 2 items to the showroom · value ₹1,500.00');
     expect(out[0].details).toEqual([
       '10 × 7 shiva: 5 pcs × ₹150.00 = ₹750.00',
       '10 × 7 Laxmi: 5 pcs × ₹150.00 = ₹750.00',

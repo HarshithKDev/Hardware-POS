@@ -114,7 +114,7 @@ describe('WorkerScanner Integration', () => {
     );
 
     // Find the manual barcode input
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     
     // Simulate rapid fire by pasting and submitting 3 times quickly
     fireEvent.change(input, { target: { value: '123456789' } });
@@ -231,7 +231,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 
@@ -296,7 +296,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
 
     // 1. Scan item 1196
     fireEvent.change(input, { target: { value: '1196' } });
@@ -354,7 +354,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 
@@ -407,7 +407,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 
@@ -476,7 +476,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 
@@ -571,7 +571,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 
@@ -665,7 +665,7 @@ describe('WorkerScanner Integration', () => {
     );
 
     // Add item to local cart
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 
@@ -747,7 +747,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1196-01' } });
     fireEvent.submit(input.closest('form'));
 
@@ -810,7 +810,7 @@ describe('WorkerScanner Integration', () => {
       </TestWrapper>
     );
 
-    const input = await screen.findByPlaceholderText('Search barcode or name...');
+    const input = await screen.findByPlaceholderText('Search barcode or name…');
     fireEvent.change(input, { target: { value: '1001' } });
     fireEvent.submit(input.closest('form'));
 

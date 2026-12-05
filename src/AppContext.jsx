@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 
+import { Check, Info } from 'lucide-react';
 // ---------------------------------------------------------------
 // Application Context
 // Provides shared state (shopSettings, userRole, dark mode) and
@@ -216,7 +217,7 @@ export function AppProvider({ children }) {
     <AppContext.Provider value={value}>
       {children}
       {toasts.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-[99999] flex flex-col items-end gap-2 pointer-events-none print:hidden" role="status" aria-live="polite">
+        <div className="fixed bottom-4 right-4 z-(--z-toast) flex flex-col items-end gap-2 pointer-events-none print:hidden" role="status" aria-live="polite">
           {toasts.map(t => (
             <div
               key={t.id}
@@ -230,9 +231,9 @@ export function AppProvider({ children }) {
               title="Click to dismiss"
             >
               {t.tone === 'success' ? (
-                <svg className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--color-success)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
+                <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--color-success)' }} aria-hidden="true" />
               ) : (
-                <svg className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--color-accent)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <Info className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
               )}
               <div className="min-w-0">
                 {t.title && <p className="text-sm font-semibold text-[var(--text-primary)]">{t.title}</p>}

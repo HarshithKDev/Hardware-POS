@@ -36,6 +36,17 @@
 :root {
   color-scheme: dark;
 
+  /* Stacking order, lowest to highest. Every overlay uses one of these; shared pop-ups
+     (components/ui/Modal) sit at --z-modal plus their own small offset. */
+  --z-header: 9999;
+  --z-modal: 10000;
+  --z-panel: 10001;          /* full-height custom panels: low-stock list, dashboard breakdowns */
+  --z-panel-tooltip: 10002;  /* batch breakdown shown over those panels */
+  --z-batch-details: 10040;
+  --z-print-labels: 10600;
+  --z-alert: 30000;          /* alert / confirm dialogs */
+  --z-toast: 99999;          /* toasts and hover previews */
+
   /* Base Palette */
   --linear-bg: #0A0A0A;
   --linear-surface: #121212;

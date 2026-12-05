@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from './AppContext';
 import { buttonClass } from './components/ui';
 
+import { Plus, SquarePen, Undo2 } from 'lucide-react';
 export default function InventoryRow({ 
   item, 
   viewType, 
@@ -244,7 +245,7 @@ export default function InventoryRow({
         ref={tooltipRef}
         onMouseEnter={handleTooltipMouseEnter}
         onMouseLeave={handleTooltipMouseLeave}
-        className={`fixed z-[99999] pointer-events-auto animate-tooltip-fade ${popoverPos.showAbove ? 'pb-2' : 'pt-2'}`}
+        className={`fixed z-(--z-toast) pointer-events-auto animate-tooltip-fade ${popoverPos.showAbove ? 'pb-2' : 'pt-2'}`}
         style={{
           top: `${popoverPos.top}px`,
           left: `${popoverPos.left}px`,
@@ -314,11 +315,7 @@ export default function InventoryRow({
                   return (
                     <div
                       key={b.batch_id || `${bCode}-${idx}`}
-                      className="p-2 rounded-md flex items-center justify-between gap-2.5 transition-colors hover:brightness-105"
-                      style={{
-                        backgroundColor: 'var(--bg-tertiary)',
-                        border: '1px solid var(--border-light)'
-                      }}
+                      className="p-2 rounded-md flex items-center justify-between gap-2.5 transition-colors hover:brightness-105 bg-[var(--bg-tertiary)] border border-[var(--border-light)]"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
@@ -345,7 +342,7 @@ export default function InventoryRow({
                         <div className="text-2xs uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
                           MRP
                         </div>
-                        <div className="text-xs font-extrabold text-[var(--color-success)]">
+                        <div className="text-xs font-bold text-[var(--color-success)]">
                           ₹{formatINR(mrpVal, 2)}
                           {item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}
                         </div>
@@ -584,9 +581,7 @@ export default function InventoryRow({
               }}
             >
               <span>{activeBatches.length} {activeBatches.length === 1 ? 'Batch' : 'Batches'}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-              </svg>
+              <SquarePen className="w-3 h-3" aria-hidden="true" />
             </button>
 
             {viewType === 'recycle' ? (
@@ -601,7 +596,7 @@ export default function InventoryRow({
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1' })}
                 title="Restore Item"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
+                <Undo2 className="w-3 h-3" aria-hidden="true" />
                 <span>Restore</span>
               </button>
             ) : (
@@ -617,7 +612,7 @@ export default function InventoryRow({
                 title="Create New Batch"
                 aria-label={`Add batch for ${item.name || item.barcode}`}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 text-[var(--color-accent)]"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" aria-hidden="true" />
                 <span>Batch</span>
               </button>
             )}
@@ -635,7 +630,7 @@ export default function InventoryRow({
         <div className="flex items-center justify-center gap-2 w-full min-h-[1.5rem] px-1">
           <span className="line-clamp-2 break-words text-center" title={item.name}>{item.name}</span>
           {item.is_loose_item && (
-            <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full whitespace-nowrap" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid var(--color-warning-border)' }}>Loose</span>
+            <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full whitespace-nowrap bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">Loose</span>
           )}
         </div>
       </td>
@@ -659,19 +654,17 @@ export default function InventoryRow({
           }}
         >
           <span>{activeBatches.length} {activeBatches.length === 1 ? 'Batch' : 'Batches'}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3 h-3">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-          </svg>
+          <SquarePen className="w-3 h-3" aria-hidden="true" />
         </button>
       </td>
       {/* Pricing removed from parent row */}
       {!isWarehouseDisabled && (
         <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowWhse ? 'var(--color-error)' : 'var(--text-primary)' }}>
-          {totalWhse} <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>{displayUnit}</span>
+          {totalWhse} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
         </td>
       )}
       <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
-        {totalStore} <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>{displayUnit}</span>
+        {totalStore} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
       </td>
       <td className="hidden md:table-cell p-3 w-28 lg:w-32 text-center">
         {viewType === 'recycle' ? (
@@ -683,7 +676,7 @@ export default function InventoryRow({
             className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1 mx-auto' })}
             title="Restore Item"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" /></svg>
+            <Undo2 className="w-3 h-3" aria-hidden="true" />
             Restore
           </button>
         ) : (
@@ -696,7 +689,7 @@ export default function InventoryRow({
             title="Create New Batch"
             aria-label={`Add batch for ${item.name || item.barcode}`}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-3.5 h-3.5 text-[var(--color-accent)]"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" aria-hidden="true" />
             Batch
           </button>
         )}

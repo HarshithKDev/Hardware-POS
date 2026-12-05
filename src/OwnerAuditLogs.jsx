@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
 import { debounce, formatDateTime, formatDayHeader, escapeIlike, useSessionState } from './utils';
 import { useApp } from './AppContext';
-import { X, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Calendar, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass, DateField, TableSkeleton } from './components/ui';
 import { groupTransactionLogs } from './services/auditGrouping';
@@ -367,9 +367,7 @@ export default function OwnerAuditLogs() {
               color: showAdvanced ? 'var(--text-on-solid)' : 'var(--text-primary)'
             }}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
-            </svg>
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             Filters
           </button>
 
@@ -377,7 +375,7 @@ export default function OwnerAuditLogs() {
           <div className="relative w-full md:w-80 shrink-0">
             <input
               type="text"
-              placeholder="Search barcode, item, or user..."
+              placeholder="Search barcode, item, or user…"
               aria-label="Search audit logs by barcode, item or user"
               value={searchTerm}
               onChange={handleSearchChange}
@@ -389,9 +387,7 @@ export default function OwnerAuditLogs() {
                 paddingLeft: '2.5rem'
               }}
             />
-            <svg className="w-4 h-4 absolute left-3 top-3 pointer-events-none" style={{ color: 'var(--text-tertiary)' }} fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
+            <Search className="w-4 h-4 absolute left-3 top-3 pointer-events-none" style={{ color: 'var(--text-tertiary)' }} aria-hidden="true" />
             {searchTerm && (
               <button
                 type="button"
@@ -444,7 +440,7 @@ export default function OwnerAuditLogs() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold" style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)' }}>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent-bg)] text-[var(--color-accent)]">
               <span>Searching all logs across all history</span>
             </div>
           )}
@@ -452,10 +448,10 @@ export default function OwnerAuditLogs() {
       </div>
 
       {showAdvanced && (
-        <div className="w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }}>
+        <div className="w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6 bg-[var(--bg-secondary)] border border-[var(--border-medium)]">
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Action Type</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Action Type</label>
               <div>
                 <select value={activeFilter} onChange={e => setActiveFilter(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All Actions' : (ACTION_LABELS[f] || f)}</option>)}
@@ -464,7 +460,7 @@ export default function OwnerAuditLogs() {
             </div>
             
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Performed By</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Performed By</label>
               <div>
                 <select value={selectedUser} onChange={e => setSelectedUser(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   <option value="ALL">All Users</option>
@@ -474,7 +470,7 @@ export default function OwnerAuditLogs() {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Sort Order</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Sort Order</label>
               <div>
                 <select value={sortOrder} onChange={e => setSortOrder(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   <option value="newest">Newest First</option>
@@ -486,16 +482,16 @@ export default function OwnerAuditLogs() {
         </div>
       )}
 
-      <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm md:rounded-lg border border-[var(--border-light)] mb-4" style={{ backgroundColor: 'transparent' }}>
+      <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm md:rounded-lg border border-[var(--border-light)] mb-4 bg-transparent">
         {isLoading && rawLogs.length === 0 ? (
           <TableSkeleton rows={10} cols={5} label="Loading logs…" />
         ) : error ? (
           <div className="h-full min-h-[400px] flex items-center justify-center">
-            <p className="text-sm font-semibold" style={{ color: 'var(--color-error)' }}>Failed to load logs: {error.message}</p>
+            <p className="text-sm font-semibold text-[var(--color-error)]">Failed to load logs: {error.message}</p>
           </div>
         ) : filteredLogs.length === 0 ? (
           <div className="h-full min-h-[400px] flex items-center justify-center">
-            <p className="text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="text-sm font-semibold text-[var(--text-tertiary)]">
               {isSearching ? `No matching audit logs found across all history for "${searchTerm}".` : `No audit logs found for ${formatDayHeader(currentDay)}.`}
             </p>
           </div>
@@ -584,7 +580,7 @@ export default function OwnerAuditLogs() {
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-medium)' }}>
+      <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
         {!isSearching ? (
           <>
             <button 
@@ -600,7 +596,7 @@ export default function OwnerAuditLogs() {
             </button>
 
             <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-1.5 gap-y-1 sm:gap-2 text-xs font-medium text-[var(--text-secondary)] text-center min-w-0">
-              <span className="font-bold text-[var(--text-primary)] px-2 sm:px-2.5 py-1 rounded-md inline-flex items-center gap-1 sm:gap-1.5 truncate max-md:shrink-0" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-light)' }}>
+              <span className="font-bold text-[var(--text-primary)] px-2 sm:px-2.5 py-1 rounded-md inline-flex items-center gap-1 sm:gap-1.5 truncate max-md:shrink-0 bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                 <Calendar className="w-3.5 h-3.5 text-[var(--color-accent)] shrink-0" />
                 <span className="truncate">{formatDayHeader(currentDay)}</span>
               </span>

@@ -28,7 +28,7 @@ export default function LooseItemModal({
   const ratePerKg = Number(item.price || 0);
   const isCheckout = activeTab === 'checkout';
 
-  const title = activeTab === 'checkout' ? 'Loose Item Quantity' : activeTab === 'receive' ? 'Receive Stock' : 'Move Stock';
+  const title = activeTab === 'checkout' ? 'Loose Item Quantity' : activeTab === 'receive' ? 'Receive Stock' : 'Move to Store';
   const qtyIsValid = Boolean(looseItemModal.qty) && Number(looseItemModal.qty) > 0;
 
   return (

@@ -60,7 +60,7 @@ describe('Expenses when the server cannot be reached', () => {
     expect(screen.queryByText('No expenses recorded yet.')).toBeNull();
 
     h.db = createFakeSupabase({ expenses: [], workers: [] });
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await screen.findByText('No expenses recorded yet.')).toBeInTheDocument();
   });
 });

@@ -139,7 +139,7 @@ export default function OwnerStaff() {
       showAlert(
         result?.reactivated
           ? `${result.name} is already on the staff list. Their login has been checked and now works with this password.`
-          : 'Staff member added successfully.',
+          : 'Staff member added.',
         'Success'
       );
     },
@@ -185,10 +185,10 @@ export default function OwnerStaff() {
 
   const handleAddStaff = (e) => {
     e.preventDefault();
-    if (!newStaffName.trim()) return showAlert("Name cannot be empty.", "Validation");
-    if (newStaffPassword.length < 6) return showAlert("Password must be at least 6 characters.", "Validation");
-    if (newStaffPassword !== newStaffPassword.trim()) return showAlert("The password starts or ends with a space. Remove the space so the staff member can type it at login.", "Validation");
-    if (!newStaffName.trim().toLowerCase().replace(/[^a-z0-9]/g, '')) return showAlert("The name needs at least one English letter or number (it is used for the staff login).", "Validation");
+    if (!newStaffName.trim()) return showAlert("Name cannot be empty.", "Check the staff details");
+    if (newStaffPassword.length < 6) return showAlert("Password must be at least 6 characters.", "Check the staff details");
+    if (newStaffPassword !== newStaffPassword.trim()) return showAlert("The password starts or ends with a space. Remove the space so the staff member can type it at login.", "Check the staff details");
+    if (!newStaffName.trim().toLowerCase().replace(/[^a-z0-9]/g, '')) return showAlert("The name needs at least one English letter or number (it is used for the staff login).", "Check the staff details");
     
     setPromptPassword('');
     setShowPromptModal(true);
@@ -213,7 +213,7 @@ export default function OwnerStaff() {
       addStaffMutation.mutate({ name: newStaffName, password: newStaffPassword, role: newStaffRole });
       setShowPromptModal(false);
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't add staff");
     } finally {
       setIsVerifying(false);
     }
@@ -250,7 +250,7 @@ export default function OwnerStaff() {
         <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold mb-4`} style={{ color: 'var(--text-secondary)' }}>Add New Cashier</h2>
         <form onSubmit={handleAddStaff} className={`${showAddForm ? '' : 'max-md:hidden'} flex flex-col md:flex-row gap-4 items-start md:items-end`}>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-name">Full Name</label>
+            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-name">Full Name</label>
             <input
               id="staff-name"
               type="text"
@@ -262,7 +262,7 @@ export default function OwnerStaff() {
             />
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-pwd">Login Password</label>
+            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-pwd">Login Password</label>
             <div className="relative">
               <input
                 id="staff-pwd"
@@ -288,7 +288,7 @@ export default function OwnerStaff() {
             </div>
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-type">Account Type</label>
+            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-type">Account Type</label>
             <div className="relative">
               <select
                 id="staff-type"
@@ -315,7 +315,7 @@ export default function OwnerStaff() {
         </form>
       </div>
 
-      <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-light)] shadow-sm" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+      <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-light)] shadow-sm bg-[var(--bg-secondary)]">
         {/* Mobile View: Card List */}
         {/* Every row has its own bottom line, the last one included (the list box is taller than the rows) */}
         <div className="md:hidden flex flex-col">
@@ -324,11 +324,11 @@ export default function OwnerStaff() {
           ) : staffFailed && staffList.length === 0 ? (
             <LoadFailed what="the staff list" onRetry={() => refetchStaff()} />
           ) : staffList.length === 0 ? (
-            <div className="p-8 text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet.</div>
+            <div className="p-8 text-center text-sm font-semibold text-[var(--text-tertiary)]">No staff members added yet</div>
           ) : staffList.map(staff => (
             <div key={staff.id} className="p-4 flex items-center justify-between gap-3 border-b border-[var(--border-medium)]">
               <div className="flex flex-col gap-1 min-w-0">
-                <span title={String(staff.name ?? '')} className="font-bold text-base truncate" style={{ color: 'var(--text-primary)' }}>{staff.name}</span>
+                <span title={String(staff.name ?? '')} className="font-bold text-base truncate text-[var(--text-primary)]">{staff.name}</span>
                 <div>
                   <StaffRoleBadge role={staffRoleFromTag(staff.password)} className="px-2 py-0.5 inline-block" />
                 </div>
@@ -360,7 +360,7 @@ export default function OwnerStaff() {
             ) : staffFailed && staffList.length === 0 ? (
               <tr><td colSpan="3" className="p-0"><LoadFailed what="the staff list" onRetry={() => refetchStaff()} /></td></tr>
             ) : staffList.length === 0 ? (
-              <tr><td colSpan="3" className="h-full align-middle text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet.</td></tr>
+              <tr><td colSpan="3" className="h-full align-middle text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet</td></tr>
             ) : staffList.map(staff => (
               <tr key={staff.id} className="transition-colors hover:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                 <td className="p-4 text-sm font-medium text-center" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>{staff.name}</td>

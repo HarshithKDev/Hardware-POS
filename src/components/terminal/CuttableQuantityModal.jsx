@@ -67,7 +67,7 @@ export default function CuttableQuantityModal({
     onSubmit({ item, batch, qty, cartItemId: cartItemId || null, action });
   };
 
-  const title = action === 'receive' ? 'Receive Stock' : action === 'transfer' ? 'Send to Store' : 'Sell';
+  const title = action === 'receive' ? 'Receive Stock' : action === 'transfer' ? 'Move to Store' : 'Sell';
   const question = action === 'receive'
     ? `Total ${unitLabel} received`
     : action === 'transfer'
@@ -115,7 +115,7 @@ export default function CuttableQuantityModal({
         />
 
         {exceeds && (
-          <p className="text-xs font-semibold" style={{ color: 'var(--color-error)' }}>
+          <p className="text-xs font-semibold text-[var(--color-error)]">
             Not enough stock. Only {available} {unitLabel} available.
           </p>
         )}

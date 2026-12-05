@@ -458,11 +458,11 @@ export default function BatchDetailsView({
           'Later'
         );
       } else {
-        showAlert('Batch details updated successfully.', 'Success');
+        showAlert('Batch updated.', 'Success');
       }
     },
     onError: (e) => {
-      showAlert('Failed to update batch: ' + e.message, 'Error');
+      showAlert('Failed to update batch: ' + e.message, "Couldn't update batch");
     }
   });
 
@@ -506,10 +506,10 @@ export default function BatchDetailsView({
       queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       setIsEditingDescription(false);
-      showAlert('Product description updated successfully.', 'Success');
+      showAlert('Description updated.', 'Success');
     },
     onError: (e) => {
-      showAlert('Failed to update description: ' + e.message, 'Error');
+      showAlert('Failed to update description: ' + e.message, "Couldn't update description");
     }
   });
 
@@ -572,10 +572,10 @@ export default function BatchDetailsView({
       queryClient.invalidateQueries({ queryKey: ['product_master'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
       setIsEditingMinQty(false);
-      showAlert('Minimum quantities updated successfully.', 'Success');
+      showAlert('Minimum quantities updated.', 'Success');
     },
     onError: (e) => {
-      showAlert('Failed to update minimum quantities: ' + e.message, 'Error');
+      showAlert('Failed to update minimum quantities: ' + e.message, "Couldn't update minimum quantities");
     }
   });
 
@@ -634,10 +634,10 @@ export default function BatchDetailsView({
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       queryClient.invalidateQueries({ queryKey: ['product_master'] });
       setIsEditingName(false);
-      showAlert('Product name updated successfully.', 'Success');
+      showAlert('Product name updated.', 'Success');
     },
     onError: (e) => {
-      showAlert('Failed to update product name: ' + e.message, 'Error');
+      showAlert('Failed to update product name: ' + e.message, "Couldn't update product name");
     }
   });
 
@@ -715,10 +715,10 @@ export default function BatchDetailsView({
       // 5. Invalidate queries across the app
       queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
-      showAlert('Batch deleted successfully.', 'Success');
+      showAlert('Batch deleted.', 'Success');
     } catch (err) {
       console.error(err);
-      showAlert('Failed to delete batch: ' + err.message, 'Error');
+      showAlert('Failed to delete batch: ' + err.message, "Couldn't delete batch");
     } finally {
       setBatchToDelete(null);
     }
@@ -729,7 +729,7 @@ export default function BatchDetailsView({
   if (!item && isLoadingItem) {
     return (
       <div className="flex-1 flex items-center justify-center min-h-[350px] p-12">
-        <PageLoader text="Loading item details..." />
+        <PageLoader text="Loading item details…" />
       </div>
     );
   }
@@ -796,7 +796,7 @@ export default function BatchDetailsView({
                 title="Save Name (Enter)"
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>{updateProductNameMutation.isPending ? 'Saving...' : 'Save'}</span>
+                <span>{updateProductNameMutation.isPending ? 'Saving…' : 'Save'}</span>
               </button>
               <button
                 type="button"
@@ -856,7 +856,7 @@ export default function BatchDetailsView({
               <textarea
                 value={descriptionEditValue}
                 onChange={e => setDescriptionEditValue(e.target.value)}
-                placeholder="Product description, notes, specifications..."
+                placeholder="Product description, notes, specifications…"
                 className="w-full text-xs p-2 rounded-lg bg-[var(--bg-input)] border border-[var(--color-accent)] text-[var(--text-primary)] focus:outline-none resize-y min-h-[58px]"
                 autoFocus
               />
@@ -869,7 +869,7 @@ export default function BatchDetailsView({
                   title="Save Description"
                 >
                   <Check className="w-3 h-3" />
-                  <span>{updateProductDescriptionMutation.isPending ? 'Saving...' : 'Save'}</span>
+                  <span>{updateProductDescriptionMutation.isPending ? 'Saving…' : 'Save'}</span>
                 </button>
                 <button
                   type="button"
@@ -1126,13 +1126,12 @@ export default function BatchDetailsView({
 
       {/* MAIN DETAILS AREA */}
       <div 
-        className="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-6 rounded-b-lg border border-t-0 border-[var(--border-light)]"
-        style={{ backgroundColor: 'var(--bg-tertiary)' }}
+        className="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-6 rounded-b-lg border border-t-0 border-[var(--border-light)] bg-[var(--bg-tertiary)]"
       >
         {!activeBatch ? (
           <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[var(--border-medium)] rounded-lg my-auto">
             <PackageCheck className="w-12 h-12 text-[var(--text-tertiary)] mb-3" />
-            <h3 className="text-base font-bold text-[var(--text-primary)]">No Active Batch</h3>
+            <h3 className="text-base font-bold text-[var(--text-primary)]">No active batch</h3>
             <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-sm">
               This product currently does not have any inventory batches. Click "Create Batch" to initialize stock, cost price, and selling prices.
             </p>
@@ -1192,25 +1191,25 @@ export default function BatchDetailsView({
                             onClick={() => {
                               const numCost = Number(batchEditForm.cost);
                               if (batchEditForm.cost === '' || isNaN(numCost) || numCost < 0) {
-                                showAlert("Please enter a valid non-negative Cost Price.", "Validation Error");
+                                showAlert("Please enter a valid non-negative Cost Price.", "Check the prices");
                                 return;
                               }
                               const numMsp = Number(batchEditForm.msp);
                               if (isNaN(numMsp) || numMsp <= 0 || batchEditForm.msp === '') {
-                                showAlert("Please enter a valid positive Minimum Selling Price (MSP).", "Validation Error");
+                                showAlert("Please enter a valid positive Minimum Selling Price (MSP).", "Check the prices");
                                 return;
                               }
                               const numMrp = Number(batchEditForm.mrp);
                               if (isNaN(numMrp) || numMrp <= 0 || batchEditForm.mrp === '') {
-                                showAlert("Please enter a valid positive Selling Price (MRP).", "Validation Error");
+                                showAlert("Please enter a valid positive Selling Price (MRP).", "Check the prices");
                                 return;
                               }
                               if (numMsp < numCost) {
-                                showAlert(`MSP (₹${formatINR(numMsp, 2)}) cannot be lower than the purchase cost (₹${formatINR(numCost, 2)}).`, "Validation Error");
+                                showAlert(`MSP (₹${formatINR(numMsp, 2)}) cannot be lower than the purchase cost (₹${formatINR(numCost, 2)}).`, "Check the prices");
                                 return;
                               }
                               if (numMrp < numMsp) {
-                                showAlert(`Selling Price / MRP (₹${formatINR(numMrp, 2)}) cannot be lower than MSP (₹${formatINR(numMsp, 2)}).`, "Validation Error");
+                                showAlert(`Selling Price / MRP (₹${formatINR(numMrp, 2)}) cannot be lower than MSP (₹${formatINR(numMsp, 2)}).`, "Check the prices");
                                 return;
                               }
                               updateBatchMutation.mutate({
@@ -1225,7 +1224,7 @@ export default function BatchDetailsView({
                             className={buttonClass({ variant: 'primary', size: 'sm' })}
                           >
                             <Check className="w-3.5 h-3.5" />
-                            {updateBatchMutation.isPending ? 'Saving...' : 'Save'}
+                            {updateBatchMutation.isPending ? 'Saving…' : 'Save'}
                           </button>
                           <button
                             onClick={() => {
@@ -1283,7 +1282,7 @@ export default function BatchDetailsView({
                                         queryClient.invalidateQueries({ queryKey: ['unifiedAuditLogs'] });
                                         showAlert(`1 box of ${item.name} opened for loose sale.`, 'Box Opened');
                                       } catch (err) {
-                                        showAlert(err.message || 'Could not open the box.', 'Error');
+                                        showAlert(err.message || 'Could not open the box.', "Couldn't open box");
                                       }
                                     },
                                     'Open Screw Box',

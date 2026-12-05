@@ -21,15 +21,15 @@ const ScrewBoxesView = lazy(() => import('./ScrewBoxesView'));
 
 const TAB_LABELS = {
   dashboard: 'Dashboard',
-  checkout: 'Terminal',
+  checkout: 'Checkout',
   sales: 'Sales & Returns',
   'print-barcode': 'Print Barcodes',
   expenses: 'Expenses',
   'screw-boxes': 'Screw Boxes',
-  receive: 'Inbound',
-  transfer: 'Transfer',
+  receive: 'Receive Stock',
+  transfer: 'Move to Store',
   lookup: 'Item Lookup',
-  scanner: 'Scanner',
+  scanner: 'Floor Scanner',
 };
 
 const DENIED_MESSAGES = {
@@ -41,7 +41,7 @@ const DENIED_MESSAGES = {
   receive: 'Receiving stock is only available for non-billable helper accounts.',
   transfer: 'Moving stock is only available for non-billable helper accounts.',
   lookup: 'Item Lookup is only available for non-billable helper accounts.',
-  scanner: 'Scanner is only available for non-billable helper accounts.',
+  scanner: 'Floor Scanner is only available for non-billable helper accounts.',
 };
 
 export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = false }) {
@@ -120,7 +120,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
   if (isLoading) {
     return (
       <div className="h-full flex flex-col items-center justify-center bg-[var(--bg-primary)]">
-        <PageLoader text="Loading Workspace..." />
+        <PageLoader text="Loading…" />
       </div>
     );
   }
@@ -166,7 +166,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
           </div>
         )}
 
-        <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading..." /></div>}>
+        <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading…" /></div>}>
           {!canOpen ? (
             denied(DENIED_MESSAGES[tabKey] || 'Ask the shop owner if you need it.')
           ) : tabKey === 'dashboard' ? (

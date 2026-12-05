@@ -155,8 +155,7 @@ export default function OwnerShowroom() {
                                 ₹{formatINR(Number(bill.total_amount), 2)}
                               </p>
                               <span
-                                className="text-2xs font-bold px-1.5 py-0.5 rounded-md uppercase inline-block mt-0.5 tracking-wider"
-                                style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)', border: '1px solid var(--color-accent-border)' }}
+                                className="text-2xs font-bold px-1.5 py-0.5 rounded-md uppercase inline-block mt-0.5 tracking-wider bg-[var(--color-accent-bg)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
                               >
                                 SHOWROOM
                               </span>
@@ -206,7 +205,7 @@ export default function OwnerShowroom() {
 
         {/* Pagination */}
         {(!isLoading && bills.length > 0) && (
-          <div className="flex justify-between items-center p-3 mt-auto shadow-sm rounded-lg shrink-0" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-medium)' }}>
+          <div className="flex justify-between items-center p-3 mt-auto shadow-sm rounded-lg shrink-0 bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
             <button
               onClick={() => setPage(p => Math.max(0, p - 1))}
               disabled={page === 0}

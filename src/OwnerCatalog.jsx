@@ -213,7 +213,7 @@ export default function OwnerCatalog() {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setForm(f => ({ ...f, category: newCategoryName, sub_category: '' }));
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't save product");
     }
   };
 
@@ -225,19 +225,19 @@ export default function OwnerCatalog() {
       queryClient.invalidateQueries({ queryKey: ['subcategories'] });
       setForm(f => ({ ...f, sub_category: newSubcategoryName }));
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't save product");
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (addItemMutation.isPending) return; // prevent double-submit
-    if (!form.name.trim()) return showAlert("Item name is required.", "Validation Error");
-    if (!form.category.trim()) return showAlert("Category is required.", "Validation Error");
-    if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Validation Error");
-    if (Number(form.msp) < Number(form.cost_price)) return showAlert("MSP cannot be lower than Cost Price.", "Validation Error");
-    if (Number(form.price) < Number(form.msp)) return showAlert("Selling Price cannot be lower than MSP.", "Validation Error");
-    if (!nextBarcode) return showAlert("System is generating the next barcode, please wait.", "Notice");
+    if (!form.name.trim()) return showAlert("Item name is required.", "Check the product details");
+    if (!form.category.trim()) return showAlert("Category is required.", "Check the product details");
+    if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Check the product details");
+    if (Number(form.msp) < Number(form.cost_price)) return showAlert("MSP cannot be lower than Cost Price.", "Check the prices");
+    if (Number(form.price) < Number(form.msp)) return showAlert("Selling Price cannot be lower than MSP.", "Check the prices");
+    if (!nextBarcode) return showAlert("System is generating the next barcode, please wait.", "Barcode not ready");
 
     addItemMutation.mutate({ ...form, barcode: nextBarcode });
   };
@@ -252,8 +252,8 @@ export default function OwnerCatalog() {
             className="mb-2"
             tooltip="Clear the product form"
           />
-          <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-            Assigned Barcode: <span className=" font-bold text-lg" style={{ color: 'var(--color-accent)' }}>{nextBarcode || '...'}</span>
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            Assigned Barcode: <span className=" font-bold text-lg text-[var(--color-accent)]">{nextBarcode || '...'}</span>
           </p>
         </div>
       </div>
@@ -261,12 +261,12 @@ export default function OwnerCatalog() {
       <form onSubmit={handleSubmit} className="p-0 md:p-6 rounded-lg md:shadow-sm flex flex-col flex-1 gap-4 md:bg-[var(--bg-secondary)] md:border md:border-[var(--border-medium)]">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="md:col-span-2 lg:col-span-4">
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-name">Item Name</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-name">Item Name</label>
             <input id="item-name" type="text" autoFocus required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. 10mm Steel Rebar" className="w-full h-10 px-3 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
           </div>
 
           <div className="md:col-span-2 lg:col-span-4">
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-description">
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-description">
               Product Description (Optional)
             </label>
             <textarea
@@ -274,19 +274,19 @@ export default function OwnerCatalog() {
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="e.g. High-tensile corrosion-resistant steel rebar suitable for heavy construction..."
+              placeholder="e.g. High-tensile corrosion-resistant steel rebar suitable for heavy construction…"
               className="w-full p-3 text-sm focus:outline-none rounded-md resize-none max-md:min-h-[104px]"
               style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
             />
           </div>
 
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-cat">Category</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-cat">Category</label>
             <CreatableDropdown
               value={form.category}
               onChange={(val) => setForm({ ...form, category: val, sub_category: '' })}
               options={(categories || []).map(c => typeof c === 'string' ? c : (c?.name || '')).filter(Boolean)}
-              placeholder="Select or type to create..."
+              placeholder="Select or type to create…"
               label="Category"
               onCreate={handleCreateCategory}
               required={true}
@@ -294,7 +294,7 @@ export default function OwnerCatalog() {
           </div>
 
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-subcat">Sub-category</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-subcat">Sub-category</label>
             <CreatableDropdown
               value={form.sub_category}
               onChange={(val) => setForm({ ...form, sub_category: val })}
@@ -307,7 +307,7 @@ export default function OwnerCatalog() {
                 .map(s => typeof s === 'string' ? s : (s?.name || ''))
                 .filter(Boolean)}
               label="Sub-category"
-              placeholder="Select or type to create..."
+              placeholder="Select or type to create…"
               onCreate={handleCreateSubcategory}
               disabled={!form.category}
               required={true}
@@ -315,7 +315,7 @@ export default function OwnerCatalog() {
           </div>
 
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-type">Item Type</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-type">Item Type</label>
             <div className="relative">
               <select id="item-type" required value={form.item_type} onChange={(e) => {
                 const newType = e.target.value;
@@ -336,7 +336,7 @@ export default function OwnerCatalog() {
             </div>
           </div>
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-unit">Unit Type</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-unit">Unit Type</label>
             <div className="relative">
               <select id="item-unit" required disabled={form.item_type === 'screw_box'} value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md appearance-none cursor-pointer" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                 {form.item_type === 'screw_box'
@@ -358,24 +358,24 @@ export default function OwnerCatalog() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 lg:col-span-2">
             {!isWarehouseDisabled && (
               <div className="flex-1">
-                <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-min-qty-whse">Min Qty (Warehouse)</label>
+                <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-min-qty-whse">Min Qty (Warehouse)</label>
                 <div className="relative">
                   <input id="item-min-qty-whse" type="number" inputMode="decimal" required step="any" min="0" value={form.min_quantity_warehouse} onChange={(e) => setForm({ ...form, min_quantity_warehouse: e.target.value })} placeholder={form.item_type === 'cuttable' ? (form.unit === 'SQFT' ? 'e.g. 500' : 'e.g. 50') : 'e.g. 10'} className="w-full h-10 pl-3 pr-16 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
-                  <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{form.unit === 'METER' ? 'M' : (form.unit || 'PCS')}</span>
+                  <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{form.unit === 'METER' ? 'M' : (form.unit || 'PCS')}</span>
                 </div>
               </div>
             )}
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-min-qty-store">{isWarehouseDisabled ? 'Min Stock Alert' : 'Min Qty (Store)'}</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-min-qty-store">{isWarehouseDisabled ? 'Min Stock Alert' : 'Min Qty (Store)'}</label>
               <div className="relative">
                 <input id="item-min-qty-store" type="number" inputMode="decimal" required step="any" min="0" value={form.min_quantity_store} onChange={(e) => setForm({ ...form, min_quantity_store: e.target.value })} placeholder={form.item_type === 'cuttable' ? (form.unit === 'SQFT' ? 'e.g. 100' : 'e.g. 24') : 'e.g. 5'} className="w-full h-10 pl-3 pr-16 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
-                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{form.unit === 'METER' ? 'M' : (form.unit || 'PCS')}</span>
+                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{form.unit === 'METER' ? 'M' : (form.unit || 'PCS')}</span>
               </div>
             </div>
           </div>
           
           <div className="lg:col-span-2">
-             <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-bill-method">Billing Method</label>
+             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-bill-method">Billing Method</label>
              <div className="relative">
                <select
                  id="item-bill-method"
@@ -396,7 +396,7 @@ export default function OwnerCatalog() {
         <div className="flex-1" />
 
         {/* Phones: Save stays visible at the bottom while scrolling the form */}
-        <div className="flex justify-end items-center mt-auto pt-3 pb-3 md:pt-6 md:pb-0 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:bg-[var(--bg-secondary)]" style={{ borderTop: '1px solid var(--border-light)' }}>
+        <div className="flex justify-end items-center mt-auto pt-3 pb-3 md:pt-6 md:pb-0 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:bg-[var(--bg-secondary)] border-t border-t-[var(--border-light)]">
           <button
             type="submit"
             disabled={addItemMutation.isPending || !nextBarcode}

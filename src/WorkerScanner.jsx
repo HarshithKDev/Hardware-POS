@@ -5,7 +5,9 @@ import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
 import { generateId, calculateMSP, formatINR } from './utils';
 import { playScanSuccessSound, playScanErrorSound } from './services/audio';
+import PageTitleReset from './components/PageTitleReset';
 
+import { Camera, Check, CircleX, ShoppingCart, Trash2 } from 'lucide-react';
 export default function WorkerScanner({ cashierName }) {
   const { showAlert, userRole } = useApp();
   const [cart, setCart] = useState([]);
@@ -166,7 +168,7 @@ export default function WorkerScanner({ cashierName }) {
 
       if (!item) {
         playScanErrorSound();
-        showAlert(`Item not found for barcode: ${barcode}`, "Error");
+        showAlert(`Item not found for barcode: ${barcode}`, "Item not found");
         return;
       }
 
@@ -260,7 +262,7 @@ export default function WorkerScanner({ cashierName }) {
       });
     } catch (e) {
       console.error(e);
-      showAlert("Error processing scan", "Error");
+      showAlert("Error processing scan", "Couldn't add item");
     }
   };
 
@@ -292,38 +294,33 @@ export default function WorkerScanner({ cashierName }) {
       
       if (error) throw error;
       
-      showAlert("List sent to the checkout counter.", "Sent");
+      showAlert("List sent to the checkout counter.", "Success");
       setCart([]);
       setIsScanning(false);
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't send list");
     } finally {
       setIsSending(false);
     }
   };
 
-  // Force dark mode for scanner view
-  useEffect(() => {
-    document.documentElement.classList.add('dark');
-    document.documentElement.classList.remove('light');
-    localStorage.setItem('theme', 'dark');
-  }, []);
-
   return (
     <div className="flex flex-col h-full bg-[var(--bg-primary)] overflow-hidden">
-      {/* Header / Send Button */}
+      <div className="px-4 pt-3 md:pt-4 pb-2 shrink-0">
+        <PageTitleReset title="Floor Scanner" subtitle="Scan items, then send the list to the checkout counter." />
+      </div>
+      {/* Send Button */}
       {cart.length > 0 && (
-        <div className="p-4 flex-shrink-0" style={{ backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-medium)' }}>
+        <div className="p-4 flex-shrink-0 bg-[var(--bg-secondary)] border-b border-b-[var(--border-medium)]">
           <button
             onClick={handleSend}
             disabled={isSending}
-            className="w-full py-6 text-white font-bold text-xl shadow-lg rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-3"
-            style={{ backgroundColor: 'var(--color-accent-solid)' }}
+            className="w-full py-6 text-white font-bold text-xl shadow-lg rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-3 bg-[var(--color-accent-solid)]"
           >
             {isSending ? 'Sending…' : (
               <>
-                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                Send {cart.length} {cart.length === 1 ? 'item' : 'items'}
+                <Check className="w-7 h-7" aria-hidden="true" />
+                Send {cart.length} {cart.length === 1 ? 'Item' : 'Items'}
               </>
             )}
           </button>
@@ -332,7 +329,7 @@ export default function WorkerScanner({ cashierName }) {
 
       {/* Camera Area */}
       {isScanning && (
-        <div className="p-4 w-full flex justify-center bg-[var(--bg-primary)] flex-shrink-0" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+        <div className="p-4 w-full flex justify-center bg-[var(--bg-primary)] flex-shrink-0 border-b border-b-[var(--border-medium)]">
           <div className="w-full max-w-md rounded-lg overflow-hidden border-2 flex flex-col justify-center relative shadow-lg" style={{ minHeight: '220px', borderColor: 'var(--color-success)', backgroundColor: '#000000' }}>
             <style>{`
               #reader { width: 100% !important; border: none !important; }
@@ -348,22 +345,22 @@ export default function WorkerScanner({ cashierName }) {
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
         {cart.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6">
-            <svg className="w-20 h-20 mb-6 opacity-30" fill="currentColor" viewBox="0 0 20 20" style={{ color: 'var(--text-secondary)' }}><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /></svg>
-            <p className="text-xl font-bold " style={{ color: 'var(--text-secondary)' }}>List is Empty</p>
-            <p className="text-base mt-2 font-medium" style={{ color: 'var(--text-tertiary)' }}>Tap the green button below to start.</p>
+            <ShoppingCart className="w-20 h-20 mb-6 opacity-30" style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
+            <p className="text-xl font-bold  text-[var(--text-secondary)]">List is Empty</p>
+            <p className="text-base mt-2 font-medium text-[var(--text-tertiary)]">Tap the green button below to start.</p>
           </div>
         ) : (
           cart.map((item) => (
             <div key={item.id} className="p-5 flex flex-col shadow-md rounded-lg" style={{ backgroundColor: 'var(--bg-secondary)', border: '2px solid var(--border-medium)' }}>
               <div className="flex justify-between items-start mb-4 gap-4">
                 <div className="flex flex-col flex-1">
-                  <span className="font-bold text-xl leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                  {item.instance_barcode && <span className="font-mono text-sm mt-1" style={{ color: 'var(--color-accent)' }}>Piece #{item.instance_barcode}</span>}
+                  <span className="font-bold text-xl leading-tight text-[var(--text-primary)]">{item.name}</span>
+                  {item.instance_barcode && <span className="font-mono text-sm mt-1 text-[var(--color-accent)]">Piece #{item.instance_barcode}</span>}
                   <div className="flex gap-2 mt-2">
-                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                       MRP: ₹{formatINR(Number(item.price || 0), 2)}
                     </span>
-                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                       MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
                     </span>
                   </div>
@@ -372,15 +369,14 @@ export default function WorkerScanner({ cashierName }) {
                   onClick={() => updateQuantity(item.id, 0)} 
                   aria-label={`Remove ${item.name}`}
                   title={`Remove ${item.name}`}
-                  className="w-12 h-12 flex items-center justify-center rounded-md font-bold text-2xl flex-shrink-0" 
-                  style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
+                  className="w-12 h-12 flex items-center justify-center rounded-md font-bold text-2xl flex-shrink-0 bg-[var(--bg-tertiary)] text-[var(--color-error)] border border-[var(--color-error)]"
                 >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  <Trash2 className="w-6 h-6" aria-hidden="true" />
                 </button>
               </div>
               
               <div className="flex justify-between items-center mt-2 pt-4" style={{ borderTop: '2px dashed var(--border-light)' }}>
-                <span className="text-base font-semibold" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
+                <span className="text-base font-semibold text-[var(--text-secondary)]">Quantity</span>
                 <div className="flex items-center gap-2">
                   <button onClick={() => updateQuantity(item.id, Number(item.quantity) - 1)} className="w-14 h-14 flex items-center justify-center rounded-md bg-[var(--bg-tertiary)] active:bg-[var(--bg-hover)] text-[var(--text-primary)] border-2 border-[var(--border-medium)] font-bold text-3xl leading-none">-</button>
                   <input
@@ -412,12 +408,12 @@ export default function WorkerScanner({ cashierName }) {
           >
             {isScanning ? (
               <>
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <CircleX className="w-6 h-6" aria-hidden="true" />
                 STOP CAMERA
               </>
             ) : (
               <>
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                <Camera className="w-6 h-6" aria-hidden="true" />
                 START SCANNING
               </>
             )}

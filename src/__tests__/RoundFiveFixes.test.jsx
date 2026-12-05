@@ -58,7 +58,7 @@ describe('bill details when the items cannot be loaded', () => {
     expect(screen.queryByText('No items recorded for this bill.')).toBeNull();
 
     h.db.failItems = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect((await screen.findAllByText('Pad Lock')).length).toBeGreaterThan(0);
     expect(screen.queryByText('Screws')).toBeNull();
   });

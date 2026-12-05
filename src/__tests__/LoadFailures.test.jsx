@@ -75,7 +75,7 @@ describe('a failed load is shown as a failed load', () => {
     expect(screen.queryByText('0 sales')).toBeNull();
 
     h.db.heal();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await screen.findByText('1 sale')).toBeInTheDocument();
   });
 
@@ -90,10 +90,10 @@ describe('a failed load is shown as a failed load', () => {
     h.db = databaseWith({ workers: [{ id: 'w1', shop_id: SHOP, name: 'Ravi', password: 'SECURED_IN_AUTH:BILLABLE' }] }, ['workers']);
     renderWith(<OwnerStaff />);
     expect((await screen.findAllByText(/Could not load the staff list/)).length).toBeGreaterThan(0);
-    expect(screen.queryByText('No staff members added yet.')).toBeNull();
+    expect(screen.queryByText('No staff members added yet')).toBeNull();
 
     h.db.heal();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Try Again' })[0]);
     expect((await screen.findAllByText('Ravi')).length).toBeGreaterThan(0);
   });
 });

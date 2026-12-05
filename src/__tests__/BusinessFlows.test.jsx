@@ -85,7 +85,7 @@ const Wrapper = ({ children, tab }) => (
 );
 
 const scan = async (code) => {
-  const input = await screen.findByPlaceholderText('Search barcode or name...');
+  const input = await screen.findByPlaceholderText('Search barcode or name…');
   fireEvent.change(input, { target: { value: code } });
   fireEvent.submit(input.closest('form'));
 };

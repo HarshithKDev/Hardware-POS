@@ -17,14 +17,12 @@ export default function BatchDetailsModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10040] flex items-center justify-center p-2 sm:p-4 animate-fade-in"
-      style={{ backgroundColor: 'var(--overlay-bg)' }}
+      className="fixed inset-0 z-(--z-batch-details) flex items-center justify-center p-2 sm:p-4 animate-fade-in bg-[var(--overlay-bg)]"
       role="dialog"
       aria-modal="true"
     >
       <div 
-        className="relative w-full max-w-6xl h-[92vh] supports-[height:100dvh]:h-[92dvh] rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] flex flex-col p-4 sm:p-6"
-        style={{ backgroundColor: 'var(--bg-secondary)' }}
+        className="relative w-full max-w-6xl h-[92vh] supports-[height:100dvh]:h-[92dvh] rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] flex flex-col p-4 sm:p-6 bg-[var(--bg-secondary)]"
       >
         <ModalCloseButton onClick={onClose} title="Close" className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10" />
         <BatchDetailsView

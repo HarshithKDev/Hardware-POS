@@ -139,12 +139,12 @@ export default function WorkerPrintBarcode() {
 
   const handlePrint = () => {
     if (!selectedProduct || !selectedBatch) {
-      showAlert('Please select a product and batch before printing.', 'Warning');
+      showAlert('Please select a product and batch before printing.', 'Nothing to print');
       return;
     }
     const count = Number(labelQty);
     if (!count || count <= 0) {
-      showAlert('Please enter a valid quantity of labels to print.', 'Warning');
+      showAlert('Please enter a valid quantity of labels to print.', 'Check the label count');
       return;
     }
 
@@ -181,7 +181,7 @@ export default function WorkerPrintBarcode() {
                 type="text"
                 value={searchTerm}
                 onChange={handleSearchChange}
-                placeholder="Search barcode or name..."
+                placeholder="Search barcode or name…"
               aria-label="Search products by barcode or name"
                 className="w-full h-10 text-xs sm:text-sm rounded-lg focus:outline-none focus:border-[var(--color-accent)] transition-all font-medium shadow-xs"
                 style={{
@@ -216,7 +216,7 @@ export default function WorkerPrintBarcode() {
               </div>
             ) : isLoading && products.length === 0 ? (
               <div className="flex items-center justify-center h-32 text-xs text-[var(--text-secondary)]">
-                Searching products...
+                Searching products…
               </div>
             ) : products.length === 0 && searchFailed ? (
               <div className="flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]" role="alert">
@@ -452,7 +452,7 @@ export default function WorkerPrintBarcode() {
                 >
                   <Printer className="w-4 h-4" />
                   <span>
-                    {isPrinting ? 'Printing Labels...' : `Print ${labelQty} ${labelQty === 1 ? 'Barcode Label' : 'Barcode Labels'}`}
+                    {isPrinting ? 'Printing Labels…' : `Print ${labelQty} ${labelQty === 1 ? 'Barcode Label' : 'Barcode Labels'}`}
                   </span>
                 </button>
               </div>

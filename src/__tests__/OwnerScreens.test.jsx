@@ -194,7 +194,7 @@ describe('Categories page', () => {
     expect(await within(list).findByText(/Could not load categories/)).toBeInTheDocument();
     expect(screen.queryByText(/No categories yet/)).toBeNull();
     fail = false;
-    fireEvent.click(within(list).getByRole('button', { name: /Try again/ }));
+    fireEvent.click(within(list).getByRole('button', { name: /Try Again/ }));
     expect(await within(list).findByRole('button', { name: /Locks/ })).toBeInTheDocument();
   });
 });

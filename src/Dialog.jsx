@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import Button from './components/ui/Button';
 
+import { X } from 'lucide-react';
 // ---------------------------------------------------------------
 // Shared Dialog components with proper accessibility:
 //  - role="dialog", aria-modal, aria-labelledby, aria-describedby
@@ -95,8 +96,7 @@ export function DialogOverlay({ isOpen, onClose, children, labelId, maxWidth = '
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center z-[30000] px-4 print:hidden animate-fade-in"
-      style={{ backgroundColor: 'var(--overlay-bg)' }}
+      className="fixed inset-0 flex items-center justify-center z-(--z-alert) px-4 print:hidden animate-fade-in bg-[var(--overlay-bg)]"
       onClick={(e) => {
         // Close on backdrop click
         if (e.target === e.currentTarget) onClose();
@@ -157,7 +157,7 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
   }
 
   return (
-    <div className="fixed top-[54px] md:top-[78px] lg:top-[86px] left-1/2 -translate-x-1/2 md:left-auto md:right-4 lg:right-6 md:translate-x-0 px-4 animate-fade-in-down print:hidden pointer-events-none w-full max-w-lg md:max-w-xl z-[99999]">
+    <div className="fixed top-[54px] md:top-[78px] lg:top-[86px] left-1/2 -translate-x-1/2 md:left-auto md:right-4 lg:right-6 md:translate-x-0 px-4 animate-fade-in-down print:hidden pointer-events-none w-full max-w-lg md:max-w-xl z-(--z-toast)">
       <div 
         onClick={onClose}
         className="flex items-start justify-between gap-3 px-5 py-4 rounded-lg shadow-2xl pointer-events-auto cursor-pointer overflow-hidden"
@@ -174,8 +174,7 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
             </p>
           )}
           <p 
-            className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]" 
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] text-[var(--text-secondary)]"
           >
             {message}
           </p>
@@ -189,9 +188,7 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
           className="tap-area relative text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-1 rounded-md transition-colors shrink-0 -mr-1 -mt-1 cursor-pointer"
           aria-label="Close notification" title="Close notification"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -220,8 +217,7 @@ export function ConfirmDialog({
       <div className="flex justify-between items-center px-5 sm:px-6 pt-5 sm:pt-6 pb-2">
         <span
           id={labelId}
-          className="text-base font-semibold"
-          style={{ color: 'var(--text-primary)' }}
+          className="text-base font-semibold text-[var(--text-primary)]"
         >
           {title}
         </span>
@@ -229,7 +225,7 @@ export function ConfirmDialog({
 
       {/* Body */}
       <div className="px-5 sm:px-6 py-3 sm:py-4">
-        <p id={descId} className="text-sm leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]" style={{ color: 'var(--text-secondary)' }}>
+        <p id={descId} className="text-sm leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] text-[var(--text-secondary)]">
           {message}
         </p>
       </div>

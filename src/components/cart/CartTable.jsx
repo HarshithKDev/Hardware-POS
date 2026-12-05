@@ -40,13 +40,11 @@ const CartTable = React.memo(function CartTable({
     if (activeCartTab && (activeCartTab.startsWith('held_') || isWorkerCart)) {
       return (
         <div className="h-full flex flex-col items-center justify-center min-h-[320px] text-center p-6" data-testid="empty-held-cart-view">
-          <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
+          <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3 bg-[var(--color-error-bg)] text-[var(--color-error)]">
+            <Trash2 className="w-7 h-7" aria-hidden="true" />
           </div>
-          <p className="text-base font-bold mb-1" style={{ color: 'var(--text-primary)' }}>{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
-          <p className="text-xs mb-5 max-w-sm" style={{ color: 'var(--text-tertiary)' }}>{isWorkerCart ? 'All items have been removed from this worker cart. You can discard it completely, or return to your local cart.' : 'All items have been removed from this held cart. You can cancel and delete it completely, or return to your local cart.'}</p>
+          <p className="text-base font-bold mb-1 text-[var(--text-primary)]">{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
+          <p className="text-xs mb-5 max-w-sm text-[var(--text-tertiary)]">{isWorkerCart ? 'All items have been removed from this worker cart. You can discard it completely, or return to your local cart.' : 'All items have been removed from this held cart. You can cancel and delete it completely, or return to your local cart.'}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
@@ -71,8 +69,8 @@ const CartTable = React.memo(function CartTable({
     }
     return (
       <div className="h-full flex flex-col items-center justify-center min-h-[300px]">
-        <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-tertiary)' }}>Cart is empty</p>
-        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Scan items anytime or type the barcode above</p>
+        <p className="text-sm font-semibold mb-2 text-[var(--text-tertiary)]">Cart is empty</p>
+        <p className="text-xs text-[var(--text-tertiary)]">Scan items anytime or type the barcode above</p>
       </div>
     );
   }
@@ -146,16 +144,16 @@ const CartTable = React.memo(function CartTable({
                   {item.scanned_barcode && item.scanned_barcode.includes('-') ? item.scanned_barcode : (item.batch_number ? `${item.barcode}-${String(item.batch_number).padStart(2, '0')}` : item.scanned_barcode || item.instance_barcode || item.barcode)}
                 </td>
                 <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                  <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.name}</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</p>
                   {item.pieceLength && (
-                    <p className="text-2xs font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
+                    <p className="text-2xs font-bold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {item.unit}</p>
                   )}
                   {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
                     <div className="flex justify-center gap-2 mt-1">
-                        <span className="text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
+                        <span className="text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)]">
                           MRP: ₹{formatINR(Number(item.price || 0), 2)}{isLooseKg ? '/kg' : ''}
                         </span>
-                        <span tabIndex={-1} className="outline-none text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider group/msp cursor-help rounded-md" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
+                        <span tabIndex={-1} className="outline-none text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider group/msp cursor-help rounded-md bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)]">
                           MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${isLooseKg ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{isLooseKg ? '/kg' : ''}</span></span>}
                         </span>
                       </div>
@@ -309,7 +307,7 @@ const CartTable = React.memo(function CartTable({
                       <div className="flex flex-col items-center justify-center">
                         <div className="h-8 flex items-center justify-center w-full">
                           <div className="relative flex items-center justify-center w-full max-w-[120px] h-8 mx-auto">
-                            <span className="absolute left-3 text-xs font-bold pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>₹</span>
+                            <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)]">₹</span>
                             <input 
                               type="number" inputMode="decimal" 
                               step="0.01" 
@@ -331,7 +329,7 @@ const CartTable = React.memo(function CartTable({
                         </div>
                         {isItemBelowMsp ? (
                           <div className="h-4 flex items-center justify-center mt-1">
-                            <span className="text-xs font-bold leading-none" style={{ color: 'var(--color-error)' }}>
+                            <span className="text-xs font-bold leading-none text-[var(--color-error)]">
                               Min: ₹{formatINR(itemMsp, 2)}
                             </span>
                           </div>
@@ -349,7 +347,7 @@ const CartTable = React.memo(function CartTable({
                     <div className="flex flex-col items-center justify-center">
                       <div className="h-8 flex items-center justify-center w-full">
                         <div className="relative flex items-center justify-center w-full max-w-[120px] h-8 mx-auto">
-                          <span className="absolute left-3 text-xs font-bold pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>₹</span>
+                          <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)]">₹</span>
                           <input 
                             type="number" inputMode="decimal" 
                             step="0.01" 
@@ -390,7 +388,7 @@ const CartTable = React.memo(function CartTable({
                   <div className="flex flex-col items-center justify-center">
                     <div className="h-8 flex items-center justify-center">
                       <button type="button" onClick={() => onRemoveItem(item.id)} className="tap-area relative w-8 h-8 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--color-error-bg)] hover:text-[var(--color-error)] transition-colors cursor-pointer" aria-label={`Remove ${item.name}`} title={`Remove ${item.name}`}>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                     {hasSubtext && <div className="h-4 mt-1" />}

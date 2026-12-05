@@ -7,6 +7,7 @@ import { useLatest } from './hooks/useLatest';
 
 
 
+import { Printer } from 'lucide-react';
 export function MobileScannerModal({ onClose, setScannedProduct, onScan }) {
   const scannerRef = useRef(null);
   const callbacksRef = useRef({ onClose, setScannedProduct, onScan });
@@ -84,8 +85,8 @@ export function MobileScannerModal({ onClose, setScannedProduct, onScan }) {
       restoreFocus={false}
       bodyClassName="p-5 flex flex-col items-center"
     >
-      <div id="reader" className="w-full rounded-md overflow-hidden" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }} />
-      <p className="mt-4 text-xs" style={{ color: 'var(--text-secondary)' }}>Position the barcode within the frame.</p>
+      <div id="reader" className="w-full rounded-md overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-medium)]" />
+      <p className="mt-4 text-xs text-[var(--text-secondary)]">Position the barcode within the frame.</p>
     </Modal>
   );
 }
@@ -104,18 +105,18 @@ export function ProductInfoModal({ product, onClose }) {
       focusFirst={false}
       restoreFocus={false}
     >
-      <p className="text-2xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Item Name</p>
-      <p className="text-xl font-semibold mb-5" style={{ color: 'var(--text-primary)' }}>{product.name}</p>
+      <p className="text-2xs font-semibold uppercase tracking-wider mb-1 text-[var(--text-secondary)]">Item Name</p>
+      <p className="text-xl font-semibold mb-5 text-[var(--text-primary)]">{product.name}</p>
       <div className="flex gap-3">
         {!isWarehouseDisabled && (
-          <div className="flex-1 p-4 text-center rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-medium)' }}>
-            <p className="text-2xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Warehouse</p>
-            <p className="text-3xl font-semibold tabular-nums" style={{ color: 'var(--text-primary)' }}>{product.stock_warehouse || 0}</p>
+          <div className="flex-1 p-4 text-center rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
+            <p className="text-2xs font-semibold uppercase tracking-wider mb-1 text-[var(--text-secondary)]">Warehouse</p>
+            <p className="text-3xl font-semibold tabular-nums text-[var(--text-primary)]">{product.stock_warehouse || 0}</p>
           </div>
         )}
-        <div className="flex-1 p-4 text-center rounded-lg" style={{ backgroundColor: 'var(--color-accent-bg)', border: '1px solid var(--color-accent)' }}>
-          <p className="text-2xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--color-accent)' }}>{isWarehouseDisabled ? 'Current Stock' : 'Store'}</p>
-          <p className="text-3xl font-semibold tabular-nums" style={{ color: 'var(--color-accent)' }}>{product.stock_store || 0}</p>
+        <div className="flex-1 p-4 text-center rounded-lg bg-[var(--color-accent-bg)] border border-[var(--color-accent)]">
+          <p className="text-2xs font-semibold uppercase tracking-wider mb-1 text-[var(--color-accent)]">{isWarehouseDisabled ? 'Current Stock' : 'Store'}</p>
+          <p className="text-3xl font-semibold tabular-nums text-[var(--color-accent)]">{product.stock_store || 0}</p>
         </div>
       </div>
     </Modal>
@@ -223,7 +224,7 @@ export function PrintPreviewModal({
       bodyClassName="p-0"
       footer={(
         <div className="w-full flex flex-col md:flex-row justify-between items-center gap-3">
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-xs text-[var(--text-secondary)]">
             {type === 'receipt'
               ? 'Press Enter or click Print to print receipt.'
               : 'Press Enter or click Print to print barcode labels.'}
@@ -236,10 +237,8 @@ export function PrintPreviewModal({
               className={buttonClass({ variant: 'primary', size: 'md' })}
               title={type === 'receipt' ? 'Print receipt directly to thermal printer (with browser print fallback)' : 'Print labels'}
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0v2.796c0 1.171.95 2.122 2.122 2.122h6.256a2.122 2.122 0 002.122-2.122V8.571zM10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125h4.875" />
-              </svg>
-              <span>{isThermalPrinting ? 'Printing...' : (type === 'receipt' ? 'Print Receipt' : 'Print Labels')}</span>
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              <span>{isThermalPrinting ? 'Printing…' : (type === 'receipt' ? 'Print Receipt' : 'Print Labels')}</span>
               <kbd className="px-1 text-2xs bg-[var(--kbd-bg)] rounded-md font-mono" aria-hidden="true">↵</kbd>
             </button>
           </div>
