@@ -1,6 +1,7 @@
 import { formatINR } from '../../utils';
 import { Modal, Button } from '../ui';
 
+import { Info } from 'lucide-react';
 export default function CheckoutModal({
   isOpen,
   onClose,
@@ -194,9 +195,7 @@ export default function CheckoutModal({
             </div>
             {checkoutModal.paymentMethod === 'SHOWROOM' && (
               <div className="p-3 mt-2 rounded-md border flex items-start gap-2.5 animate-fade-in" style={{ backgroundColor: 'var(--color-warning-bg)', borderColor: 'var(--color-warning-border)', color: 'var(--color-warning)' }}>
-                <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-xs font-medium leading-relaxed">
                   Stock transfer to the showroom. Items are removed from store stock (and from inventory value). Not a sale: no payment, revenue or profit is recorded.
                 </p>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { X } from 'lucide-react';
 // Popups sit above the app's top bar (z-index 9999) but below alerts/notices (99999).
 const MODAL_LAYER_BASE = 10000;
 
@@ -16,9 +17,7 @@ export function ModalCloseButton({ onClick, className = '-mr-2 -mt-0.5', title =
       title={title}
       className={`tap-area relative p-1.5 rounded-md shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${className}`}
     >
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-      </svg>
+      <X className="w-4 h-4" aria-hidden="true" />
     </button>
   );
 }

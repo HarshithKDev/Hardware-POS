@@ -17,7 +17,7 @@ import { useApp } from './AppContext';
 import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo } from './utils';
 import { SCAN_TIMEOUT_MS } from './constants';
 
-import { ScanLine } from 'lucide-react';
+import { ScanLine, Check, Plus, Trash2, WifiOff, X } from 'lucide-react';
 import CartTable from './components/cart/CartTable';
 import CartMobileView from './components/cart/CartMobileView';
 import { playScanSuccessSound, playScanErrorSound, playPaymentSuccessSound } from './services/audio';
@@ -2301,7 +2301,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           {/* Offline Banner */}
           {!isOnline && (
             <div className="w-full bg-[var(--color-error-solid)] text-white text-xs font-semibold text-center py-1 flex items-center justify-center gap-2 relative z-10 shadow-sm">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              <WifiOff className="w-4 h-4" aria-hidden="true" />
               You're offline. Changes will sync when the internet is back.
             </div>
           )}
@@ -2447,9 +2447,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                         className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity"
                         title="Click to edit screws price"
                       >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                        </svg>
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{(() => {
                           const sc = cart.find(i => i.is_screw || i.barcode === 'SCREWS');
                           if (sc?.is_free) return `Screws: FREE (₹${formatINR(Number(sc.screw_value) || 0, 2)})`;
@@ -2464,9 +2462,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                         title="Remove screws from bill"
                         aria-label="Remove screws"
                       >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   ) : (
@@ -2475,9 +2471,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                       onClick={() => setScrewsModal({ isOpen: true, price: '', isFree: false })}
                       className={buttonClass({ variant: 'secondary', size: 'sm', className: 'max-md:h-10 bg-[var(--bg-input)]' })}
                     >
-                      <svg className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-                      </svg>
+                      <Plus className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
                       <span>Include Screws</span>
                     </button>
                   )}
@@ -2576,9 +2570,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   onClick={() => handleCancelHeldCart(activeCartTab)}
                   className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                   <span>Cancel Held Cart</span>
                 </button>
               ) : activeCartTab !== 'local' ? (

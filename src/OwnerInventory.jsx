@@ -16,6 +16,7 @@ import InventoryRow from './InventoryRow';
 import BatchDetailsModal from './BatchDetailsModal';
 import { buttonClass, TableSkeleton, SortControl } from './components/ui';
 import { usePhoneLayout } from './hooks/useMediaQuery';
+import { ArrowUpDown, ChevronDown, ChevronUp, ClipboardList } from 'lucide-react';
 
 export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
   // Phones: short dropdown labels so they are not cut off ("All Sub Cat")
@@ -486,19 +487,13 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
     if (sortOption.startsWith(column)) {
       const isAsc = sortOption.endsWith('-asc');
       return (
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0 ml-1" style={{ color: 'var(--color-accent)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          {isAsc ? (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-          )}
-        </svg>
+        isAsc
+          ? <ChevronUp className="h-4 w-4 shrink-0 ml-1" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
+          : <ChevronDown className="h-4 w-4 shrink-0 ml-1" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
       );
     }
     return (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0 opacity-60 ml-1" style={{ color: 'var(--text-tertiary)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-      </svg>
+      <ArrowUpDown className="h-4 w-4 shrink-0 opacity-60 ml-1" style={{ color: 'var(--text-tertiary)' }} aria-hidden="true" />
     );
   };
 
@@ -754,9 +749,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
                 border: `1px solid ${isSelectionMode ? 'var(--color-accent)' : 'var(--border-input)'}`
               }}
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-              </svg>
+              <ClipboardList className="w-4 h-4" aria-hidden="true" />
               <span>{isSelectionMode ? 'Cancel Selection' : 'Select Items'}</span>
             </button>
           </div>
