@@ -139,7 +139,7 @@ export default function OwnerShowroom() {
                             <p className="text-xs font-semibold text-[var(--text-secondary)]">
                               {formatDateTime(bill.created_at).full}
                             </p>
-                            <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
+                            <p className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
                               {bill.customer_name || 'Showroom Recipient'}
                             </p>
                             {bill.customer_phone && (
@@ -155,7 +155,7 @@ export default function OwnerShowroom() {
                                 ₹{formatINR(Number(bill.total_amount), 2)}
                               </p>
                               <span
-                                className="text-2xs font-bold px-1.5 py-0.5 rounded-md uppercase inline-block mt-0.5 tracking-wider bg-[var(--color-accent-bg)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
+                                className="text-2xs font-semibold px-1.5 py-0.5 rounded-md uppercase inline-block mt-0.5 tracking-wider bg-[var(--color-accent-bg)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
                               >
                                 SHOWROOM
                               </span>

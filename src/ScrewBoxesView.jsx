@@ -103,7 +103,7 @@ export default function ScrewBoxesView() {
                   <div className="min-w-0">
                     <p title={String(item.name ?? '')} className="font-semibold text-sm text-[var(--text-primary)] truncate">{item.name}</p>
                     <p className="text-xs text-[var(--text-secondary)]">
-                      #{item.barcode} · <span className={count < 1 ? 'text-[var(--color-error)] font-semibold' : ''}>{count} {count === 1 ? 'box' : 'boxes'} in store</span>
+                      <span className="font-mono">#{item.barcode}</span> · <span className={count < 1 ? 'text-[var(--color-error)] font-semibold' : ''}>{count} {count === 1 ? 'box' : 'boxes'} in store</span>
                     </p>
                   </div>
                   <Button

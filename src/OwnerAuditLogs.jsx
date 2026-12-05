@@ -523,17 +523,17 @@ export default function OwnerAuditLogs() {
                   <td className="md:hidden block p-4 border-none w-full">
                     <div className="flex justify-between items-start mb-2 gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold tracking-widest text-[var(--color-accent)] mb-1">
+                        <div className="text-xs font-semibold tracking-widest text-[var(--color-accent)] mb-1">
                           {log.barcodeLabel ? <span style={{ color: 'var(--text-secondary)' }}>{log.barcodeLabel}</span> : log.barcode === 'CATEGORY' || log.barcode === 'SUB-CATEGORY' || log.barcode === '---' ? <span style={{ color: 'var(--text-tertiary)' }}>—</span> : log.barcode}
                         </div>
-                        <div className="text-sm font-bold text-[var(--text-primary)] leading-tight whitespace-normal break-words">{log.item_name}</div>
+                        <div className="text-sm font-semibold text-[var(--text-primary)] leading-tight whitespace-normal break-words">{log.item_name}</div>
                         <div className="text-xs text-[var(--text-secondary)] mt-1">{log.date}</div>
                       </div>
                       <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                        <span className="px-2 py-1 text-2xs font-bold uppercase tracking-wider rounded-md text-right" style={{ backgroundColor: styles.bg, color: styles.text }}>
+                        <span className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider rounded-md text-right" style={{ backgroundColor: styles.bg, color: styles.text }}>
                           {String(log.action_type || '').replace(/_/g, ' ')}
                         </span>
-                        <div className="text-2xs uppercase text-[var(--text-tertiary)] font-bold mt-1">
+                        <div className="text-2xs uppercase text-[var(--text-tertiary)] font-semibold mt-1">
                           By {log.performed_by}
                         </div>
                       </div>
@@ -549,14 +549,14 @@ export default function OwnerAuditLogs() {
                     {log.date}
                   </td>
                   <td className="hidden md:table-cell p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                    <span className="px-2 py-1 text-2xs font-bold uppercase tracking-wider rounded-md" style={{ 
+                    <span className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider rounded-md" style={{ 
                       backgroundColor: styles.bg,
                       color: styles.text
                     }}>
                       {String(log.action_type || '').replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="hidden md:table-cell p-3 w-24 text-sm font-bold text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
+                  <td className="hidden md:table-cell p-3 w-24 text-sm font-semibold text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                     {log.barcodeLabel ? <span style={{ color: 'var(--text-secondary)' }}>{log.barcodeLabel}</span> : log.barcode === 'CATEGORY' || log.barcode === 'SUB-CATEGORY' || log.barcode === '---' ? <span style={{ color: 'var(--text-tertiary)' }}>—</span> : log.barcode}
                   </td>
                   <td className="hidden md:table-cell p-3 w-64 text-sm font-medium text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>

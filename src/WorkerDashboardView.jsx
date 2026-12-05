@@ -762,7 +762,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-snug break-words text-[var(--text-primary)]">{item.name}</p>
                     <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-                      <span style={{ color: 'var(--color-accent)' }}>{item.barcode}</span>
+                      <span className="font-mono text-[var(--color-accent)]">{item.barcode}</span>
                       {batchNum && <span> · Batch #{batchNum}</span>}
                       <span> · MRP ₹{formatINR(mrp, 2)}</span>
                     </p>
@@ -807,14 +807,14 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               const lowWarehouse = isLowWarehouse(item);
               return (
                 <>
-                  <td className="p-1.5 md:p-3 font-semibold tracking-wider truncate align-middle" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{item.barcode}</td>
+                  <td className="font-mono p-1.5 md:p-3 font-semibold tracking-wider truncate align-middle" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{item.barcode}</td>
                   <td className="p-1.5 md:p-3 align-middle font-semibold" style={{ color: batchNum ? 'var(--text-secondary)' : 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)', letterSpacing: '0.04em', fontSize: '0.75rem' }}>
                     {batchNum ? `#${batchNum}` : '—'}
                   </td>
                   <td className="p-1.5 md:p-3 font-medium leading-tight break-words align-middle text-center" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>
                     {item.name}
                   </td>
-                  <td className="p-1.5 md:p-3 align-middle font-semibold" style={{ borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>₹{formatINR(mrp, 2)}</td>
+                  <td className="p-1.5 md:p-3 align-middle font-semibold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>₹{formatINR(mrp, 2)}</td>
                   {!isWarehouseDisabled && (
                     <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{stockWarehouse}</td>
                   )}
@@ -902,16 +902,16 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   {filteredLowItems.map(item => (
                     <div key={item.id} className="p-3 border rounded-lg flex justify-between items-center shadow-sm border-[var(--border-light)] bg-[var(--bg-primary)]">
                       <div className="flex flex-col gap-1">
-                        <span className="font-bold text-sm leading-tight text-[var(--text-primary)]">{item.name}</span>
-                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start text-[var(--color-accent)]">#{item.barcode}</span>
+                        <span className="font-semibold text-sm leading-tight text-[var(--text-primary)]">{item.name}</span>
+                        <span className="font-mono  text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start text-[var(--color-accent)]">#{item.barcode}</span>
                         {(item.category || item.sub_category) && (
                           <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-4 md:gap-6">
                         <div className="flex flex-col items-center">
-                          <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
-                          <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
+                          <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
+                          <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'} tabular-nums`}>
                             {item.stock_store}
                           </span>
                         </div>
@@ -919,8 +919,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <>
                             <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                             <div className="flex flex-col items-center">
-                              <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">Warehouse</span>
-                              <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
+                              <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Warehouse</span>
+                              <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'} tabular-nums`}>
                                 {item.stock_warehouse}
                               </span>
                             </div>
@@ -928,7 +928,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                         )}
                         <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                         <div className="flex flex-col items-center min-w-[2.5rem]">
-                          <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">Min</span>
+                          <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Min</span>
                           <span className="text-lg font-bold tabular-nums text-[var(--text-secondary)]">
                             {lowStockModal.type === 'warehouse' ? minWarehouse(item) : minStore(item)}
                           </span>

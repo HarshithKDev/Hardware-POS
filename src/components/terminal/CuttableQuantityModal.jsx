@@ -120,7 +120,7 @@ export default function CuttableQuantityModal({
           </p>
         )}
         {action === 'checkout' && qty > 0 && !exceeds && price > 0 && (
-          <p className="text-sm font-semibold text-[var(--text-primary)]">
+          <p className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
             Amount: ₹{formatINR((Math.round(qty * price * 100) / 100), 2)}
           </p>
         )}

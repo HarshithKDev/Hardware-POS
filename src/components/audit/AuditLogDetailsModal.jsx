@@ -40,7 +40,7 @@ function ItemTable({ items, total }) {
             <tr key={i} className="border-t border-[var(--border-light)]">
               <td className="p-2.5 text-left text-[var(--text-primary)] font-medium break-words min-w-[7rem]">
                 {it.name}
-                {it.barcode && <span className="block sm:hidden text-xs font-semibold text-[var(--color-accent)] tabular-nums">{it.barcode}</span>}
+                {it.barcode && <span className="font-mono block sm:hidden text-xs font-semibold text-[var(--color-accent)] tabular-nums">{it.barcode}</span>}
               </td>
               <td className="p-2.5 text-center text-[var(--color-accent)] font-semibold tabular-nums hidden sm:table-cell">{it.barcode || '—'}</td>
               {it.qty === null ? (
@@ -99,7 +99,7 @@ export default function AuditLogDetailsModal({ log, badgeStyle, actionLabel, onC
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="px-2 py-1 text-2xs font-bold uppercase tracking-wider rounded-md shrink-0" style={{ backgroundColor: badgeStyle?.bg, color: badgeStyle?.text }}>
+          <span className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider rounded-md shrink-0" style={{ backgroundColor: badgeStyle?.bg, color: badgeStyle?.text }}>
             {String(log.action_type || '').replace(/_/g, ' ')}
           </span>
           <p className="text-base font-semibold text-[var(--text-primary)] break-words">{log.summary && log.summary !== '—' ? log.summary : (log.item_name || '—')}</p>

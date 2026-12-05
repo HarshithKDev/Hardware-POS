@@ -105,9 +105,9 @@ export default function CheckoutModal({
           {/* Showroom dispatch is a stock movement, not a sale: no negotiated amount / MSP rules */}
           {checkoutModal.paymentMethod !== 'SHOWROOM' && (
           <div className="mb-3.5">
-            <label htmlFor="negotiated-total" className="text-xs font-bold mb-1.5 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-0.5 text-[var(--text-secondary)]">
-              <span className="whitespace-nowrap">Final Negotiated Amount (₹)</span>
-              <span className="font-normal normal-case tracking-normal text-xs text-[var(--text-tertiary)] whitespace-nowrap">
+            <label htmlFor="negotiated-total" className="text-xs font-semibold mb-1.5 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-0.5 text-[var(--text-secondary)]">
+              <span className="whitespace-nowrap tabular-nums">Final Negotiated Amount (₹)</span>
+              <span className="font-normal normal-case tracking-normal text-xs text-[var(--text-tertiary)] whitespace-nowrap tabular-nums">
                 System Total: ₹{formatINR(cartTotal, 2)}{minPossibleTotal > 0 ? ` | Min Allowed: ₹${formatINR(minPossibleTotal, 2)}` : ''}
               </span>
             </label>
@@ -146,12 +146,12 @@ export default function CheckoutModal({
               </div>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < screwPrice && (
-              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)]">
+              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
                 Warning: Negotiated amount cannot be less than ₹{formatINR(screwPrice, 2)} (Screws price is fixed at ₹{formatINR(screwPrice, 2)}).
               </p>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < minPossibleTotal && Number(checkoutModal.negotiatedTotal) >= screwPrice && (
-              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)]">
+              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
                 Warning: Cannot discount below minimum selling limit (₹{formatINR(minPossibleTotal, 2)}{screwPrice > 0 ? ` including ₹${formatINR(screwPrice, 2)} for screws` : ''}). Products cannot be sold below MSP.
               </p>
             )}
@@ -265,7 +265,7 @@ export default function CheckoutModal({
                   {/* Live Change / Shortfall Display */}
                   {isChange && (
                     <div className="mt-3 p-3 rounded-md flex items-center justify-between animate-fade-in bg-[var(--color-success-bg)] border border-[var(--color-success)]">
-                      <div className="text-xs font-bold  text-[var(--color-success)]">Change to Return:</div>
+                      <div className="text-xs font-semibold  text-[var(--color-success)]">Change to Return:</div>
                       <div className="text-3xl font-bold tabular-nums text-[var(--color-success)]">
                         ₹{formatINR((numCashGiven - activeTotal), 2)}
                       </div>
@@ -274,7 +274,7 @@ export default function CheckoutModal({
 
                   {isUnderpaid && (
                     <div className="mt-3 p-3 rounded-md flex items-center justify-between animate-fade-in bg-[var(--color-error-bg)] border border-[var(--color-error)]">
-                      <div className="text-xs font-bold  text-[var(--color-error)]">Shortfall (Remaining Due):</div>
+                      <div className="text-xs font-semibold  text-[var(--color-error)]">Shortfall (Remaining Due):</div>
                       <div className="text-xl font-bold tabular-nums text-[var(--color-error)]">
                         ₹{formatINR((activeTotal - numCashGiven), 2)}
                       </div>
@@ -287,7 +287,7 @@ export default function CheckoutModal({
             {checkoutModal.paymentMethod === 'SPLIT' && (
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label htmlFor="split-upi" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">UPI (₹)</label>
+                  <label htmlFor="split-upi" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)] tabular-nums">UPI (₹)</label>
                   <input 
                     id="split-upi" 
                     type="number" inputMode="decimal" 
@@ -311,7 +311,7 @@ export default function CheckoutModal({
                   />
                 </div>
                 <div className="flex-1">
-                  <label htmlFor="split-cash" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Cash (₹)</label>
+                  <label htmlFor="split-cash" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)] tabular-nums">Cash (₹)</label>
                   <input 
                     id="split-cash" 
                     type="number" inputMode="decimal" 

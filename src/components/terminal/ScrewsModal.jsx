@@ -116,7 +116,7 @@ export default function ScrewsModal({
         />
         <span className="flex flex-col">
           <span className="text-sm font-semibold text-[var(--text-primary)]">Give screws for free</span>
-          <span className="text-xs text-[var(--text-secondary)]">
+          <span className="text-xs text-[var(--text-secondary)] tabular-nums">
             {isFree && isValid
               ? `₹${formatINR(Number(price), 2)} of screws will NOT be added to the bill total.`
               : 'The amount is noted, but not added to the bill total.'}

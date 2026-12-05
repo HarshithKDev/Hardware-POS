@@ -475,7 +475,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
                         <td className="p-3.5 text-center align-middle whitespace-nowrap font-bold text-sm tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                           ₹{formatINR(totalAmt, 2)}
-                          {exp._pending && <span className="block text-2xs font-bold uppercase text-[var(--color-warning)]">Not synced</span>}
+                          {exp._pending && <span className="block text-2xs font-semibold uppercase text-[var(--color-warning)]">Not synced</span>}
                         </td>
 
                         <td className="p-3.5 text-center align-middle whitespace-nowrap text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
@@ -549,11 +549,11 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
               {/* Amount Input */}
               <div>
-                <label htmlFor="expense-amount" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
+                <label htmlFor="expense-amount" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)] tabular-nums">
                   Amount (₹) <span className="text-[var(--color-error)]">*</span>
                 </label>
                 <div className="flex items-center rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] focus-within:border-[var(--color-accent)] transition-colors px-3 h-11 md:h-10">
-                  <span className="text-base font-bold text-[var(--color-accent)] mr-2 select-none shrink-0">₹</span>
+                  <span className="text-base font-bold text-[var(--color-accent)] mr-2 select-none shrink-0 tabular-nums">₹</span>
                   <input
                   id="expense-amount"
                     type="number" inputMode="decimal"

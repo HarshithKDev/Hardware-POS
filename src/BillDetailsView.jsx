@@ -112,11 +112,11 @@ export default function BillDetailsView({
             <PaymentBadge method={currentBill.payment_method} />
 
             {isVoided ? (
-              <span className="px-2.5 py-0.5 text-2xs font-bold rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
+              <span className="px-2.5 py-0.5 text-2xs font-semibold rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
                 Voided / Returned
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 text-2xs font-bold uppercase rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
+              <span className="px-2.5 py-0.5 text-2xs font-semibold uppercase rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
                 Completed
               </span>
             )}
@@ -146,7 +146,7 @@ export default function BillDetailsView({
             ₹{formatINR(Number(currentBill.total_amount || 0), 2)}
           </span>
           {currentBill.payment_method === 'SPLIT' && (
-            <span className="text-xs text-[var(--text-secondary)] block mt-1">
+            <span className="text-xs text-[var(--text-secondary)] block mt-1 tabular-nums">
               Cash: ₹{formatINR(Number(currentBill.cash_amount || 0), 2)} • UPI: ₹{formatINR(Number(currentBill.upi_amount || 0), 2)}
             </span>
           )}
@@ -164,7 +164,7 @@ export default function BillDetailsView({
               {itemsUnknown ? '—' : `${items.length} ${items.length === 1 ? 'item' : 'items'}`}
             </span>
             {totalItemsCount !== items.length && (
-              <span className="text-xs sm:text-xs text-[var(--text-secondary)]">
+              <span className="text-xs sm:text-xs text-[var(--text-secondary)] tabular-nums">
                 ({totalItemsCount} units)
               </span>
             )}
@@ -228,7 +228,7 @@ export default function BillDetailsView({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md">
+                          <span className="text-xs font-semibold text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md">
                             #{idx + 1}
                           </span>
                           <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">
@@ -252,7 +252,7 @@ export default function BillDetailsView({
                         <span className="text-xs text-[var(--text-tertiary)] block">Total</span>
                         {freeAmount > 0 ? (
                           <span className="font-bold text-sm tabular-nums text-[var(--color-success)]">
-                            FREE <span className="font-medium text-xs">(₹{formatINR(freeAmount, 2)})</span>
+                            FREE <span className="font-medium text-xs tabular-nums">(₹{formatINR(freeAmount, 2)})</span>
                           </span>
                         ) : (
                           <span className="font-bold text-sm text-[var(--text-primary)] tabular-nums">
@@ -277,7 +277,7 @@ export default function BillDetailsView({
                           {it.barcode === 'SCREWS' || it.is_screw ? '—' : `₹${formatINR(soldPrice, 2)}`}
                         </span>
                         {mrp > soldPrice && it.barcode !== 'SCREWS' && !it.is_screw && (
-                          <span className="text-xs line-through text-[var(--text-tertiary)] block">
+                          <span className="text-xs line-through text-[var(--text-tertiary)] block tabular-nums">
                             ₹{formatINR(mrp, 2)}
                           </span>
                         )}
@@ -385,7 +385,7 @@ export default function BillDetailsView({
                         <td className="py-3 px-3 text-center font-bold text-sm text-[var(--text-primary)] tabular-nums" style={showProfit ? { borderRight: '1px solid var(--border-medium)' } : {}}>
                           {freeAmount > 0 ? (
                             <span style={{ color: 'var(--color-success)' }}>
-                              FREE <span className="font-medium text-xs">(₹{formatINR(freeAmount, 2)})</span>
+                              FREE <span className="font-medium text-xs tabular-nums">(₹{formatINR(freeAmount, 2)})</span>
                             </span>
                           ) : `₹${formatINR(lineTotal, 2)}`}
                         </td>

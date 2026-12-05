@@ -169,7 +169,7 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
       >
         <div className="flex-1 min-w-0 text-left">
           {title && title !== 'Notice' && title !== 'Info' && (
-            <p className="text-sm font-bold mb-1.5 flex items-center gap-1.5" style={{ color: titleColor }}>
+            <p className="text-sm font-semibold mb-1.5 flex items-center gap-1.5" style={{ color: titleColor }}>
               <span>{title}</span>
             </p>
           )}

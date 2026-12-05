@@ -19,7 +19,7 @@ const ROLE_BADGE_COLORS = {
 
 function StaffRoleBadge({ role, className = '' }) {
   return (
-    <span className={`${className} text-2xs font-bold uppercase tracking-wider rounded-md`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
+    <span className={`${className} text-2xs font-semibold uppercase tracking-wider rounded-md`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
       {staffRoleLabel(role)}
     </span>
   );

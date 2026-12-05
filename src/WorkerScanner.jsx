@@ -357,11 +357,11 @@ export default function WorkerScanner({ cashierName }) {
                   <span className="font-bold text-xl leading-tight text-[var(--text-primary)]">{item.name}</span>
                   {item.instance_barcode && <span className="font-mono text-sm mt-1 text-[var(--color-accent)]">Piece #{item.instance_barcode}</span>}
                   <div className="flex gap-2 mt-2">
-                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
+                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)] tabular-nums">
                       MRP: ₹{formatINR(Number(item.price || 0), 2)}
                     </span>
-                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
-                      MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
+                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)] tabular-nums">
+                      MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline tabular-nums">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
                     </span>
                   </div>
                 </div>

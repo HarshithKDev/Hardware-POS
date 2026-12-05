@@ -60,7 +60,7 @@ export default function PrintBatchModal({ isOpen, onClose, item, selectedBatch }
                 lineColor="#000000" 
                 background="#ffffff" 
               />
-              <p className="text-xs font-bold text-black mt-1">₹{formatINR(Number(selectedBatch.selling_price || 0), 2)}</p>
+              <p className="text-xs font-bold text-black mt-1 tabular-nums">₹{formatINR(Number(selectedBatch.selling_price || 0), 2)}</p>
             </div>
 
             <div>

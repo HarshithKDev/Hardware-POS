@@ -661,7 +661,7 @@ export default function OwnerLedger({ isActive }) {
               <div
                 className="absolute top-full left-0 right-0 mt-1 rounded-lg shadow-xl z-50 overflow-hidden border border-[var(--border-medium)] bg-[var(--bg-secondary)] py-1 max-h-64 overflow-y-auto"
               >
-                <div className="px-3.5 py-1.5 text-2xs font-bold text-[var(--text-tertiary)] border-b border-[var(--border-light)]">
+                <div className="px-3.5 py-1.5 text-2xs font-semibold text-[var(--text-tertiary)] border-b border-[var(--border-light)]">
                   Customer Suggestions (Phone / Name)
                 </div>
                 {filteredSuggestions.map((cust, idx) => (
@@ -791,7 +791,7 @@ export default function OwnerLedger({ isActive }) {
                   <td className="md:hidden block p-4 border-none">
                     {/* Date on the left; how it was paid and the amount on the same line on the right */}
                     <div className="flex justify-between items-center gap-2">
-                      <div className="text-xs font-bold text-[var(--text-secondary)] min-w-0">{formatDateTime(bill.created_at).full}</div>
+                      <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{formatDateTime(bill.created_at).full}</div>
                       <div className="flex items-center gap-2 shrink-0">
                         <PaymentBadge method={bill.payment_method} />
                         <span className={`text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--color-accent)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
@@ -842,7 +842,7 @@ export default function OwnerLedger({ isActive }) {
                     {bill.customer_phone || bill.customer_name ? (
                       <div className="flex flex-col items-center justify-center">
                         {bill.customer_phone && (
-                          <span className="font-bold text-xs flex items-center justify-center gap-1 text-[var(--text-primary)]">
+                          <span className="font-semibold text-xs flex items-center justify-center gap-1 text-[var(--text-primary)]">
                             <Phone className="w-3 h-3 text-[var(--color-accent)] shrink-0" />
                             {bill.customer_phone}
                           </span>
@@ -1103,7 +1103,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
             <button
               type="button"
               onClick={handleSelectAll}
-              className="text-xs font-bold text-[var(--color-accent)] hover:underline"
+              className="text-xs font-semibold text-[var(--color-accent)] hover:underline"
             >
               {returnableItems.every(i => returnQuantities[i.id] === Number(i.billable_quantity || i.actual_quantity || i.quantity)) ? 'Deselect All' : 'Select All'}
             </button>
@@ -1121,7 +1121,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                 <div key={item.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border text-sm" style={{ backgroundColor: isAll ? 'var(--color-accent-bg)' : 'var(--bg-secondary)', borderColor: isAll ? 'var(--color-accent)' : 'var(--border-light)' }}>
                   <div>
                     <div className="font-semibold text-[var(--text-primary)]">{item.name}</div>
-                    <div className="text-xs text-[var(--text-secondary)]">₹{formatINR(Number(item.price_at_sale), 2)} (old bill)</div>
+                    <div className="text-xs text-[var(--text-secondary)] tabular-nums">₹{formatINR(Number(item.price_at_sale), 2)} (old bill)</div>
                   </div>
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)] text-right">
                     {isAll ? 'Refunded with the full bill' : 'Refunded only with the full bill'}
@@ -1131,7 +1131,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
             }
 
             return (
-              <div key={item.id} className="flex flex-col gap-2 p-3 rounded-lg border transition-colors" style={{ backgroundColor: isSelected ? 'var(--color-accent-bg)' : 'var(--bg-secondary)', borderColor: isSelected ? 'var(--color-accent)' : 'var(--border-light)' }}>
+              <div key={item.id} className="flex flex-col gap-2 p-3 rounded-lg border transition-colors tabular-nums" style={{ backgroundColor: isSelected ? 'var(--color-accent-bg)' : 'var(--bg-secondary)', borderColor: isSelected ? 'var(--color-accent)' : 'var(--border-light)' }}>
                 {/* Phones: the quantity buttons go under the name, so long names keep their width */}
                 <div className="flex items-center justify-between gap-2 max-md:flex-col max-md:items-stretch">
                   <label className={`flex items-center gap-3 flex-1 min-w-0 ${isCuttable ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`} onClick={(e) => { e.preventDefault(); if (!isCuttable) handleCheckbox(item); }}>
@@ -1145,7 +1145,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                     />
                     <div>
                       <div className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</div>
-                      <div className="text-xs text-[var(--text-secondary)]">
+                      <div className="text-xs text-[var(--text-secondary)] tabular-nums">
                         {Number(item.free_amount) > 0
                           ? `Given free (₹${formatINR(Number(item.free_amount), 2)}) · nothing to refund`
                           : `Sold at: ₹${formatINR(Number(item.price_at_sale), 2)}/${item.unit || 'pc'}`}
@@ -1202,7 +1202,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                 <div className="flex justify-between items-center text-xs pt-2 border-t border-[var(--border-light)]">
                   <span className="text-[var(--text-secondary)]">Purchased: {maxQty} {item.unit}</span>
                   {!isCuttable && (
-                    <span className="font-bold text-[var(--text-primary)]">Item Refund: ₹{formatINR((Number(item.price_at_sale) * returnQty), 2)}</span>
+                    <span className="font-bold text-[var(--text-primary)] tabular-nums">Item Refund: ₹{formatINR((Number(item.price_at_sale) * returnQty), 2)}</span>
                   )}
                 </div>
               </div>
