@@ -839,7 +839,7 @@ export default function BatchDetailsView({
               </span>
 
               {item.is_loose_item && (
-                <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
+                <span className="shrink-0 px-2 py-0.5 text-2xs font-semibold uppercase rounded-full bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
                   Loose
                 </span>
               )}
@@ -1149,14 +1149,14 @@ export default function BatchDetailsView({
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-light)]">
               <div className="flex flex-wrap items-center gap-3">
                   <div>
-                    <span className="text-2xs font-bold text-[var(--text-tertiary)] block">
+                    <span className="text-2xs font-semibold text-[var(--text-tertiary)] block">
                       Active Batch ID
                     </span>
-                    <span className="text-base font-bold text-[var(--text-primary)]">
+                    <span className="font-mono text-base font-bold text-[var(--text-primary)]">
                       {item.barcode}-{String(activeBatch.batch_number || 1).padStart(2, '0')}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-bold uppercase tracking-wider text-[var(--color-success)] bg-[var(--color-success-bg)] border border-[var(--color-success)]/30">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold uppercase tracking-wider text-[var(--color-success)] bg-[var(--color-success-bg)] border border-[var(--color-success)]/30">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)]"></span>
                     Active
                   </span>
@@ -1164,7 +1164,7 @@ export default function BatchDetailsView({
                   {/* Wholesaler / Supplier Display or Edit Input */}
                   {isEditingBatch ? (
                     <div className="flex items-center gap-1.5 bg-[var(--bg-secondary)] px-2.5 py-1 rounded-lg border border-[var(--border-medium)]">
-                      <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] shrink-0">
+                      <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] shrink-0">
                         Wholesaler:
                       </span>
                       <input
@@ -1177,7 +1177,7 @@ export default function BatchDetailsView({
                     </div>
                   ) : activeBatch.supplier ? (
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-light)] text-xs text-[var(--text-secondary)]" title="Wholesaler / Supplier">
-                      <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">Wholesaler:</span>
+                      <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Wholesaler:</span>
                       <span className="font-semibold text-[var(--text-primary)]">{activeBatch.supplier}</span>
                     </div>
                   ) : null}
@@ -1329,7 +1329,7 @@ export default function BatchDetailsView({
               <div className={`grid grid-cols-2 sm:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-4' : 'lg:grid-cols-5'} gap-3`}>
                 {/* Cost Price */}
                 <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     Cost
                   </span>
                   {isEditingBatch ? (
@@ -1352,7 +1352,7 @@ export default function BatchDetailsView({
 
                 {/* MSP */}
                 <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     MSP
                   </span>
                   {isEditingBatch ? (
@@ -1374,7 +1374,7 @@ export default function BatchDetailsView({
 
                 {/* MRP */}
                 <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     MRP
                   </span>
                   {isEditingBatch ? (
@@ -1397,7 +1397,7 @@ export default function BatchDetailsView({
                 {/* Warehouse Stock */}
                 {!isWarehouseDisabled && (
                   <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
-                    <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
+                    <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                       Warehouse Stock
                     </span>
                     <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--color-accent)]">
@@ -1411,7 +1411,7 @@ export default function BatchDetailsView({
 
                 {/* Store Stock */}
                 <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     {isWarehouseDisabled ? 'Current Stock' : 'Store Stock'}
                   </span>
                   <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--color-success)]">
@@ -1431,7 +1431,7 @@ export default function BatchDetailsView({
                     <Scissors className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-[var(--text-primary)]">
+                    <h4 className="text-xs font-semibold text-[var(--text-primary)]">
                       Cut-Length Item
                     </h4>
                     <p className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -1440,10 +1440,10 @@ export default function BatchDetailsView({
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">
                     Billed By
                   </span>
-                  <span className="text-xs font-bold text-[var(--color-accent)]">
+                  <span className="text-xs font-semibold text-[var(--color-accent)]">
                     Strictly per {item.unit === 'SQFT' ? 'sq.ft' : (item.unit || 'ft')}
                   </span>
                 </div>

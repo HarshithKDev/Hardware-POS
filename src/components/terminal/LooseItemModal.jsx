@@ -115,7 +115,7 @@ export default function LooseItemModal({
             <span>Rate:</span>
             <span className="tabular-nums">₹{formatINR(ratePerKg, 2)} / kg</span>
           </div>
-          <div className="flex justify-between text-sm font-bold pt-1.5 border-t border-[var(--border-light)] text-[var(--color-accent)]">
+          <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-[var(--border-light)] text-[var(--color-accent)]">
             <span>Total Price:</span>
             <span className="tabular-nums">₹{formatINR(((Number(looseItemModal.qty) / 1000) * ratePerKg), 2)}</span>
           </div>

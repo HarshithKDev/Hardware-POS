@@ -255,7 +255,7 @@ export default function WorkerPriceCheck() {
   // Min column beside a stock number
   const minColumn = (value) => (
     <div className="flex flex-col justify-between items-center pl-3 ml-3 md:pl-4 md:ml-4 shrink-0 border-l border-l-[var(--border-light)]">
-      <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Min</span>
+      <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Min</span>
       <div className="flex items-baseline gap-1.5 my-2">
         <span className="text-2xl md:text-5xl font-bold tabular-nums text-[var(--text-secondary)]">{value}</span>
       </div>
@@ -276,7 +276,7 @@ export default function WorkerPriceCheck() {
               <div className="flex flex-col gap-6">
                 {/* Barcode inside the box - Big & Clear */}
                 <div className="flex items-center justify-between pb-3 border-b border-[var(--border-light)]">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Barcode
                   </span>
                   <span className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] text-base md:text-xl font-mono font-bold text-[var(--color-accent)] tracking-wider">
@@ -305,11 +305,11 @@ export default function WorkerPriceCheck() {
                 {/* Selling Price Card */}
                 <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-[var(--text-secondary)] block mb-1">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                       Selling Price (MRP)
                     </span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl md:text-5xl font-bold text-[var(--color-success)] tracking-tight">
+                      <span className="text-4xl md:text-5xl font-bold text-[var(--color-success)] tracking-tight tabular-nums">
                         ₹{formatINR(Number(price), 2)}
                       </span>
                       <span className="text-sm text-[var(--text-tertiary)] font-semibold">
@@ -327,11 +327,11 @@ export default function WorkerPriceCheck() {
                     className="block w-full cursor-pointer text-right px-3.5 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] hover:border-[var(--color-accent)] transition-all select-none"
                     title="Tap to reveal minimum price"
                   >
-                    <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center justify-end gap-1">
+                    <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center justify-end gap-1">
                       MSP
                       <Eye className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
                     </span>
-                    <span className="text-base font-bold text-[var(--text-primary)] font-mono mt-0.5 block">
+                    <span className="text-base font-bold text-[var(--text-primary)] font-mono mt-0.5 block tabular-nums">
                       {(revealedMsp || userRole === 'owner') ? `₹${formatINR(Number(msp), 2)}` : '••••••'}
                     </span>
                   </button>
@@ -339,16 +339,16 @@ export default function WorkerPriceCheck() {
 
                 {/* Stock in ST & WH */}
                 <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-col gap-4">
-                  <div className="flex items-center justify-between text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                     <span>Stock Availability</span>
-                    <span>Total: <strong className="text-[var(--text-primary)] font-bold text-sm">{totalStock}</strong> {displayUnit || 'pcs'}</span>
+                    <span>Total: <strong className="text-[var(--text-primary)] font-bold text-sm tabular-nums">{totalStock}</strong> {displayUnit || 'pcs'}</span>
                   </div>
 
                   <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
                     {/* Store */}
                     <div className="p-4 md:p-5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
                       <div className="flex flex-col justify-between flex-1 min-w-0">
-                      <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                         {isWarehouseDisabled ? 'Current Stock' : 'Store'}
                       </span>
                       <div className="flex items-baseline gap-1.5 my-2">
@@ -358,7 +358,7 @@ export default function WorkerPriceCheck() {
                         <span className="text-xs font-semibold text-[var(--text-tertiary)]">{displayUnit || 'pcs'}</span>
                       </div>
                       {lowStore ? (
-                        <span className="text-xs font-bold text-[var(--color-warning)] flex items-center gap-1">
+                        <span className="text-xs font-semibold text-[var(--color-warning)] flex items-center gap-1">
                           <AlertTriangle size={11} /> Low stock
                         </span>
                       ) : (
@@ -372,7 +372,7 @@ export default function WorkerPriceCheck() {
                     {!isWarehouseDisabled && (
                       <div className="p-4 md:p-5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
                       <div className="flex flex-col justify-between flex-1 min-w-0">
-                        <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                           Warehouse
                         </span>
                         <div className="flex items-baseline gap-1.5 my-2">
@@ -382,7 +382,7 @@ export default function WorkerPriceCheck() {
                           <span className="text-xs font-semibold text-[var(--text-tertiary)]">{displayUnit || 'pcs'}</span>
                         </div>
                         {lowWhse ? (
-                          <span className="text-xs font-bold text-[var(--color-warning)] flex items-center gap-1">
+                          <span className="text-xs font-semibold text-[var(--color-warning)] flex items-center gap-1">
                             <AlertTriangle size={11} /> Low stock
                           </span>
                         ) : (

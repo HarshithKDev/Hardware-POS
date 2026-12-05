@@ -261,7 +261,7 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
                       <td className={table.num}>{c.count}</td>
                       <td className={table.num}>{rupees(c.cash)}</td>
                       <td className={table.num}>{rupees(c.upi)}</td>
-                      <td className={`${table.num} font-semibold`}>{rupees(c.total)}</td>
+                      <td className={`${table.num} font-semibold tabular-nums`}>{rupees(c.total)}</td>
                     </tr>
                   ))}
                 </tbody>

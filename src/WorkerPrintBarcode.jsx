@@ -247,7 +247,7 @@ export default function WorkerPrintBarcode() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono text-xs font-bold text-[var(--color-accent)] bg-[var(--color-accent-solid)]/10 px-1.5 py-0.5 rounded-md border border-[var(--color-accent)]/20">
+                        <span className="font-mono text-xs font-semibold text-[var(--color-accent)] bg-[var(--color-accent-solid)]/10 px-1.5 py-0.5 rounded-md border border-[var(--color-accent)]/20">
                           #{prod.barcode}
                         </span>
                         <span title={String(prod.name ?? '')} className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] truncate">
@@ -421,7 +421,7 @@ export default function WorkerPrintBarcode() {
                   className="bg-white border border-gray-300 rounded-lg shadow-md p-3.5 flex flex-col items-center justify-between select-none max-w-full"
                   style={{ width: '340px', height: '170px' }}
                 >
-                  <div title={String(selectedProduct.name ?? '')} className="text-xs sm:text-sm font-bold text-black text-center truncate w-full px-2">
+                  <div title={String(selectedProduct.name ?? '')} className="text-xs sm:text-sm font-semibold text-black text-center truncate w-full px-2">
                     {selectedProduct.name}
                   </div>
                   <div className="my-auto flex items-center justify-center w-full">
@@ -436,7 +436,7 @@ export default function WorkerPrintBarcode() {
                       background="#ffffff"
                     />
                   </div>
-                  <div className="text-xs sm:text-sm font-bold text-black tracking-wide">
+                  <div className="text-xs sm:text-sm font-bold text-black tracking-wide tabular-nums">
                     MRP: ₹{formatINR(activeSellingPrice, 2)}
                   </div>
                 </div>

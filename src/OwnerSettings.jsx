@@ -435,7 +435,7 @@ export default function OwnerSettings() {
                 <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                   <SlidersHorizontal size={14} />
                 </div>
-                <h2 className="text-xs font-bold  text-[var(--text-primary)]">
+                <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
                   System Preferences
                 </h2>
               </div>
@@ -521,7 +521,7 @@ export default function OwnerSettings() {
                 <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                   <Store size={14} />
                 </div>
-                <h2 className="text-xs font-bold  text-[var(--text-primary)]">
+                <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
                   Store Identity
                 </h2>
               </div>
@@ -546,13 +546,13 @@ export default function OwnerSettings() {
                   ) : (
                     <div className="flex flex-col items-center opacity-60">
                       <Upload className="w-5 h-5 mb-0.5" />
-                      <span className="text-2xs uppercase font-bold">Logo</span>
+                      <span className="text-2xs uppercase font-semibold">Logo</span>
                     </div>
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h3 title={formData.shop_name || 'Your Shop'} className="font-bold text-sm truncate text-[var(--text-primary)]">
+                  <h3 title={formData.shop_name || 'Your Shop'} className="font-semibold text-sm truncate text-[var(--text-primary)]">
                     {formData.shop_name || 'Your Shop'}
                   </h3>
                   <p className="text-xs truncate text-[var(--text-secondary)] mt-0.5">
@@ -610,11 +610,11 @@ export default function OwnerSettings() {
                   <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                     <FileSpreadsheet size={14} />
                   </div>
-                  <h2 className="text-xs font-bold  text-[var(--text-primary)]">
+                  <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
                     Download Business Data
                   </h2>
                 </div>
-                <span className="px-2 py-0.5 text-2xs font-bold uppercase rounded-md bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-medium)]">
+                <span className="px-2 py-0.5 text-2xs font-semibold uppercase rounded-md bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-medium)]">
                   XLSX
                 </span>
               </div>
@@ -659,11 +659,11 @@ export default function OwnerSettings() {
             <form onSubmit={handleSave} className="p-4 md:p-5 rounded-lg border shadow-sm flex flex-col gap-3.5 bg-[var(--bg-secondary)] border-[var(--border-light)]">
               
               <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-light)] shrink-0">
-                <h2 className="text-xs font-bold  text-[var(--text-primary)]">
+                <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
                   Shop Profile & Billing Details
                 </h2>
                 {isEditing && (
-                  <span className="px-2 py-0.5 text-2xs font-bold uppercase rounded-md border bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/20">
+                  <span className="px-2 py-0.5 text-2xs font-semibold uppercase rounded-md border bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/20">
                     Editing Mode
                   </span>
                 )}
@@ -673,7 +673,7 @@ export default function OwnerSettings() {
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="settings-shop-name" className="block text-2xs font-bold mb-1 text-[var(--text-secondary)]">
+                    <label htmlFor="settings-shop-name" className="block text-2xs font-semibold mb-1 text-[var(--text-secondary)]">
                       Shop Name <span className="text-[var(--color-error)]">*</span>
                     </label>
                     <input 
@@ -691,7 +691,7 @@ export default function OwnerSettings() {
                   </div>
 
                   <div>
-                    <label htmlFor="settings-owner-name" className="block text-2xs font-bold mb-1 text-[var(--text-secondary)]">
+                    <label htmlFor="settings-owner-name" className="block text-2xs font-semibold mb-1 text-[var(--text-secondary)]">
                       Owner / Admin Name <span className="text-[var(--color-error)]">*</span>
                     </label>
                     <input 
@@ -710,7 +710,7 @@ export default function OwnerSettings() {
                 </div>
 
                 <div>
-                  <label htmlFor="settings-admin-email" className="block text-2xs font-bold mb-1 text-[var(--text-secondary)]">
+                  <label htmlFor="settings-admin-email" className="block text-2xs font-semibold mb-1 text-[var(--text-secondary)]">
                     Registered Admin Email (Login ID)
                   </label>
                   <input 
@@ -725,7 +725,7 @@ export default function OwnerSettings() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="settings-phone" className="block text-2xs font-bold mb-1 text-[var(--text-secondary)]">
+                    <label htmlFor="settings-phone" className="block text-2xs font-semibold mb-1 text-[var(--text-secondary)]">
                       Phone Number
                     </label>
                     <input 
@@ -745,7 +745,7 @@ export default function OwnerSettings() {
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label htmlFor="settings-upi-id" className="block text-2xs font-bold  text-[var(--text-secondary)]">
+                      <label htmlFor="settings-upi-id" className="block text-2xs font-semibold  text-[var(--text-secondary)]">
                         UPI ID (Digital Payment)
                       </label>
                       <label className="tap-area relative flex items-center gap-1.5 cursor-pointer">
@@ -776,7 +776,7 @@ export default function OwnerSettings() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="settings-gstin" className="block text-2xs font-bold mb-1 text-[var(--text-secondary)]">
+                    <label htmlFor="settings-gstin" className="block text-2xs font-semibold mb-1 text-[var(--text-secondary)]">
                       GSTIN (printed on bills)
                     </label>
                     <input
@@ -793,7 +793,7 @@ export default function OwnerSettings() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="settings-bill-footer" className="block text-2xs font-bold mb-1 text-[var(--text-secondary)]">
+                    <label htmlFor="settings-bill-footer" className="block text-2xs font-semibold mb-1 text-[var(--text-secondary)]">
                       Bill Footer Message
                     </label>
                     <input
@@ -813,7 +813,7 @@ export default function OwnerSettings() {
 
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label htmlFor="settings-shop-address" className="block text-2xs font-bold  text-[var(--text-secondary)]">
+                    <label htmlFor="settings-shop-address" className="block text-2xs font-semibold  text-[var(--text-secondary)]">
                       Shop Address
                     </label>
                     <label className="tap-area relative flex items-center gap-1.5 cursor-pointer">
@@ -844,7 +844,7 @@ export default function OwnerSettings() {
                 {/* PASSWORD SECTION (EDITING ONLY) */}
                 {isEditing && (
                   <div className="pt-2 border-t border-[var(--border-light)]">
-                    <label className="block text-2xs font-bold mb-1.5 text-[var(--text-tertiary)]">
+                    <label className="block text-2xs font-semibold mb-1.5 text-[var(--text-tertiary)]">
                       Change Password (Optional)
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

@@ -403,7 +403,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
             {/* Divider */}
             <div className="pt-2 pb-1">
-              <p className="text-xs font-bold  text-[var(--text-tertiary)]">— Bill & Contact Details (Optional) —</p>
+              <p className="text-xs font-semibold  text-[var(--text-tertiary)]">— Bill & Contact Details (Optional) —</p>
             </div>
 
             <div>

@@ -264,15 +264,15 @@ export default function InventoryRow({
           {/* Header */}
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border-light)]">
             <div className="min-w-0 pr-2">
-              <span className="text-xs font-bold text-[var(--text-primary)] block truncate" title={item.name}>
+              <span className="text-xs font-semibold text-[var(--text-primary)] block truncate" title={item.name}>
                 {item.name}
               </span>
               <div className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
-                Barcode: <span className="font-semibold text-[var(--color-accent)] tracking-wider">{item.barcode}</span>
+                Barcode: <span className="font-mono font-semibold text-[var(--color-accent)] tracking-wider">{item.barcode}</span>
               </div>
             </div>
             <span
-              className="text-2xs px-2 py-0.5 rounded-full font-bold uppercase shrink-0"
+              className="text-2xs px-2 py-0.5 rounded-full font-semibold uppercase shrink-0"
               style={{
                 backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
                 color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
@@ -288,7 +288,7 @@ export default function InventoryRow({
             <div className="py-2.5 text-center">
               <div className="text-xs text-[var(--text-tertiary)]">No batches initialized yet</div>
               <div className="text-xs mt-1 font-medium text-[var(--text-secondary)]">
-                Default MRP: <span className="font-bold text-[var(--color-success)]">₹{formatINR(Number(item.price || 0), 2)}</span>
+                Default MRP: <span className="font-bold text-[var(--color-success)] tabular-nums">₹{formatINR(Number(item.price || 0), 2)}</span>
               </div>
             </div>
           ) : (
@@ -319,7 +319,7 @@ export default function InventoryRow({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-[var(--text-primary)]">
+                          <span className="text-xs font-semibold text-[var(--text-primary)]">
                             Batch #{bNum}
                           </span>
                           <span className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
@@ -342,7 +342,7 @@ export default function InventoryRow({
                         <div className="text-2xs uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
                           MRP
                         </div>
-                        <div className="text-xs font-bold text-[var(--color-success)]">
+                        <div className="text-xs font-bold text-[var(--color-success)] tabular-nums">
                           ₹{formatINR(mrpVal, 2)}
                           {item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}
                         </div>
@@ -366,24 +366,24 @@ export default function InventoryRow({
         {/* MOBILE EDIT CARD LAYOUT */}
         <td className="md:hidden block p-4 text-left w-full border-none">
           <div className="flex justify-between items-center mb-3">
-            <span className="text-xs font-bold text-[var(--color-accent)]">#{item.barcode}</span>
+            <span className="font-mono text-xs font-semibold text-[var(--color-accent)]">#{item.barcode}</span>
             <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-5 h-5 rounded-md text-accent focus:ring-accent cursor-pointer" />
           </div>
           <div className="flex flex-col gap-2.5">
             <div>
-              <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Item Name</label>
+              <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Item Name</label>
               <input type="text" value={data.name || ''} onChange={e=>onEditChange(item.barcode, 'name', e.target.value)} className="h-10 px-3 w-full text-sm rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Category</label>
+                <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Category</label>
                 <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
+                <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
                 <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
@@ -393,7 +393,7 @@ export default function InventoryRow({
             <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
               {!isWarehouseDisabled && (
                 <div>
-                  <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Warehouse Stock</label>
+                  <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Warehouse Stock</label>
                   {stockField('stock_warehouse', totalWhse, 'h-9 px-2 w-full text-xs text-center rounded-md')}
                 </div>
               )}
@@ -403,7 +403,7 @@ export default function InventoryRow({
               </div>
             </div>
             <div>
-              <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Cost Price (₹)</label>
+              <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1 tabular-nums">Cost Price (₹)</label>
               <input
                 type="number" inputMode="decimal"
                 step="any"
@@ -424,7 +424,7 @@ export default function InventoryRow({
             <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded-md text-accent focus:ring-accent" />
           </td>
         )}
-        <td className="hidden md:table-cell p-3 text-sm font-semibold tracking-wider text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
+        <td className="font-mono hidden md:table-cell p-3 text-sm font-semibold tracking-wider text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
         <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
           <input type="text" value={data.name || ''} onChange={e=>onEditChange(item.barcode, 'name', e.target.value)} className="h-8 px-2 w-full text-sm focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
         </td>
@@ -453,11 +453,11 @@ export default function InventoryRow({
         </td>
 
         {!isWarehouseDisabled && (
-          <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
+          <td className="hidden md:table-cell p-1 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>
             {stockField('stock_warehouse', totalWhse, 'h-8 px-2 w-full text-sm text-center')}
           </td>
         )}
-        <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
+        <td className="hidden md:table-cell p-1 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>
           {stockField('stock_store', totalStore, 'h-8 px-2 w-full text-sm text-center')}
         </td>
         <td className="hidden md:table-cell p-1 text-center text-xs text-[var(--text-tertiary)]">
@@ -515,16 +515,16 @@ export default function InventoryRow({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-mono font-bold text-[var(--color-accent)]">
+                <span className="text-xs font-mono font-semibold text-[var(--color-accent)]">
                   #{item.barcode}
                 </span>
                 {item.is_loose_item && (
-                  <span className="px-1.5 py-0.2 text-2xs font-bold uppercase rounded-md bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
+                  <span className="px-1.5 py-0.2 text-2xs font-semibold uppercase rounded-md bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
                     Loose
                   </span>
                 )}
               </div>
-              <div className="text-sm font-bold text-[var(--text-primary)] leading-tight truncate mt-0.5" title={item.name}>
+              <div className="text-sm font-semibold text-[var(--text-primary)] leading-tight truncate mt-0.5" title={item.name}>
                 {item.name}
               </div>
               {(item.category || item.sub_category) && (
@@ -625,12 +625,12 @@ export default function InventoryRow({
             <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded-md text-accent focus:ring-accent" />
           </td>
         )}
-        <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm font-semibold tracking-wider" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
+        <td className="font-mono hidden md:table-cell p-3 w-24 lg:w-28 text-sm font-semibold tracking-wider" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
       <td className="hidden md:table-cell p-3 w-full min-w-[180px] text-sm font-medium" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
         <div className="flex items-center justify-center gap-2 w-full min-h-[1.5rem] px-1">
           <span className="line-clamp-2 break-words text-center" title={item.name}>{item.name}</span>
           {item.is_loose_item && (
-            <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full whitespace-nowrap bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">Loose</span>
+            <span className="shrink-0 px-2 py-0.5 text-2xs font-semibold uppercase rounded-full whitespace-nowrap bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">Loose</span>
           )}
         </div>
       </td>

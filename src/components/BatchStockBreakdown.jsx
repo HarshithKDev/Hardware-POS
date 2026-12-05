@@ -8,8 +8,8 @@ function BatchRows({ rows, unit }) {
       {rows.map(r => (
         <li key={r.key} className={`flex items-center justify-between gap-4 text-xs tabular-nums ${r.qty > 0 ? '' : 'opacity-50'}`}>
           <span className="font-mono text-[var(--color-accent)]">{r.label}</span>
-          <span className="text-[var(--text-secondary)]">MRP ₹{formatINR(r.mrp, 2)}</span>
-          <span className="font-bold text-[var(--text-primary)] min-w-[4.5rem] text-right">{r.qty} {unit}</span>
+          <span className="text-[var(--text-secondary)] tabular-nums">MRP ₹{formatINR(r.mrp, 2)}</span>
+          <span className="font-bold text-[var(--text-primary)] min-w-[4.5rem] text-right tabular-nums">{r.qty} {unit}</span>
         </li>
       ))}
     </ul>

@@ -108,7 +108,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
           {sections.map((section, idx) => (
             <div key={idx} className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] pb-1 border-b border-[var(--border-light)]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] pb-1 border-b border-[var(--border-light)]">
                 {section.icon}
                 <span>{section.title}</span>
               </div>
@@ -125,12 +125,12 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
                       {sc.keys.map((k, kIdx) => (
                         <React.Fragment key={kIdx}>
                           <kbd
-                            className="px-2 py-1 text-xs font-mono font-bold rounded-md shadow-sm border bg-[var(--bg-secondary)] border-[var(--border-medium)] text-[var(--text-primary)]"
+                            className="px-2 py-1 text-xs font-mono font-semibold rounded-md shadow-sm border bg-[var(--bg-secondary)] border-[var(--border-medium)] text-[var(--text-primary)]"
                           >
                             {k}
                           </kbd>
                           {kIdx < sc.keys.length - 1 && (
-                            <span className="text-xs font-bold text-[var(--text-tertiary)]">/</span>
+                            <span className="text-xs font-semibold text-[var(--text-tertiary)]">/</span>
                           )}
                         </React.Fragment>
                       ))}
@@ -148,7 +148,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
         >
           <span className="flex items-center gap-1.5">
             <Info size={13} className="text-[var(--color-accent)] inline shrink-0" />
-            <span>Press <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-medium)] font-mono font-bold text-xs text-[var(--text-primary)]">F1</kbd> anytime to open this guide</span>
+            <span>Press <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-medium)] font-mono font-semibold text-xs text-[var(--text-primary)]">F1</kbd> anytime to open this guide</span>
           </span>
           <button
             onClick={onClose}

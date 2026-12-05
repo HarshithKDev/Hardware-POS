@@ -88,14 +88,14 @@ const CartTable = React.memo(function CartTable({
           <th className="p-3 text-center w-60 lg:w-72" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
           {activeTab === 'checkout' && (
             <>
-              <th className="py-4 px-3 text-center w-28 lg:w-36" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
+              <th className="py-4 px-3 text-center w-28 lg:w-36 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
               <th className="py-4 px-3 text-center w-28 lg:w-32" style={{ borderRight: '1px solid var(--border-medium)' }}>Total</th>
             </>
           )}
           {activeTab === 'receive' && (
             <>
-              <th className="py-4 px-3 text-center w-28 lg:w-32" style={{ borderRight: '1px solid var(--border-medium)' }}>MSP (₹)</th>
-              <th className="py-4 px-3 text-center w-28 lg:w-32" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
+              <th className="py-4 px-3 text-center w-28 lg:w-32 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MSP (₹)</th>
+              <th className="py-4 px-3 text-center w-28 lg:w-32 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
             </>
           )}
           <th className="py-4 px-2 w-12"></th>
@@ -140,21 +140,21 @@ const CartTable = React.memo(function CartTable({
                   borderBottom: '1px solid var(--border-medium)'
                 }}
               >
-                <td className="py-4 px-3 text-center align-middle text-sm font-bold" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
+                <td className="font-mono py-4 px-3 text-center align-middle text-sm font-semibold" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                   {item.scanned_barcode && item.scanned_barcode.includes('-') ? item.scanned_barcode : (item.batch_number ? `${item.barcode}-${String(item.batch_number).padStart(2, '0')}` : item.scanned_barcode || item.instance_barcode || item.barcode)}
                 </td>
                 <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
                   <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</p>
                   {item.pieceLength && (
-                    <p className="text-2xs font-bold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {item.unit}</p>
+                    <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {item.unit}</p>
                   )}
                   {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
                     <div className="flex justify-center gap-2 mt-1">
-                        <span className="text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)]">
+                        <span className="text-sm font-medium px-1.5 py-0.5 bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)] tabular-nums">
                           MRP: ₹{formatINR(Number(item.price || 0), 2)}{isLooseKg ? '/kg' : ''}
                         </span>
-                        <span tabIndex={-1} className="outline-none text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider group/msp cursor-help rounded-md bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)]">
-                          MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${isLooseKg ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{isLooseKg ? '/kg' : ''}</span></span>}
+                        <span tabIndex={-1} className="outline-none text-sm font-medium px-1.5 py-0.5 group/msp cursor-help rounded-md bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)] tabular-nums">
+                          MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${isLooseKg ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline tabular-nums">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{isLooseKg ? '/kg' : ''}</span></span>}
                         </span>
                       </div>
                   )}
@@ -196,7 +196,7 @@ const CartTable = React.memo(function CartTable({
                         </button>
                       </div>
                       {/* Cut-length items: the quantity is the total length / area (no pieces) */}
-                      <span className="mt-1 text-xs text-[var(--text-tertiary)] font-medium">
+                      <span className="mt-1 text-sm text-[var(--text-secondary)] font-medium">
                         Total {safeQty} {String(item.unit || '').toLowerCase()}
                       </span>
                     </div>
@@ -205,7 +205,7 @@ const CartTable = React.memo(function CartTable({
                       {item.instance_barcode ? (
                         <div className="h-8 flex items-center justify-center">
                           <div className="inline-flex items-center h-8 px-3 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-medium)] shadow-sm">
-                            <span className="text-sm font-bold text-[var(--text-primary)]">
+                            <span className="text-sm font-semibold text-[var(--text-primary)]">
                               {safeQty} {formatUnitBadge((item.unit === 'SQFT' || item.is_cuttable) && activeTab !== 'checkout' ? 'PCS' : item.unit)}
                             </span>
                           </div>
@@ -267,7 +267,7 @@ const CartTable = React.memo(function CartTable({
                                 </div>
                               </div>
                               <div className="h-4 flex items-center justify-center mt-1">
-                                <span className="text-xs text-[var(--text-tertiary)] font-medium leading-none">
+                                <span className="text-sm text-[var(--text-secondary)] font-medium leading-none">
                                   {Number(safeQty).toFixed(3)} kg ({currentGrams || 0}g)
                                 </span>
                               </div>
@@ -276,7 +276,7 @@ const CartTable = React.memo(function CartTable({
                         })()
                       ) : item.is_screw ? (
                         <div className="h-8 flex items-center justify-center">
-                          <div className="w-20 h-8 flex items-center justify-center text-xs font-bold bg-[var(--bg-tertiary)] border border-[var(--border-medium)] rounded-md text-[var(--text-secondary)]">
+                          <div className="w-20 h-8 flex items-center justify-center text-xs font-semibold bg-[var(--bg-tertiary)] border border-[var(--border-medium)] rounded-md text-[var(--text-secondary)]">
                             1 SET
                           </div>
                         </div>
@@ -290,7 +290,7 @@ const CartTable = React.memo(function CartTable({
                             </div>
                           </div>
                           <div className="h-4 flex items-center justify-center mt-1">
-                            <span className="text-xs text-[var(--text-tertiary)] font-medium leading-none">
+                            <span className="text-sm text-[var(--text-secondary)] font-medium leading-none">
                               {safeQty} {formatUnitBadge(item.unit)}
                             </span>
                           </div>
@@ -302,12 +302,12 @@ const CartTable = React.memo(function CartTable({
                 {activeTab === 'checkout' && (<>
                   <td className="py-3 px-2 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
                     {item.is_screw || item.barcode === 'SCREWS' ? (
-                      <span className="text-sm font-bold text-[var(--text-tertiary)]">—</span>
+                      <span className="text-sm font-semibold text-[var(--text-tertiary)]">—</span>
                     ) : (
                       <div className="flex flex-col items-center justify-center">
                         <div className="h-8 flex items-center justify-center w-full">
                           <div className="relative flex items-center justify-center w-full max-w-[120px] h-8 mx-auto">
-                            <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)]">₹</span>
+                            <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)] tabular-nums">₹</span>
                             <input 
                               type="number" inputMode="decimal" 
                               step="0.01" 
@@ -329,7 +329,7 @@ const CartTable = React.memo(function CartTable({
                         </div>
                         {isItemBelowMsp ? (
                           <div className="h-4 flex items-center justify-center mt-1">
-                            <span className="text-xs font-bold leading-none text-[var(--color-error)]">
+                            <span className="text-sm font-semibold leading-none text-[var(--color-error)] tabular-nums">
                               Min: ₹{formatINR(itemMsp, 2)}
                             </span>
                           </div>
@@ -347,7 +347,7 @@ const CartTable = React.memo(function CartTable({
                     <div className="flex flex-col items-center justify-center">
                       <div className="h-8 flex items-center justify-center w-full">
                         <div className="relative flex items-center justify-center w-full max-w-[120px] h-8 mx-auto">
-                          <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)]">₹</span>
+                          <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)] tabular-nums">₹</span>
                           <input 
                             type="number" inputMode="decimal" 
                             step="0.01" 
@@ -369,7 +369,7 @@ const CartTable = React.memo(function CartTable({
                       {hasSubtext && (
                         <div className="h-4 flex items-center justify-center mt-1">
                           {safeQty !== billableQty ? (
-                            <span className="text-xs text-[var(--text-tertiary)] font-normal leading-none">Billed: {billableQty} {item.unit}</span>
+                            <span className="text-sm text-[var(--text-secondary)] font-normal leading-none">Billed: {billableQty} {item.unit}</span>
                           ) : null}
                         </div>
                       )}
@@ -377,10 +377,10 @@ const CartTable = React.memo(function CartTable({
                   </td>
                 </>)}
                 {activeTab === 'receive' && (<>
-                  <td tabIndex={-1} className="outline-none p-2 text-center align-middle text-sm font-semibold bg-[var(--bg-tertiary)] group/msp cursor-help" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
-                    {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
+                  <td tabIndex={-1} className="outline-none p-2 text-center align-middle text-sm font-semibold bg-[var(--bg-tertiary)] group/msp cursor-help tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
+                    {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline tabular-nums">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
                   </td>
-                  <td className="p-2 text-center align-middle text-sm font-semibold bg-[var(--bg-tertiary)]" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
+                  <td className="p-2 text-center align-middle text-sm font-semibold bg-[var(--bg-tertiary)] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
                     ₹{formatINR(Number(item.selling_price !== undefined ? item.selling_price : item.price || 0), 2)}
                   </td>
                 </>)}

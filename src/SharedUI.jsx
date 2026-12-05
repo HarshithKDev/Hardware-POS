@@ -139,7 +139,7 @@ export function CreatableDropdown({ value, onChange, options = [], placeholder, 
           ))}
           {search.trim() && !exactMatch && (
             <div
-              className="px-3 py-2 text-sm cursor-pointer font-bold transition-colors bg-[var(--bg-tertiary)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white"
+              className="px-3 py-2 text-sm cursor-pointer font-semibold transition-colors bg-[var(--bg-tertiary)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white"
               onClick={() => {
                 onCreate(search.trim());
                 setIsOpen(false);

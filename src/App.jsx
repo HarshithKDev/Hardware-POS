@@ -681,7 +681,7 @@ function App() {
             {shopSettings?.logo_url ? (
               <img src={shopSettings.logo_url} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover shrink-0 border border-[var(--border-light)]" />
             ) : (
-              <span aria-hidden="true" className="w-7 h-7 md:w-8 md:h-8 rounded-md shrink-0 flex items-center justify-center text-sm font-bold text-white bg-[var(--color-accent-solid)]">
+              <span aria-hidden="true" className="w-7 h-7 md:w-8 md:h-8 rounded-md shrink-0 flex items-center justify-center text-sm font-semibold text-white bg-[var(--color-accent-solid)]">
                 {(shopSettings?.shop_name || 'H').trim().charAt(0).toUpperCase()}
               </span>
             )}

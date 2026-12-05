@@ -311,7 +311,7 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
                     {negative ? '−' : ''}{compactINR(Math.abs(point.value))}
                   </span>
                 )}
-                <span className={`absolute -top-6 text-xs font-bold opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity whitespace-nowrap z-10 shadow-sm flex items-center gap-1 pointer-events-none ${i < bars.length / 3 ? 'left-0' : i > (bars.length * 2) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`} style={{ color: 'var(--text-primary)', backgroundColor: 'var(--bg-tertiary)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--border-light)' }}>
+                <span className={`absolute -top-6 text-xs font-semibold opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity whitespace-nowrap z-10 shadow-sm flex items-center gap-1 pointer-events-none ${i < bars.length / 3 ? 'left-0' : i > (bars.length * 2) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`} style={{ color: 'var(--text-primary)', backgroundColor: 'var(--bg-tertiary)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--border-light)' }}>
                   {point.future ? 'Not yet' : money(point.value)} <span className="font-medium text-xs text-[var(--text-tertiary)]">({point.fullLabel || point.label})</span>
                 </span>
               </div>
@@ -342,7 +342,7 @@ function TopProductsList({ products }) {
       <p className="text-xs font-semibold uppercase tracking-wider mb-3 pb-2 shrink-0 flex items-center justify-between text-[var(--text-secondary)] border-b border-b-[var(--border-light)]">
         <span>Top 10 Profit Makers</span>
         {products.length > 0 && (
-          <span className="text-xs font-bold text-[var(--color-success)]">{products.length} {products.length === 1 ? 'Item' : 'Items'}</span>
+          <span className="text-xs font-semibold text-[var(--color-success)]">{products.length} {products.length === 1 ? 'Item' : 'Items'}</span>
         )}
       </p>
       <ul className="flex-1 min-h-0 overflow-y-auto modal-scroll pr-1 divide-y divide-[var(--border-light)]">
@@ -351,7 +351,7 @@ function TopProductsList({ products }) {
         ) : products.map((p, idx) => (
           <li key={p.name} className="py-1.5 sm:py-2 flex justify-between items-center hover:bg-[var(--bg-hover)] px-1 rounded-md transition-colors">
             <div className="flex items-center gap-2.5 overflow-hidden pr-2 min-w-0">
-              <span className="text-xs font-bold w-5 shrink-0 text-right text-[var(--text-tertiary)]">{idx + 1}.</span>
+              <span className="text-xs font-semibold w-5 shrink-0 text-right text-[var(--text-tertiary)]">{idx + 1}.</span>
               <span className="text-xs sm:text-sm font-medium truncate text-[var(--text-primary)]" title={p.name}>{p.name}</span>
             </div>
             <span className="text-xs sm:text-sm font-bold shrink-0 tabular-nums ml-2 text-[var(--color-success)]">
@@ -635,7 +635,7 @@ function DashboardDateFilter({
             <div className="flex flex-col gap-2.5">
               {/* Calendar Month Header & Nav */}
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                   {monthName}
                 </span>
                 <div className="flex items-center gap-1">
@@ -666,7 +666,7 @@ function DashboardDateFilter({
               {/* Day of Week Header */}
               <div className="grid grid-cols-7 text-center">
                 {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
-                  <span key={d} className="text-2xs font-bold uppercase text-[var(--text-tertiary)]">
+                  <span key={d} className="text-2xs font-semibold uppercase text-[var(--text-tertiary)]">
                     {d}
                   </span>
                 ))}
@@ -1323,7 +1323,7 @@ export default function OwnerStats({ isActive }) {
       <div className={`grid grid-cols-2 md:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-5' : 'lg:grid-cols-6'} gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0`}>
         <StatCard title="Revenue" sizeFor={topRowSize} value={`₹${formatINR(tfTrueRevenue, 2)}`} borderColor="var(--color-success)">
           {tfScrews > 0 && (
-            <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)]" title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
+            <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)] tabular-nums" title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
               + ₹{formatINR(tfScrews, 0)} screws
             </p>
           )}
@@ -1452,7 +1452,7 @@ export default function OwnerStats({ isActive }) {
                       <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">₹{formatINR(tfTrueRevenue, 2)}</p>
                     </div>
                     <div className="pl-1 sm:pl-2">
-                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate text-[var(--color-success)]">Gross Profit</p>
+                      <p className="text-2xs sm:text-xs font-semibold uppercase mb-0.5 sm:mb-1 truncate text-[var(--color-success)]">Gross Profit</p>
                       <p className="text-sm sm:text-xl font-bold tabular-nums text-[var(--color-success)]">₹{formatINR(tfGrossProfit, 2)}</p>
                     </div>
                   </div>
@@ -1524,10 +1524,10 @@ export default function OwnerStats({ isActive }) {
                         ) : sortedSalesDetails.map((item, idx) => (
                           <tr key={idx} className="hover:bg-[var(--bg-hover)] transition-colors" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                             <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>{item.name}</td>
-                            <td className="p-3 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>{item.qty} {item.unit}</td>
-                            <td className="p-3 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineCost, 2)}</td>
-                            <td className="p-3 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineRev, 2)}</td>
-                            <td className="p-3 text-sm text-center font-bold" style={{ color: 'var(--color-success)' }}>₹{formatINR(item.lineProfit, 2)}</td>
+                            <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>{item.qty} {item.unit}</td>
+                            <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineCost, 2)}</td>
+                            <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineRev, 2)}</td>
+                            <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-success)' }}>₹{formatINR(item.lineProfit, 2)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1750,7 +1750,7 @@ export default function OwnerStats({ isActive }) {
                       )}
                       {activeModal === 'low-store' && filteredLowStock.map(item => (
                         <tr key={item.barcode} {...batchRowProps(item, 'stock_store')} className="hover:bg-[var(--bg-hover)] transition-colors outline-none focus-visible:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
-                          <td className="p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
+                          <td className="font-mono p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
                           <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
                             {item.name}
                             {(item.category || item.sub_category) && (
@@ -1761,7 +1761,7 @@ export default function OwnerStats({ isActive }) {
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
                             {item.stock_store} {item.unit || 'PCS'}
                             {hasBatchBreakdown(item, 'stock_store') && (
-                              <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_store').length} batches</span>
+                              <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help tabular-nums">{stockBatches(item, 'stock_store').length} batches</span>
                             )}
                           </td>
                         </tr>
@@ -1780,7 +1780,7 @@ export default function OwnerStats({ isActive }) {
                       )}
                       {activeModal === 'low-warehouse' && filteredLowStock.map(item => (
                         <tr key={item.barcode} {...batchRowProps(item, 'stock_warehouse')} className="hover:bg-[var(--bg-hover)] transition-colors outline-none focus-visible:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
-                          <td className="p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
+                          <td className="font-mono p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
                           <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
                             {item.name}
                             {(item.category || item.sub_category) && (
@@ -1791,7 +1791,7 @@ export default function OwnerStats({ isActive }) {
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
                             {item.stock_warehouse} {item.unit || 'PCS'}
                             {hasBatchBreakdown(item, 'stock_warehouse') && (
-                              <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_warehouse').length} batches</span>
+                              <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help tabular-nums">{stockBatches(item, 'stock_warehouse').length} batches</span>
                             )}
                           </td>
                         </tr>
@@ -1810,7 +1810,7 @@ export default function OwnerStats({ isActive }) {
                       )}
                       {activeModal === 'dead-stock' && filteredDeadStock.map(item => (
                         <tr key={item.barcode} className="hover:bg-[var(--bg-hover)] transition-colors" style={{ borderBottom: '1px solid var(--border-medium)' }}>
-                          <td className="p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
+                          <td className="font-mono p-3 text-sm font-semibold" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>{item.barcode}</td>
                           <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
                             {item.name}
                             {(item.category || item.sub_category) && (
