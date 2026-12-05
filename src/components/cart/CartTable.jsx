@@ -85,11 +85,11 @@ const CartTable = React.memo(function CartTable({
         <tr className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
           <th className="py-4 px-3 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Barcode</th>
           <th className="py-4 px-3 w-1/3 min-w-[160px] text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Item Name</th>
-          <th className="p-3 text-center w-60 lg:w-72" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
+          <th className="p-3 text-center w-48 lg:w-64" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
           {activeTab === 'checkout' && (
             <>
-              <th className="py-4 px-3 text-center w-28 lg:w-36 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
-              <th className="py-4 px-3 text-center w-28 lg:w-32" style={{ borderRight: '1px solid var(--border-medium)' }}>Total</th>
+              <th className="py-4 px-3 text-center w-28 lg:w-36 min-w-[120px] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
+              <th className="py-4 px-3 text-center w-40 min-w-[150px]" style={{ borderRight: '1px solid var(--border-medium)' }}>Total</th>
             </>
           )}
           {activeTab === 'receive' && (
@@ -318,7 +318,7 @@ const CartTable = React.memo(function CartTable({
                               onBlur={() => onCustomPriceBlur(item.id)} 
                               onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
                               placeholder="0.00" 
-                              className={`w-full h-8 pl-6 pr-2 text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] transition-colors focus:ring-1 ${isItemBelowMsp ? 'focus:ring-[var(--color-error)]' : 'focus:ring-[var(--color-accent)]'}`} 
+                              className={`w-full h-8 pl-6 pr-2 rupee-field text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] transition-colors focus:ring-1 ${isItemBelowMsp ? 'focus:ring-[var(--color-error)]' : 'focus:ring-[var(--color-accent)]'}`} 
                               style={{ 
                                 border: isItemBelowMsp ? '1px solid var(--color-error)' : '1px solid var(--border-medium)', 
                                 color: isItemBelowMsp ? 'var(--color-error)' : 'var(--text-primary)' 
@@ -346,7 +346,7 @@ const CartTable = React.memo(function CartTable({
                   <td className="py-3 px-2 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
                     <div className="flex flex-col items-center justify-center">
                       <div className="h-8 flex items-center justify-center w-full">
-                        <div className="relative flex items-center justify-center w-full max-w-[120px] h-8 mx-auto">
+                        <div className="relative flex items-center justify-center w-full max-w-[150px] h-8 mx-auto">
                           <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)] tabular-nums">₹</span>
                           <input 
                             type="number" inputMode="decimal" 
@@ -357,7 +357,7 @@ const CartTable = React.memo(function CartTable({
                             onBlur={() => onCustomPriceBlur(item.id)} 
                             onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
                             placeholder="0.00" 
-                            className={`w-full h-8 pl-6 pr-2 text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] transition-colors focus:ring-1 ${isItemBelowMsp ? 'focus:ring-[var(--color-error)]' : 'focus:ring-[var(--color-accent)]'}`} 
+                            className={`w-full h-8 pl-6 pr-2 rupee-field text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] transition-colors focus:ring-1 ${isItemBelowMsp ? 'focus:ring-[var(--color-error)]' : 'focus:ring-[var(--color-accent)]'}`} 
                             style={{ 
                               border: isItemBelowMsp ? '1px solid var(--color-error)' : '1px solid var(--border-medium)', 
                               color: 'var(--text-primary)' 
