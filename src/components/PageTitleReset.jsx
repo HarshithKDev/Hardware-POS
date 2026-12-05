@@ -46,7 +46,7 @@ export default function PageTitleReset({
           <button
             type="button"
             onClick={handleClick}
-            className="tap-area relative inline-flex items-center text-left cursor-pointer select-none p-0 bg-transparent border-0 focus:outline-none w-fit transition-all active:scale-[0.99] max-md:pointer-events-none"
+            className="tap-area relative inline-flex items-center text-left cursor-pointer select-none p-0 bg-transparent border-0 focus:outline-none w-fit max-md:pointer-events-none"
             title={tooltip}
             aria-label={`${title} - Click to reset`}
           >

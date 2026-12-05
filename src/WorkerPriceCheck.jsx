@@ -423,7 +423,7 @@ export default function WorkerPriceCheck() {
               </div>
               {isScanning && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-success)] animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-[var(--color-success)]"></span>
                   Scanning
                 </span>
               )}
@@ -438,7 +438,7 @@ export default function WorkerPriceCheck() {
                 `}</style>
                 <div id="price-check-reader" className="w-full flex justify-center"></div>
                 <div className="mt-2.5 py-1 text-center text-xs text-white/80 font-medium flex items-center justify-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-success)] animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-[var(--color-success)]"></span>
                   Align barcode within camera view
                 </div>
               </div>

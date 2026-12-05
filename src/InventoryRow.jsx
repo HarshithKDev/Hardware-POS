@@ -576,7 +576,7 @@ export default function InventoryRow({
                 setIsHovered(false);
                 onOpenBatchDetails && onOpenBatchDetails(item);
               }}
-              className="tap-area relative flex-1 py-1 px-2.5 text-[11px] font-bold rounded-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-1.5 hover:brightness-110"
+              className="tap-area relative flex-1 py-1 px-2.5 text-[11px] font-bold rounded-md cursor-pointer transition-all flex items-center justify-center gap-1.5 hover:brightness-110"
               style={{
                 backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
                 color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
@@ -651,7 +651,7 @@ export default function InventoryRow({
           }}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
-          className="tap-area relative inline-flex px-2.5 py-1 text-[11px] font-bold rounded-full whitespace-nowrap cursor-pointer transition-all active:scale-95 shadow-sm items-center justify-center gap-1.5 w-[96px] h-[26px] hover:brightness-110"
+          className="tap-area relative inline-flex px-2.5 py-1 text-[11px] font-bold rounded-full whitespace-nowrap cursor-pointer transition-all shadow-sm items-center justify-center gap-1.5 w-[96px] h-[26px] hover:brightness-110"
           style={{
             backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
             color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',

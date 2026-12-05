@@ -389,7 +389,7 @@ export default function OwnerSettings() {
               <button 
                 type="button"
                 onClick={() => setIsEditing(true)}
-                className="tap-area relative flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-sm hover:bg-[var(--bg-hover)] active:scale-95 cursor-pointer"
+                className="tap-area relative flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all border shadow-sm hover:bg-[var(--bg-hover)] cursor-pointer"
                 style={{ borderColor: 'var(--border-medium)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-secondary)' }}
               >
                 <Edit2 size={14} /> Edit Profile
@@ -629,7 +629,7 @@ export default function OwnerSettings() {
               </p>
 
               {exportStatus && isExporting && (
-                <div className="p-2.5 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--color-accent)]/30 flex items-center gap-2 text-xs text-[var(--color-accent)] font-semibold animate-pulse">
+                <div className="p-2.5 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--color-accent)]/30 flex items-center gap-2 text-xs text-[var(--color-accent)] font-semibold">
                   <Spinner className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{exportStatus}</span>
                 </div>
@@ -668,7 +668,7 @@ export default function OwnerSettings() {
                   Shop Profile & Billing Details
                 </h2>
                 {isEditing && (
-                  <span className="px-2 py-0.5 text-[11px] font-bold uppercase rounded border bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/20 animate-pulse">
+                  <span className="px-2 py-0.5 text-[11px] font-bold uppercase rounded border bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/20">
                     Editing Mode
                   </span>
                 )}

@@ -2392,7 +2392,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     aria-pressed={isCheckoutCameraOpen}
                     aria-label={isCheckoutCameraOpen ? 'Close camera scanner' : 'Scan barcode with camera'}
                     title={isCheckoutCameraOpen ? 'Close camera scanner' : 'Scan barcode with camera'}
-                    className="md:hidden shrink-0 w-11 h-11 flex items-center justify-center rounded-md border transition-colors active:scale-95"
+                    className="md:hidden shrink-0 w-11 h-11 flex items-center justify-center rounded-md border transition-colors"
                     style={isCheckoutCameraOpen
                       ? { backgroundColor: 'var(--color-accent-solid)', borderColor: 'var(--color-accent-solid)', color: 'var(--text-on-solid)' }
                       : { backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-input)', color: 'var(--color-accent)' }}
@@ -2473,20 +2473,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     <button
                       type="button"
                       onClick={() => setScrewsModal({ isOpen: true, price: '', isFree: false })}
-                      className="tap-area relative h-10 md:h-9 px-3.5 rounded-md border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-                      style={{
-                        borderColor: 'var(--border-input)',
-                        backgroundColor: 'var(--bg-input)',
-                        color: 'var(--text-secondary)'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = 'var(--border-heavy)';
-                        e.currentTarget.style.color = 'var(--text-primary)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = 'var(--border-input)';
-                        e.currentTarget.style.color = 'var(--text-secondary)';
-                      }}
+                      className="tap-area relative h-10 md:h-9 px-3.5 rounded-md border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-[var(--border-heavy)] hover:text-[var(--text-primary)]"
                     >
                       <svg className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -2587,7 +2574,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   type="button"
                   data-testid="bottom-cancel-held-cart"
                   onClick={() => handleCancelHeldCart(activeCartTab)}
-                  className="flex-1 sm:flex-none min-h-[40px] md:h-10 px-4 md:px-5 text-sm font-semibold focus:outline-none rounded-md flex items-center justify-center gap-2 transition-all active:scale-95"
+                  className="flex-1 sm:flex-none min-h-[40px] md:h-10 px-4 md:px-5 text-sm font-semibold focus:outline-none rounded-md flex items-center justify-center gap-2 transition-all"
                   style={{ backgroundColor: 'transparent', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2606,7 +2593,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     'Keep Cart',
                     true
                   )}
-                  className="flex-1 sm:flex-none min-h-[40px] md:h-10 px-4 md:px-5 text-sm font-semibold focus:outline-none rounded-md flex items-center justify-center gap-2 transition-all active:scale-95"
+                  className="flex-1 sm:flex-none min-h-[40px] md:h-10 px-4 md:px-5 text-sm font-semibold focus:outline-none rounded-md flex items-center justify-center gap-2 transition-all"
                   style={{ backgroundColor: 'transparent', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
                 >
                   <span>Discard Cart</span>
