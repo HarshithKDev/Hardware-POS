@@ -235,7 +235,7 @@ export default function OwnerStaff() {
       <PageTitleReset
         title="Manage Staff"
         onReset={handleResetStaff}
-        tooltip="Click title to clear staff form inputs"
+        tooltip="Clear the staff form"
       />
 
       <div className={`${showAddForm ? 'p-4 bg-[var(--bg-secondary)]' : 'p-0 max-md:border-0 md:bg-[var(--bg-secondary)]'} md:p-6 rounded-lg flex-shrink-0 border border-[var(--border-light)]`}>

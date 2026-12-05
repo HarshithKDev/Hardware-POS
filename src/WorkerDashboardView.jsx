@@ -68,7 +68,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'print-barcode',
           path: '/terminal/print-barcode',
-          title: 'Print\nBarcodes',
+          title: 'Print Barcodes',
           bg: '#0E7490',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,7 +83,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       {
         key: 'receive',
         path: '/terminal/receive',
-        title: `Receiving Stock\n${isWarehouseDisabled ? 'Into Store' : 'From Wholesaler'}`,
+        title: 'Receiving Stock',
+        sub: isWarehouseDisabled ? 'Into store' : 'From wholesaler',
         bg: '#2563EB',
         icon: (
           <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
@@ -95,7 +96,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       list.push({
         key: 'transfer',
         path: '/terminal/transfer',
-        title: 'Sending Stock\nWarehouse to Store',
+        title: 'Sending Stock',
+        sub: 'Warehouse to store',
         bg: '#B45309',
         icon: (
           <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
@@ -108,7 +110,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'checkout',
           path: '/terminal/checkout',
-          title: 'Checkout\nCustomer',
+          title: 'Checkout',
           bg: '#047857',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -117,7 +119,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'sales',
           path: '/terminal/sales',
-          title: 'Sales &\nReturns',
+          title: 'Sales & Returns',
           bg: '#DC2626',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
@@ -126,7 +128,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'print-barcode',
           path: '/terminal/print-barcode',
-          title: 'Print\nBarcodes',
+          title: 'Print Barcodes',
           bg: '#0E7490',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,7 +139,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'expenses',
           path: '/terminal/expenses',
-          title: 'Expenses &\nAdvances',
+          title: 'Expenses & Advances',
           bg: '#BE123C',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
@@ -146,7 +148,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'screw-boxes',
           path: '/terminal/screw-boxes',
-          title: 'Screw\nBoxes',
+          title: 'Screw Boxes',
           bg: '#4338CA',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
@@ -158,7 +160,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'lookup',
           path: '/terminal/lookup',
-          title: 'Item & Stock\nLookup',
+          title: 'Item & Stock Lookup',
           bg: '#6D28D9',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,7 +171,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'scanner',
           path: '/terminal/scanner',
-          title: 'Floor\nScanner',
+          title: 'Floor Scanner',
           bg: '#0E7490',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -618,7 +620,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         tag="h2"
         onReset={handleResetWorkerDashboard}
         className="mb-3 md:mb-4 hidden md:flex"
-        tooltip="Click title to reset inventory search, category, and sub-category filters to default"
+        tooltip="Reset inventory search, category, and sub-category filters to default"
       />
       
       {/* Action tiles + low-stock box(es). Laptop/desktop: one or two rows that each fill the
@@ -638,9 +640,12 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             style={{ backgroundColor: card.bg, color: 'white', '--span': boxSpan(idx) }}
           >
             {card.icon}
-            <span className="font-bold text-xs md:text-sm lg:text-base leading-tight whitespace-pre-line">
+            <span className="font-bold text-xs md:text-sm lg:text-base leading-tight text-balance">
               {card.title}
             </span>
+            {card.sub && (
+              <span className="mt-0.5 text-[11px] md:text-xs font-medium leading-tight opacity-85">{card.sub}</span>
+            )}
           </button>
         ))}
         <button onClick={() => openLowStock('store')}

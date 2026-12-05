@@ -209,7 +209,7 @@ export function PrintPreviewModal({
           <span>{title}</span>
           {type === 'receipt' && isDirectEscPosSupported() && (
             <span className={`px-2 py-0.5 text-[11px] font-bold rounded-md border ${thermalStatus.isConnected ? 'text-[var(--color-success)] bg-[var(--color-success-bg)] border-[var(--color-success)]/30' : 'bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border-[var(--border-medium)]'}`}>
-              {thermalStatus.isConnected ? '● ESC/POS Thermal' : 'ESC/POS Ready'}
+              {thermalStatus.isConnected ? 'Printer connected' : 'Direct printing available'}
             </span>
           )}
         </span>

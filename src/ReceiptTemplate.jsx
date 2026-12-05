@@ -198,7 +198,7 @@ export default function ReceiptTemplate({ lastReceipt, shopSettings, formatDateT
       )}
       
       <div className="text-center pt-2 mt-2 text-black" style={{ color: '#000', fontSize: '10px' }}>
-        <p className="whitespace-pre-line">{shopSettings?.bill_footer || 'Thank You For Your Business!'}</p>
+        <p className="whitespace-pre-line">{shopSettings?.bill_footer || 'Thank you for your business'}</p>
       </div>
     </div>
   );

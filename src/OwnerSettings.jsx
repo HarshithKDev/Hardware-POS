@@ -382,7 +382,7 @@ export default function OwnerSettings() {
           <PageTitleReset
             title="Shop Settings"
             onReset={handleResetSettings}
-            tooltip="Click title to reset settings form"
+            tooltip="Reset settings form"
           />
           <div className="flex items-center gap-2">
             {!isEditing ? (

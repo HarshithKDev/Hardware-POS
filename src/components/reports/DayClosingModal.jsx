@@ -210,7 +210,7 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
                     : { backgroundColor: Math.abs(diff) < 0.5 ? 'var(--color-success-bg)' : 'var(--color-warning-bg)', color: diffTone }}
                   role="status"
                 >
-                  {diff === null || diff === undefined ? 'Enter the cash counted now to check the drawer' : Math.abs(diff) < 0.5 ? '✓ Drawer matches' : diffLabel}
+                  {diff === null || diff === undefined ? 'Enter the cash counted now to check the drawer' : Math.abs(diff) < 0.5 ? 'Drawer matches' : diffLabel}
                 </div>
               </div>
             </div>

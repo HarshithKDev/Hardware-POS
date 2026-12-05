@@ -352,7 +352,7 @@ export default function OwnerAuditLogs() {
         <PageTitleReset
           title="Audit Logs"
           onReset={handleResetAuditLogs}
-          tooltip="Click title to reset audit log filters, user selection, and date to default"
+          tooltip="Reset audit log filters, user selection, and date to default"
         />
         
         <div className="flex flex-col md:flex-row gap-3 w-full items-start md:items-center">

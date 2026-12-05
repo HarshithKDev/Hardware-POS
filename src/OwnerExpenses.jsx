@@ -344,7 +344,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
         <PageTitleReset
           title="Expenses"
           onReset={handleResetExpenses}
-          tooltip="Click title to refresh expenses"
+          tooltip="Reset filters and refresh expenses"
         />
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-end">

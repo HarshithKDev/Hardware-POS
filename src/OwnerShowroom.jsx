@@ -90,7 +90,7 @@ export default function OwnerShowroom() {
           title="Showroom"
           subtitle="Stock sent to the showroom. Deducted from store stock and inventory value; not counted as sales."
           onReset={handleResetShowroom}
-          tooltip="Click title to reset showroom dispatches to first page"
+          tooltip="Reset showroom dispatches to first page"
         />
         {bills.length > 0 && (
           <div className="shrink-0 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] px-5 py-3 shadow-sm text-left sm:text-right">

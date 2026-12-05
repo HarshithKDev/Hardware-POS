@@ -187,7 +187,7 @@ export default function OwnerDashboard() {
                 title={isWarehouseDisabled ? 'Store Inventory' : 'Inventory'}
                 onReset={handleResetWarehouse}
                 className="mb-6"
-                tooltip="Click title to reset inventory filters, search, and tabs to default"
+                tooltip="Reset inventory filters, search, and tabs to default"
               />
               <div
                 className="flex items-center gap-1.5 mb-5 pb-1 border-b border-[var(--border-light)] overflow-x-auto hide-scrollbar sm:overflow-visible"

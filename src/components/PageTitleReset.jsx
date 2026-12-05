@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 
 /**
- * Reusable page title with an integrated reset action.
- * Allows users to reset page filters, searches, and states to their initial defaults by clicking the title.
+ * Reusable page title with an optional Reset button beside it.
+ * The button resets page filters, searches, and states to their initial defaults.
  *
  * @param {string} title - The title text (e.g. "Store Inventory", "Sales & Returns"): the same words as the menu entry
  * @param {Function} [onReset] - Callback invoked to reset page state. Leave it out on pages with
- *   nothing to reset: the title then looks the same, without the ↻ button.
+ *   nothing to reset: the title then looks the same, without the Reset button.
  * @param {string} [subtitle] - Optional subtitle text rendered underneath
  * @param {string} [className] - Optional custom CSS classes for the container
  * @param {string} [tag="h1"] - HTML heading tag ("h1" or "h2")
@@ -19,7 +19,7 @@ export default function PageTitleReset({
   subtitle,
   className = '',
   tag: HeadingTag = 'h1',
-  tooltip = 'Click title to reset page to default state',
+  tooltip = 'Reset this page to its default view',
   extra
 }) {
   const [isRotating, setIsRotating] = useState(false);
@@ -35,40 +35,21 @@ export default function PageTitleReset({
     <div className={`flex flex-col ${className}`}>
       {/* Same row height on every page, so titles line up whether or not a button sits beside them */}
       <div className="flex items-center gap-3 min-h-10">
-        {!onReset ? (
-          <HeadingTag className="text-xl sm:text-2xl font-semibold m-0 leading-tight" style={{ color: 'var(--text-primary)' }}>
-            {title}
-          </HeadingTag>
-        ) : (
-        <div className="group inline-flex items-center gap-2.5 transition-all hover:opacity-85">
-          {/* The title resets on click with a mouse (desktop habit). On phones a tap on the
-              title does nothing, so filters are never reset by accident; the ↻ button does it. */}
-          <button
-            type="button"
-            onClick={handleClick}
-            className="tap-area relative inline-flex items-center text-left cursor-pointer select-none p-0 bg-transparent border-0 focus:outline-none w-fit max-md:pointer-events-none"
-            title={tooltip}
-            aria-label={`${title} - Click to reset`}
-          >
-            <HeadingTag
-              className="text-xl sm:text-2xl font-semibold m-0 leading-tight transition-colors group-hover:text-[var(--color-accent)]"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {title}
-            </HeadingTag>
-          </button>
+        {/* The title is plain text; resetting is done only with the visible Reset button */}
+        <HeadingTag className="text-xl sm:text-2xl font-semibold m-0 leading-tight" style={{ color: 'var(--text-primary)' }}>
+          {title}
+        </HeadingTag>
+        {onReset && (
           <button
             type="button"
             onClick={handleClick}
             title={tooltip}
             aria-label="Reset filters"
-            className={`tap-area relative p-1 rounded-md bg-transparent border-0 cursor-pointer text-[var(--text-tertiary)] group-hover:text-[var(--color-accent)] group-hover:bg-[var(--bg-tertiary)] focus:outline-none transition-all duration-300 ${
-              isRotating ? '-rotate-180 text-[var(--color-accent)]' : ''
-            }`}
+            className="tap-area relative inline-flex items-center gap-1.5 h-8 px-2 sm:px-2.5 rounded-md border border-[var(--border-light)] bg-transparent text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors"
           >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <RotateCcw className={`w-3.5 h-3.5 transition-transform duration-300 ${isRotating ? '-rotate-180' : ''}`} aria-hidden="true" />
+            <span className="hidden sm:inline">Reset</span>
           </button>
-        </div>
         )}
         {extra}
       </div>

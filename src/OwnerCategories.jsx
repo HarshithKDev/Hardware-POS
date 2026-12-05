@@ -250,7 +250,7 @@ export default function OwnerCategories() {
         title="Categories & Sub-categories"
         subtitle="Group your items. Pick a category to see and edit its sub-categories."
         onReset={handleResetCategories}
-        tooltip="Click title to clear the search and the add fields"
+        tooltip="Clear the search and the add fields"
       />
 
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(260px,340px)_1fr] gap-4">

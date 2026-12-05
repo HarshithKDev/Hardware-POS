@@ -1303,7 +1303,7 @@ export default function OwnerStats({ isActive }) {
         <PageTitleReset
           title="Overview"
           onReset={handleResetStats}
-          tooltip="Click title to reset overview timeframe to Today"
+          tooltip="Reset overview timeframe to Today"
         />
         <div className="flex items-center gap-2.5 flex-wrap">
           <DashboardDateFilter

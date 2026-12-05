@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { Spinner, EyeIcon, EyeSlashIcon } from './SharedUI';
+import { X } from 'lucide-react';
 import { getWorkerEmail, getLegacyWorkerEmail } from './constants';
 import { buttonClass } from './components/ui';
 import { generateId } from './utils';
@@ -470,7 +471,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
         {notice && (
           <div role="status" className="mb-5 -mt-3 flex items-start justify-between gap-3 rounded-md px-3 py-2.5 text-sm" style={{ backgroundColor: 'var(--color-warning-bg, var(--bg-tertiary))', border: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
             <span>{notice}</span>
-            <button type="button" aria-label="Dismiss" className="shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]" onClick={() => { clearLoginNotice(); setNotice(''); }}>✕</button>
+            <button type="button" aria-label="Dismiss" className="shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]" onClick={() => { clearLoginNotice(); setNotice(''); }}><X className="w-4 h-4" aria-hidden="true" /></button>
           </div>
         )}
 

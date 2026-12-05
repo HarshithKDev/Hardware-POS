@@ -232,7 +232,7 @@ describe('4. Code Architecture & Performance Optimizations', () => {
       expect(decodedText).toContain('TOTAL: Rs.420.00');
       expect(decodedText).toContain('Cash Tendered: Rs.500.00');
       expect(decodedText).toContain('Change Returned: Rs.80.00');
-      expect(decodedText).toContain('THANK YOU FOR YOUR BUSINESS!');
+      expect(decodedText).toContain('THANK YOU FOR YOUR BUSINESS');
 
       // Verify Paper Cut command at the end: GS V 65 3 -> [0x1D, 0x56, 0x41, 0x03]
       const len = bytes.length;

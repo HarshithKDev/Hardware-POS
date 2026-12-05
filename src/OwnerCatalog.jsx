@@ -250,7 +250,7 @@ export default function OwnerCatalog() {
             title="Add Items"
             onReset={handleResetCatalog}
             className="mb-2"
-            tooltip="Click title to clear registration form"
+            tooltip="Clear the product form"
           />
           <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
             Assigned Barcode: <span className=" font-bold text-lg" style={{ color: 'var(--color-accent)' }}>{nextBarcode || '...'}</span>

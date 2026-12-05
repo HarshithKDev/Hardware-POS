@@ -592,7 +592,7 @@ export default function OwnerLedger({ isActive }) {
         <PageTitleReset
           title="Sales & Returns"
           onReset={handleResetLedger}
-          tooltip="Click title to reset customer search and date filters to default"
+          tooltip="Reset customer search and date filters to default"
         />
         {isOwner && SHOW_DAY_CLOSING && (
           <Button

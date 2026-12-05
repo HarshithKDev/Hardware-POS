@@ -187,7 +187,7 @@ export default function CheckoutModal({
                     }}
                   >
                     <span>{label}</span>
-                    <kbd aria-hidden="true" className="absolute top-1 right-1.5 text-xs font-mono font-normal opacity-60">{shortcut}</kbd>
+                    <kbd aria-hidden="true" className="hidden md:block absolute top-1 right-1.5 text-xs font-mono font-normal opacity-60">{shortcut}</kbd>
                   </button>
                 );
               })}

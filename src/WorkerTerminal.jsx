@@ -2300,9 +2300,9 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           
           {/* Offline Banner */}
           {!isOnline && (
-            <div className="w-full bg-[var(--color-error-solid)] text-white text-xs font-bold uppercase tracking-wider text-center py-1 flex items-center justify-center gap-2 relative z-10 shadow-sm">
+            <div className="w-full bg-[var(--color-error-solid)] text-white text-xs font-semibold text-center py-1 flex items-center justify-center gap-2 relative z-10 shadow-sm">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-              Offline Mode - Changes will sync when internet returns
+              You're offline. Changes will sync when the internet is back.
             </div>
           )}
 
