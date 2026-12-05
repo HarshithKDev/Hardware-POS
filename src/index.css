@@ -374,6 +374,11 @@ input.qty-field {
   padding: 0 0.25rem;
 }
 
+/* Cart price/total boxes: room for the ₹ sign on the left, small gap on the right. */
+input.rupee-field {
+  padding: 0 0.5rem 0 1.5rem;
+}
+
 select {
   background-color: var(--bg-input);
   color: var(--text-input);

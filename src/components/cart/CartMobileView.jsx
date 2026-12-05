@@ -308,7 +308,7 @@ const CartMobileView = React.memo(function CartMobileView({
                     onKeyDown={blurOnEnter}
                     onFocus={(e) => e.currentTarget.select()}
                     placeholder="0.00"
-                    className="w-full h-11 pl-6 pr-2 text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] focus:ring-1 focus:ring-[var(--color-accent)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    className="w-full h-11 pl-6 pr-2 rupee-field text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] focus:ring-1 focus:ring-[var(--color-accent)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     style={{
                       border: isItemBelowMsp ? '1px solid var(--color-error)' : '1px solid var(--border-medium)',
                       color: isItemBelowMsp ? 'var(--color-error)' : 'var(--text-primary)'
@@ -335,7 +335,7 @@ const CartMobileView = React.memo(function CartMobileView({
                     onKeyDown={blurOnEnter}
                     onFocus={(e) => e.currentTarget.select()}
                     placeholder="0.00"
-                    className="w-full h-11 pl-6 pr-2 text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] focus:ring-1 focus:ring-[var(--color-accent)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    className="w-full h-11 pl-6 pr-2 rupee-field text-sm font-bold text-center focus:outline-none rounded-md bg-[var(--bg-tertiary)] focus:ring-1 focus:ring-[var(--color-accent)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     style={{
                       border: isItemBelowMsp ? '1px solid var(--color-error)' : '1px solid var(--border-medium)',
                       color: 'var(--text-primary)'
