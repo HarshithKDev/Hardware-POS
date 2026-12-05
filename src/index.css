@@ -369,6 +369,11 @@ textarea {
   box-shadow: var(--input-inset-shadow);
 }
 
+/* Compact steppers (cart quantity boxes) are narrow: the padding above would clip 3–4 digit numbers. */
+input.qty-field {
+  padding: 0 0.25rem;
+}
+
 select {
   background-color: var(--bg-input);
   color: var(--text-input);
