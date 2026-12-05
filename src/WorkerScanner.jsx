@@ -292,7 +292,7 @@ export default function WorkerScanner({ cashierName }) {
       
       if (error) throw error;
       
-      showAlert("List sent to the checkout counter.", "Sent");
+      showAlert("List sent to the checkout counter.", "Success");
       setCart([]);
       setIsScanning(false);
     } catch (err) {

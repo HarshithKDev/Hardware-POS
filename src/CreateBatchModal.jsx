@@ -135,7 +135,7 @@ export default function CreateBatchModal({ item, onClose, onBatchCreated }) {
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
       queryClient.invalidateQueries({ queryKey: ['product_master'] });
-      showAlert(`Batch ${data.batch_number} created.`, "Batch Created");
+      showAlert(`Batch ${data.batch_number} created.`, "Success");
       onClose();
     },
     onError: (e) => {
