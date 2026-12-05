@@ -48,7 +48,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
     <div className="w-full overflow-x-auto">
       <table className="w-full text-center border-collapse">
         <thead className="sticky top-0 z-20 shadow-sm" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-          <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
+          <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
             <th className="p-3 w-40" style={{ borderRight: '1px solid var(--border-medium)' }}>Timestamp</th>
             <th className="p-3" style={{ borderRight: '1px solid var(--border-medium)' }}>Transaction Details</th>
             <th className="p-3" style={{ borderRight: '1px solid var(--border-medium)' }}>Error Reason</th>
@@ -76,7 +76,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
                 </td>
                 <td className="p-3 text-center">
                   <div className="flex flex-col gap-2">
-                    <button onClick={() => handleRetry(tx.id)} className="px-2 py-1 text-[11px] font-bold text-white bg-[var(--color-accent-solid)] hover:bg-[var(--color-accent-solid-hover)] transition-colors">
+                    <button onClick={() => handleRetry(tx.id)} className={buttonClass({ variant: 'primary', size: 'sm' })}>
                       Retry
                     </button>
                     <button onClick={() => handleDiscard(tx.id)} className={buttonClass({ variant: 'danger-outline', size: 'sm' })}>

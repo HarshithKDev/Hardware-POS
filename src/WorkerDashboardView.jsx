@@ -12,7 +12,7 @@ import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE,
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
-import { buttonClass, useSort, SortControl, SortTh } from './components/ui';
+import { useSort, SortControl, SortTh, ModalCloseButton } from './components/ui';
 
 // Each product's own minimum (set in the catalogue), falling back to the shop-wide default,
 // the same rule the owner's dashboard uses
@@ -599,7 +599,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
   const headStyle = { backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' };
   const fixedHeaderContent = useCallback(() => (
-    <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
+    <tr className="h-10 text-2xs font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
       <SortTh label="Barcode" sortKey="barcode" sort={listSort} onSort={toggleListSort} className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={headStyle} />
       <th className="p-2 md:p-3 w-[12%] md:w-auto align-middle" style={headStyle}>Batch</th>
       <SortTh label="Name" sortKey="name" sort={listSort} onSort={toggleListSort} className={`p-2 md:p-3 ${isWarehouseDisabled ? 'w-[45%]' : 'w-[35%]'} md:w-auto align-middle`} style={headStyle} />
@@ -614,7 +614,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   ), [isWarehouseDisabled, sortOption]);
 
   return (
-    <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-xl border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
+    <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <PageTitleReset
         title="Dashboard"
         tag="h2"
@@ -636,7 +636,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           <button 
             key={card.key}
             onClick={() => navigate(card.path)}
-            className={`${isSupervisor ? 'col-span-full ' : ''}lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-xl flex flex-col items-center justify-center text-center transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:translate-y-0 active:brightness-95 shadow-md relative group cursor-pointer`}
+            className={`${isSupervisor ? 'col-span-full ' : ''}lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-lg flex flex-col items-center justify-center text-center transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:translate-y-0 active:brightness-95 shadow-md relative group cursor-pointer`}
             style={{ backgroundColor: card.bg, color: 'white', '--span': boxSpan(idx) }}
           >
             {card.icon}
@@ -644,21 +644,21 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               {card.title}
             </span>
             {card.sub && (
-              <span className="mt-0.5 text-[11px] md:text-xs font-medium leading-tight opacity-85">{card.sub}</span>
+              <span className="mt-0.5 text-2xs md:text-xs font-medium leading-tight opacity-85">{card.sub}</span>
             )}
           </button>
         ))}
         <button onClick={() => openLowStock('store')}
           className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: storeAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-          <p className="text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
+          <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
           <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
         </button>
         {!isWarehouseDisabled && (
           <button onClick={() => openLowStock('warehouse')}
             className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
             <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: whseAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-            <p className="text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
+            <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
             <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: whseAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{whseAlerts} {whseAlerts === 1 ? 'Item' : 'Items'}</p>
           </button>
         )}
@@ -846,25 +846,15 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             role="dialog"
             aria-modal="true"
             aria-labelledby="low-stock-modal-title"
-            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
+            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
             style={{ backgroundColor: 'var(--bg-secondary)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="flex justify-between items-center px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]"
-              style={{ backgroundColor: 'var(--bg-tertiary)' }}
-            >
-              <span id="low-stock-modal-title" className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
+              <h3 id="low-stock-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
                 {isWarehouseDisabled ? 'Low Stock Items' : (lowStockModal.type === 'store' ? 'Store Low Stock Items' : 'Low Warehouse Stock Items')}
-              </span>
-              <button
-                onClick={() => setLowStockModal({ isOpen: false, type: null })}
-                className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                title="Close (Esc)"
-              >
-                <span>Close</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
+              </h3>
+              <ModalCloseButton onClick={() => setLowStockModal({ isOpen: false, type: null })} />
             </div>
             
             {!isModalLoading && (modalItems?.length || 0) > 0 && (
@@ -919,17 +909,17 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               ) : (
                 <div className="flex flex-col gap-3">
                   {filteredLowItems.map(item => (
-                    <div key={item.id} className="p-3 border flex justify-between items-center shadow-sm" style={{ borderColor: 'var(--border-light)', backgroundColor: 'var(--bg-primary)' }}>
+                    <div key={item.id} className="p-3 border rounded-lg flex justify-between items-center shadow-sm" style={{ borderColor: 'var(--border-light)', backgroundColor: 'var(--bg-primary)' }}>
                       <div className="flex flex-col gap-1">
                         <span className="font-bold text-sm leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-sm self-start" style={{ color: 'var(--color-accent)' }}>#{item.barcode}</span>
+                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start" style={{ color: 'var(--color-accent)' }}>#{item.barcode}</span>
                         {(item.category || item.sub_category) && (
                           <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-4 md:gap-6">
                         <div className="flex flex-col items-center">
-                          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
+                          <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
                           <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                             {item.stock_store}
                           </span>
@@ -938,7 +928,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <>
                             <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                             <div className="flex flex-col items-center">
-                              <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Warehouse</span>
+                              <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Warehouse</span>
                               <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                                 {item.stock_warehouse}
                               </span>
@@ -947,7 +937,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                         )}
                         <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                         <div className="flex flex-col items-center min-w-[2.5rem]">
-                          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
+                          <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
                           <span className="text-lg font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                             {lowStockModal.type === 'warehouse' ? minWarehouse(item) : minStore(item)}
                           </span>

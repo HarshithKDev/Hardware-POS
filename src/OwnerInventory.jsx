@@ -555,10 +555,10 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
   }), []);
 
   const fixedHeaderContent = useCallback(() => (
-    <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+    <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
       {isSelectionMode && (
         <th className="p-3 w-12 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-          <input type="checkbox" checked={items.length > 0 && selectedBarcodes.length === items.length} onChange={toggleSelectAll} aria-label="Select all items" className="w-4 h-4 rounded text-accent focus:ring-accent cursor-pointer" />
+          <input type="checkbox" checked={items.length > 0 && selectedBarcodes.length === items.length} onChange={toggleSelectAll} aria-label="Select all items" className="w-4 h-4 rounded-md text-accent focus:ring-accent cursor-pointer" />
         </th>
       )}
       <th 
@@ -633,7 +633,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
   return (
     <div className="flex flex-col flex-1 h-full animate-fade-in w-full relative">
       {selectedBarcodes.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3 mb-4 rounded-[10px]" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--color-accent)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 mb-4 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--color-accent)' }}>
           <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
             {selectedBarcodes.length} item(s) selected
           </div>
@@ -763,7 +763,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
         </div>
       )}
 
-            <div className="flex-1 min-h-[300px] md:rounded-[10px] overflow-hidden flex flex-col md:border border-[var(--border-light)]" style={{ backgroundColor: 'transparent' }}>
+            <div className="flex-1 min-h-[300px] md:rounded-lg overflow-hidden flex flex-col md:border border-[var(--border-light)]" style={{ backgroundColor: 'transparent' }}>
         {isLoading ? (
           <TableSkeleton rows={10} cols={6} label="Loading inventory…" />
         ) : items.length === 0 && inventoryData?.catalogUnavailable ? (

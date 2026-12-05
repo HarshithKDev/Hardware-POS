@@ -258,7 +258,7 @@ export default function OwnerCatalog() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-0 md:p-6 rounded-xl md:shadow-sm flex flex-col flex-1 gap-4 md:bg-[var(--bg-secondary)] md:border md:border-[var(--border-medium)]">
+      <form onSubmit={handleSubmit} className="p-0 md:p-6 rounded-lg md:shadow-sm flex flex-col flex-1 gap-4 md:bg-[var(--bg-secondary)] md:border md:border-[var(--border-medium)]">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="md:col-span-2 lg:col-span-4">
             <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }} htmlFor="item-name">Item Name</label>

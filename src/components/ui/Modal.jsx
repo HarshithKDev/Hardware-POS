@@ -6,6 +6,23 @@ const MODAL_LAYER_BASE = 10000;
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** The X in a pop-up's top-right corner. Pop-ups not built on Modal use it too, so all look the same. */
+export function ModalCloseButton({ onClick, className = '-mr-2 -mt-0.5', title = 'Close (Esc)' }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Close"
+      title={title}
+      className={`tap-area relative p-1.5 rounded-md shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${className}`}
+    >
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  );
+}
+
 const WIDTHS = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-[660px]', xl: 'sm:max-w-3xl' };
 
 /**
@@ -121,19 +138,7 @@ export default function Modal({
               {title && <h3 id={titleId} className="text-base font-semibold text-[var(--text-primary)] break-words">{title}</h3>}
               {subtitle && <p className="mt-0.5 text-xs text-[var(--text-secondary)] break-words">{subtitle}</p>}
             </div>
-            {showClose && onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close"
-                title="Close (Esc)"
-                className="tap-area relative -mr-2 -mt-0.5 p-1.5 rounded-md shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
+            {showClose && onClose && <ModalCloseButton onClick={onClose} />}
           </div>
         )}
         <div className={`flex-1 overflow-y-auto ${bodyClassName}`}>{children}</div>

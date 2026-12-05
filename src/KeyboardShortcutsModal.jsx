@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, Keyboard, ShoppingBag, CreditCard, Layers, Navigation, Info } from 'lucide-react';
 import { DialogOverlay } from './Dialog';
+import { buttonClass } from './components/ui/Button';
 
 export default function KeyboardShortcutsModal({ isOpen, onClose }) {
   useEffect(() => {
@@ -84,7 +85,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
         >
           <div className="flex items-center gap-3">
             <div 
-              className="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm"
+              className="w-9 h-9 rounded-lg flex items-center justify-center shadow-sm"
               style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }}
             >
               <Keyboard className="w-5 h-5 text-[var(--color-accent)]" />
@@ -93,7 +94,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
               <h2 className="text-base font-bold flex items-center gap-2">
                 <span>Keyboard Shortcuts</span>
                 <span 
-                  className="text-[11px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold"
+                  className="text-2xs font-mono px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold"
                   style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)' }}
                 >
                   POS Speed Mode
@@ -136,7 +137,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
                       {sc.keys.map((k, kIdx) => (
                         <React.Fragment key={kIdx}>
                           <kbd
-                            className="px-2 py-1 text-xs font-mono font-bold rounded shadow-sm border"
+                            className="px-2 py-1 text-xs font-mono font-bold rounded-md shadow-sm border"
                             style={{
                               backgroundColor: 'var(--bg-secondary)',
                               borderColor: 'var(--border-medium)',
@@ -165,12 +166,11 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
         >
           <span className="flex items-center gap-1.5">
             <Info size={13} className="text-[var(--color-accent)] inline shrink-0" />
-            <span>Press <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-medium)] font-mono font-bold text-xs text-[var(--text-primary)]">F1</kbd> anytime to open this guide</span>
+            <span>Press <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-medium)] font-mono font-bold text-xs text-[var(--text-primary)]">F1</kbd> anytime to open this guide</span>
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-bold rounded-md text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: 'var(--color-accent-solid)' }}
+            className={buttonClass({ variant: 'primary', size: 'sm' })}
           >
             Got it (Esc)
           </button>

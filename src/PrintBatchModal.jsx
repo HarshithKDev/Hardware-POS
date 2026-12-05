@@ -40,7 +40,7 @@ export default function PrintBatchModal({ isOpen, onClose, item, selectedBatch }
   return (
     <>
       <div className="fixed inset-0 bg-[var(--overlay-bg)] flex items-center justify-center z-[10600] px-4 print:hidden animate-fade-in">
-        <div className="w-[90%] max-w-[450px] rounded-xl overflow-hidden flex flex-col shadow-2xl bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+        <div className="w-[90%] max-w-[450px] rounded-lg overflow-hidden flex flex-col shadow-2xl bg-[var(--bg-secondary)] border border-[var(--border-light)]">
           <div className="flex justify-between items-center px-5 py-3 border-b border-[var(--border-light)]">
             <h2 className="text-sm font-bold text-[var(--text-primary)]">Print Labels: {item.name}</h2>
             

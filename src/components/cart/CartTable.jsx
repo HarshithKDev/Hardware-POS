@@ -1,4 +1,6 @@
 import React from 'react';
+import { ArrowLeft, Trash2 } from 'lucide-react';
+import { buttonClass } from '../ui/Button';
 import { formatINR } from '../../utils';
 
 import { useCart } from '../../contexts/CartContext';
@@ -50,21 +52,18 @@ const CartTable = React.memo(function CartTable({
               type="button"
               data-testid="empty-held-cart-cancel"
               onClick={() => isWorkerCart ? onDiscardWorkerCart() : (onCancelHeldCart ? onCancelHeldCart(activeCartTab) : cancelHeldCart(activeCartTab))}
-              className="px-5 py-2.5 text-xs font-bold rounded-md text-white transition-opacity hover:opacity-90 shadow-sm flex items-center gap-2"
-              style={{ backgroundColor: 'var(--color-error-solid)' }}
+              className={buttonClass({ variant: 'danger', size: 'md' })}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
               {isWorkerCart ? 'Discard Worker Cart' : 'Cancel & Delete Held Cart'}
             </button>
             <button
               type="button"
               onClick={() => onBackToLocal ? onBackToLocal() : switchCartTab('local')}
-              className="px-5 py-2.5 text-xs font-bold rounded-md transition-colors"
-              style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)', border: '1px solid var(--border-medium)' }}
+              className={buttonClass({ variant: 'secondary', size: 'md' })}
             >
-              ← Back to Local Cart
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              Back to Local Cart
             </button>
           </div>
         </div>
@@ -149,14 +148,14 @@ const CartTable = React.memo(function CartTable({
                 <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
                   <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.name}</p>
                   {item.pieceLength && (
-                    <p className="text-[11px] uppercase font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
+                    <p className="text-2xs uppercase font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
                   )}
                   {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
                     <div className="flex justify-center gap-2 mt-1">
-                        <span className="text-[11px] font-semibold px-1.5 py-0.5 uppercase tracking-wider" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
+                        <span className="text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
                           MRP: ₹{formatINR(Number(item.price || 0), 2)}{isLooseKg ? '/kg' : ''}
                         </span>
-                        <span tabIndex={-1} className="outline-none text-[11px] font-semibold px-1.5 py-0.5 uppercase tracking-wider group/msp cursor-help rounded-sm" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
+                        <span tabIndex={-1} className="outline-none text-2xs font-semibold px-1.5 py-0.5 uppercase tracking-wider group/msp cursor-help rounded-md" style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
                           MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${isLooseKg ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{isLooseKg ? '/kg' : ''}</span></span>}
                         </span>
                       </div>

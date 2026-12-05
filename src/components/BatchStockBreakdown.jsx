@@ -22,7 +22,7 @@ export function BatchStockList({ item, field }) {
   if (rows.length < 2) return null;
   return (
     <div className="pt-2 border-t border-[var(--border-medium)]">
-      <span className="text-[11px] text-[var(--text-secondary)] uppercase block mb-1">Stock by batch</span>
+      <span className="text-2xs text-[var(--text-secondary)] uppercase block mb-1">Stock by batch</span>
       <BatchRows rows={rows} unit={item.unit || 'PCS'} />
     </div>
   );
@@ -48,7 +48,7 @@ export function BatchHoverCard({ item, field, rect }) {
   };
   const total = rows.reduce((s, r) => s + r.qty, 0);
   return createPortal(
-    <div role="tooltip" style={style} className="pointer-events-none rounded-[10px] border border-[var(--border-light)] bg-[var(--bg-tertiary)] shadow-2xl p-3">
+    <div role="tooltip" style={style} className="pointer-events-none rounded-lg border border-[var(--border-light)] bg-[var(--bg-tertiary)] shadow-2xl p-3">
       <div className="flex items-center justify-between mb-2 text-xs font-semibold text-[var(--text-secondary)] uppercase">
         <span>{rows.length === 1 ? '1 batch' : `${rows.length} batches`}</span>
         <span className="tabular-nums">Total {total} {item.unit || 'PCS'}</span>

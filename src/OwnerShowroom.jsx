@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient';
 import { EmptyState, LoadFailed } from './SharedUI';
 import { useQuery } from '@tanstack/react-query';
 import { formatDateTime, useSessionState, formatINR } from './utils';
-import { ChevronRight, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 import ShowroomDetailsView from './ShowroomDetailsView';
 import PageTitleReset from './components/PageTitleReset';
 import { activatableRow } from './hooks/rowActivation';
@@ -93,8 +93,8 @@ export default function OwnerShowroom() {
           tooltip="Reset showroom dispatches to first page"
         />
         {bills.length > 0 && (
-          <div className="shrink-0 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] px-5 py-3 shadow-sm text-left sm:text-right">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">
+          <div className="shrink-0 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] px-5 py-3 shadow-sm text-left sm:text-right">
+            <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">
               Total Dispatched (at MRP)
             </span>
             <span className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
@@ -106,7 +106,7 @@ export default function OwnerShowroom() {
 
       {/* Bills list container */}
       <div className="flex-1 flex flex-col min-h-0">
-        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[300px] max-md:min-h-0 rounded-xl border border-[var(--border-light)] bg-[var(--bg-secondary)] mb-4">
+        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[300px] max-md:min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] mb-4">
           {isLoading ? (
             <TableSkeleton rows={8} cols={5} label="Loading showroom dispatches…" />
           ) : isError && bills.length === 0 ? (
@@ -116,7 +116,7 @@ export default function OwnerShowroom() {
           ) : (
             <table className="block md:table w-full text-center border-collapse">
               <thead className="hidden md:table-header-group sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-                <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                   <th className="py-3.5 px-5 text-center md:w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
                   <th className="py-3.5 px-5 text-center md:w-[32%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Customer / Recipient</th>
                   <th className="py-3.5 px-4 text-center md:w-[22%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Phone Number</th>
@@ -155,7 +155,7 @@ export default function OwnerShowroom() {
                                 ₹{formatINR(Number(bill.total_amount), 2)}
                               </p>
                               <span
-                                className="text-[11px] font-bold px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 tracking-wider"
+                                className="text-2xs font-bold px-1.5 py-0.5 rounded-md uppercase inline-block mt-0.5 tracking-wider"
                                 style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)', border: '1px solid var(--color-accent-border)' }}
                               >
                                 SHOWROOM
@@ -213,7 +213,7 @@ export default function OwnerShowroom() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-6' })}
               title="Previous Page"
             >
-              <span>&larr;<span className="hidden sm:inline"> Previous</span></span>
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Previous</span>
             </button>
             <span className="text-xs font-medium text-[var(--text-secondary)] text-center tabular-nums">
               Page {page + 1} <span aria-hidden="true">•</span> {bills.length} {bills.length === 1 ? 'dispatch' : 'dispatches'}
@@ -224,7 +224,7 @@ export default function OwnerShowroom() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-6' })}
               title="Next Page"
             >
-              <span><span className="hidden sm:inline">Next </span>&rarr;</span>
+              <span className="hidden sm:inline">Next</span><ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}

@@ -42,7 +42,7 @@ export default class ErrorBoundary extends Component {
               borderColor: 'var(--border-medium)',
             }}
           >
-            <h1 className="text-xl font-light mb-4">Something went wrong</h1>
+            <h1 className="text-xl font-semibold mb-4">Something went wrong</h1>
             <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
               An unexpected error occurred. Your data is safe — please reload the page to continue.
             </p>

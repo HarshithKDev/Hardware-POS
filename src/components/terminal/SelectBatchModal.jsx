@@ -36,7 +36,7 @@ export default function SelectBatchModal({
                 type="button"
                 onClick={() => hasStock ? onSelectBatch(batch) : null}
                 disabled={!hasStock}
-                className={`w-full text-left p-4 rounded-[10px] border flex justify-between items-center gap-3 transition-colors ${hasStock ? 'hover:bg-[var(--bg-hover)] cursor-pointer' : 'opacity-50 cursor-not-allowed bg-[var(--bg-tertiary)]'}`}
+                className={`w-full text-left p-4 rounded-lg border flex justify-between items-center gap-3 transition-colors ${hasStock ? 'hover:bg-[var(--bg-hover)] cursor-pointer' : 'opacity-50 cursor-not-allowed bg-[var(--bg-tertiary)]'}`}
                 style={{ borderColor: 'var(--border-medium)', backgroundColor: hasStock ? 'var(--bg-primary)' : 'var(--bg-tertiary)' }}
               >
                 <div>

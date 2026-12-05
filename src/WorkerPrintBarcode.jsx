@@ -171,7 +171,7 @@ export default function WorkerPrintBarcode() {
       {/* TWO-COLUMN WORKSPACE */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0 overflow-hidden">
         {/* LEFT PANEL: PRODUCT SEARCH & DIRECTORY */}
-        <div className="lg:col-span-5 flex flex-col min-h-0 rounded-xl border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden">
+        <div className="lg:col-span-5 flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden">
           {/* Search Bar */}
           <div className="p-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0">
             <div className="relative flex items-center">
@@ -247,7 +247,7 @@ export default function WorkerPrintBarcode() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono text-xs font-bold text-[var(--color-accent)] bg-[var(--color-accent-solid)]/10 px-1.5 py-0.5 rounded border border-[var(--color-accent)]/20">
+                        <span className="font-mono text-xs font-bold text-[var(--color-accent)] bg-[var(--color-accent-solid)]/10 px-1.5 py-0.5 rounded-md border border-[var(--color-accent)]/20">
                           #{prod.barcode}
                         </span>
                         <span title={String(prod.name ?? '')} className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] truncate">
@@ -281,7 +281,7 @@ export default function WorkerPrintBarcode() {
         </div>
 
         {/* RIGHT PANEL: BATCH SELECTION, QUANTITY, PREVIEW & PRINT */}
-        <div className={`lg:col-span-7 flex flex-col min-h-0 rounded-xl border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-y-auto p-4 sm:p-5 ${selectedProduct ? '' : 'max-lg:hidden'}`}>
+        <div className={`lg:col-span-7 flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-y-auto p-4 sm:p-5 ${selectedProduct ? '' : 'max-lg:hidden'}`}>
           {!selectedProduct ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[var(--text-tertiary)]">
               <Printer className="w-10 h-10 mb-2.5 opacity-30 text-[var(--color-accent)]" />
@@ -296,7 +296,7 @@ export default function WorkerPrintBarcode() {
               <div className="pb-3 border-b border-[var(--border-light)] flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20">
+                    <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20">
                       #{selectedProduct.barcode}
                     </span>
                     <span className="text-xs text-[var(--text-secondary)] truncate">
@@ -314,7 +314,7 @@ export default function WorkerPrintBarcode() {
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">
                     MRP
                   </span>
                   <span className="text-base font-bold text-[var(--text-primary)] tabular-nums">

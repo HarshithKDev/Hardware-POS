@@ -1,6 +1,8 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
+import { buttonClass } from './components/ui';
 import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
 import WorkerDashboardView from './WorkerDashboardView';
@@ -149,9 +151,10 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
             <button
               type="button"
               onClick={() => handleTabSwitch('dashboard')}
-              className="tap-area relative inline-flex items-center gap-1.5 px-3.5 py-2 text-xs md:text-sm font-bold rounded-xl text-[var(--color-accent)] bg-[var(--color-accent-bg)] border border-[var(--color-accent)]/20 hover:opacity-80 transition-all shadow-sm cursor-pointer"
+              className={buttonClass({ variant: 'secondary', size: 'sm' })}
             >
-              <span>← Back to Dashboard</span>
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Dashboard</span>
             </button>
           </div>
         )}

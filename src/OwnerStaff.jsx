@@ -19,7 +19,7 @@ const ROLE_BADGE_COLORS = {
 
 function StaffRoleBadge({ role, className = '' }) {
   return (
-    <span className={`${className} text-[11px] font-bold uppercase tracking-wider rounded-sm`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
+    <span className={`${className} text-2xs font-bold uppercase tracking-wider rounded-md`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
       {staffRoleLabel(role)}
     </span>
   );
@@ -348,7 +348,7 @@ export default function OwnerStaff() {
         {/* Laptop / Desktop View: Exact Table */}
         <table className={`hidden md:table w-full min-w-[480px] text-center border-collapse ${(isLoading || staffList.length === 0) ? 'h-full' : ''}`}>
           <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-            <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+            <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
               <th className="p-4 w-5/12 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Staff Name</th>
               <th className="p-4 w-4/12 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Account Type</th>
               <th className="p-4 text-center w-3/12">Actions</th>

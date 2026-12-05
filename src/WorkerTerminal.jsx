@@ -2312,7 +2312,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             <button 
               type="button"
               onClick={() => handleRestoreCart('local')}
-              className="px-4 py-1.5 text-xs font-bold rounded-sm transition-colors shrink-0"
+              className="px-3 py-1.5 text-xs font-bold rounded-md transition-colors shrink-0"
               style={{
                 backgroundColor: activeCartTab === 'local' ? 'var(--color-accent-solid)' : 'var(--bg-primary)',
                 color: activeCartTab === 'local' ? 'var(--text-on-solid)' : 'var(--text-secondary)',
@@ -2326,7 +2326,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               return (
                 <div
                   key={hc.id}
-                  className="inline-flex items-center rounded-sm transition-colors text-xs font-bold uppercase tracking-wider overflow-hidden shrink-0"
+                  className="inline-flex items-center rounded-md transition-colors text-xs font-bold overflow-hidden shrink-0"
                   style={{
                     backgroundColor: isActive ? 'var(--color-accent-solid)' : 'var(--bg-primary)',
                     color: isActive ? 'var(--text-on-solid)' : 'var(--text-secondary)',
@@ -2350,7 +2350,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               return (
                 <div
                   key={pc.id}
-                  className="inline-flex items-center rounded-sm transition-colors text-xs font-bold uppercase tracking-wider overflow-hidden shrink-0"
+                  className="inline-flex items-center rounded-md transition-colors text-xs font-bold overflow-hidden shrink-0"
                   style={{
                     backgroundColor: isActive ? 'var(--color-accent-solid)' : 'var(--bg-primary)',
                     color: isActive ? 'var(--text-on-solid)' : 'var(--text-secondary)',
@@ -2374,7 +2374,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
         <div className="p-3 md:p-4 shrink-0 flex flex-col md:flex-row justify-between gap-3 md:gap-4" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
           <div className="flex flex-col w-full md:w-auto flex-1 md:flex-none">
-            <h2 className="hidden md:block text-2xl font-medium" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="hidden md:block text-2xl font-semibold" style={{ color: 'var(--text-primary)' }}>
               {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move Stock to Store' : 'Checkout'}
             </h2>
             
@@ -2401,7 +2401,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   </button>
                 )}
                 {showSuggestions && suggestions.length > 0 && (
-                  <ul className="absolute top-[100%] left-0 w-full md:w-64 bg-[var(--bg-secondary)] border border-[var(--border-medium)] z-50 max-h-60 overflow-y-auto shadow-lg mt-1 rounded-sm">
+                  <ul className="absolute top-[100%] left-0 w-full md:w-64 bg-[var(--bg-secondary)] border border-[var(--border-medium)] z-50 max-h-60 overflow-y-auto shadow-lg mt-1 rounded-md">
                     {suggestions.map((item) => (
                       <li
                         key={item.barcode}
@@ -2419,7 +2419,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                         }}
                       >
                         <span title={String(item.name ?? '')} className="truncate pr-2 font-medium" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                        <span className="text-xs  whitespace-nowrap self-center px-1.5 py-0.5 rounded-sm" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--color-accent)' }}>#{item.barcode}</span>
+                        <span className="text-xs  whitespace-nowrap self-center px-1.5 py-0.5 rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--color-accent)' }}>#{item.barcode}</span>
                       </li>
                     ))}
                   </ul>
@@ -2460,7 +2460,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                       <button
                         type="button"
                         onClick={() => setCart(prev => prev.filter(i => !i.is_screw && i.barcode !== 'SCREWS'))}
-                        className="tap-area relative w-4 h-4 flex items-center justify-center rounded text-[var(--text-secondary)] hover:text-[var(--color-error)] transition-colors cursor-pointer"
+                        className="tap-area relative w-4 h-4 flex items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--color-error)] transition-colors cursor-pointer"
                         title="Remove screws from bill"
                         aria-label="Remove screws"
                       >
@@ -2473,7 +2473,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     <button
                       type="button"
                       onClick={() => setScrewsModal({ isOpen: true, price: '', isFree: false })}
-                      className="tap-area relative h-10 md:h-9 px-3.5 rounded-md border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-[var(--border-heavy)] hover:text-[var(--text-primary)]"
+                      className={buttonClass({ variant: 'secondary', size: 'sm', className: 'max-md:h-10 bg-[var(--bg-input)]' })}
                     >
                       <svg className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -2574,8 +2574,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   type="button"
                   data-testid="bottom-cancel-held-cart"
                   onClick={() => handleCancelHeldCart(activeCartTab)}
-                  className="flex-1 sm:flex-none min-h-[40px] md:h-10 px-4 md:px-5 text-sm font-semibold focus:outline-none rounded-md flex items-center justify-center gap-2 transition-all"
-                  style={{ backgroundColor: 'transparent', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
+                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -2593,8 +2592,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     'Keep Cart',
                     true
                   )}
-                  className="flex-1 sm:flex-none min-h-[40px] md:h-10 px-4 md:px-5 text-sm font-semibold focus:outline-none rounded-md flex items-center justify-center gap-2 transition-all"
-                  style={{ backgroundColor: 'transparent', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
+                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
                 >
                   <span>Discard Cart</span>
                 </button>
@@ -2626,7 +2624,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               title={activeTab === 'checkout' ? 'Shortcut: F4 or Space' : 'Shortcut: F4'}
             >
               <span>{isCheckingOut ? 'Saving...' : 'Complete'}</span>
-              <kbd aria-hidden="true" className="hidden md:inline px-1.5 py-0.5 text-[11px] font-mono font-semibold rounded bg-[var(--kbd-bg)]">F4</kbd>
+              <kbd aria-hidden="true" className="hidden md:inline px-1.5 py-0.5 text-2xs font-mono font-semibold rounded-md bg-[var(--kbd-bg)]">F4</kbd>
             </button>
           </div>
         )}

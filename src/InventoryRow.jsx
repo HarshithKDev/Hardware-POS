@@ -271,7 +271,7 @@ export default function InventoryRow({
               </div>
             </div>
             <span
-              className="text-[11px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0"
+              className="text-2xs px-2 py-0.5 rounded-full font-bold uppercase shrink-0"
               style={{
                 backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
                 color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
@@ -314,7 +314,7 @@ export default function InventoryRow({
                   return (
                     <div
                       key={b.batch_id || `${bCode}-${idx}`}
-                      className="p-2 rounded flex items-center justify-between gap-2.5 transition-colors hover:brightness-105"
+                      className="p-2 rounded-md flex items-center justify-between gap-2.5 transition-colors hover:brightness-105"
                       style={{
                         backgroundColor: 'var(--bg-tertiary)',
                         border: '1px solid var(--border-light)'
@@ -342,7 +342,7 @@ export default function InventoryRow({
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
+                        <div className="text-2xs uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
                           MRP
                         </div>
                         <div className="text-xs font-extrabold text-[var(--color-success)]">
@@ -370,23 +370,23 @@ export default function InventoryRow({
         <td className="md:hidden block p-4 text-left w-full border-none">
           <div className="flex justify-between items-center mb-3">
             <span className="text-xs font-bold text-[var(--color-accent)]">#{item.barcode}</span>
-            <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-5 h-5 rounded text-accent focus:ring-accent cursor-pointer" />
+            <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-5 h-5 rounded-md text-accent focus:ring-accent cursor-pointer" />
           </div>
           <div className="flex flex-col gap-2.5">
             <div>
-              <label className="text-[11px] uppercase font-bold text-[var(--text-tertiary)] block mb-1">Item Name</label>
+              <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Item Name</label>
               <input type="text" value={data.name || ''} onChange={e=>onEditChange(item.barcode, 'name', e.target.value)} className="h-10 px-3 w-full text-sm rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[11px] uppercase font-bold text-[var(--text-tertiary)] block mb-1">Category</label>
+                <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Category</label>
                 <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-[11px] uppercase font-bold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
+                <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
                 <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
@@ -396,17 +396,17 @@ export default function InventoryRow({
             <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
               {!isWarehouseDisabled && (
                 <div>
-                  <label className="text-[11px] uppercase font-bold text-[var(--text-tertiary)] block mb-1">Warehouse Stock</label>
-                  {stockField('stock_warehouse', totalWhse, 'h-9 px-2 w-full text-xs text-center rounded')}
+                  <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Warehouse Stock</label>
+                  {stockField('stock_warehouse', totalWhse, 'h-9 px-2 w-full text-xs text-center rounded-md')}
                 </div>
               )}
               <div>
-                <label className="text-[11px] uppercase font-bold text-[var(--text-tertiary)] block mb-1">{isWarehouseDisabled ? 'Total Stock' : 'Store Stock'}</label>
-                {stockField('stock_store', totalStore, 'h-9 px-2 w-full text-xs text-center rounded')}
+                <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">{isWarehouseDisabled ? 'Total Stock' : 'Store Stock'}</label>
+                {stockField('stock_store', totalStore, 'h-9 px-2 w-full text-xs text-center rounded-md')}
               </div>
             </div>
             <div>
-              <label className="text-[11px] uppercase font-bold text-[var(--text-tertiary)] block mb-1">Cost Price (₹)</label>
+              <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Cost Price (₹)</label>
               <input
                 type="number" inputMode="decimal"
                 step="any"
@@ -424,7 +424,7 @@ export default function InventoryRow({
         {/* DESKTOP TABLE CELLS */}
         {isSelectionMode && (
           <td className="hidden md:table-cell p-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-            <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded text-accent focus:ring-accent" />
+            <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded-md text-accent focus:ring-accent" />
           </td>
         )}
         <td className="hidden md:table-cell p-3 text-sm font-semibold tracking-wider text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
@@ -433,14 +433,14 @@ export default function InventoryRow({
         </td>
         
         <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
-          <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-sm" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+          <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
             <option value="">None</option>
             {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
           </select>
         </td>
 
         <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
-          <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-sm disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+          <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
             <option value="">None</option>
             {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
           </select>
@@ -522,7 +522,7 @@ export default function InventoryRow({
                   #{item.barcode}
                 </span>
                 {item.is_loose_item && (
-                  <span className="px-1.5 py-0.2 text-[11px] font-bold uppercase rounded bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
+                  <span className="px-1.5 py-0.2 text-2xs font-bold uppercase rounded-md bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
                     Loose
                   </span>
                 )}
@@ -542,7 +542,7 @@ export default function InventoryRow({
               <div className="text-right">
                 <div className="text-xs font-bold tabular-nums leading-none" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
                   {totalStore}
-                  <span className="text-[11px] font-normal text-[var(--text-secondary)] uppercase ml-0.5">
+                  <span className="text-2xs font-normal text-[var(--text-secondary)] uppercase ml-0.5">
                     {displayUnit}
                   </span>
                 </div>
@@ -559,7 +559,7 @@ export default function InventoryRow({
                   onChange={() => onSelect(item.barcode)} 
                   onClick={e => e.stopPropagation()} 
                   aria-label={`Select ${item.name || item.barcode}`}
-                  className="w-4 h-4 rounded text-accent focus:ring-accent cursor-pointer" 
+                  className="w-4 h-4 rounded-md text-accent focus:ring-accent cursor-pointer" 
                 />
               )}
             </div>
@@ -576,7 +576,7 @@ export default function InventoryRow({
                 setIsHovered(false);
                 onOpenBatchDetails && onOpenBatchDetails(item);
               }}
-              className="tap-area relative flex-1 py-1 px-2.5 text-[11px] font-bold rounded-md cursor-pointer transition-all flex items-center justify-center gap-1.5 hover:brightness-110"
+              className="tap-area relative flex-1 py-1 px-2.5 text-2xs font-bold rounded-md cursor-pointer transition-all flex items-center justify-center gap-1.5 hover:brightness-110"
               style={{
                 backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
                 color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
@@ -627,7 +627,7 @@ export default function InventoryRow({
         {/* DESKTOP TABLE LAYOUT */}
         {isSelectionMode && (
           <td className="hidden md:table-cell p-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-            <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded text-accent focus:ring-accent" />
+            <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded-md text-accent focus:ring-accent" />
           </td>
         )}
         <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm font-semibold tracking-wider" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
@@ -635,7 +635,7 @@ export default function InventoryRow({
         <div className="flex items-center justify-center gap-2 w-full min-h-[1.5rem] px-1">
           <span className="line-clamp-2 break-words text-center" title={item.name}>{item.name}</span>
           {item.is_loose_item && (
-            <span className="shrink-0 px-2 py-0.5 text-[11px] font-bold uppercase rounded-full whitespace-nowrap" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid var(--color-warning-border)' }}>Loose</span>
+            <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full whitespace-nowrap" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid var(--color-warning-border)' }}>Loose</span>
           )}
         </div>
       </td>
@@ -651,7 +651,7 @@ export default function InventoryRow({
           }}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
-          className="tap-area relative inline-flex px-2.5 py-1 text-[11px] font-bold rounded-full whitespace-nowrap cursor-pointer transition-all shadow-sm items-center justify-center gap-1.5 w-[96px] h-[26px] hover:brightness-110"
+          className="tap-area relative inline-flex px-2.5 py-1 text-2xs font-bold rounded-full whitespace-nowrap cursor-pointer transition-all shadow-sm items-center justify-center gap-1.5 w-[96px] h-[26px] hover:brightness-110"
           style={{
             backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
             color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',

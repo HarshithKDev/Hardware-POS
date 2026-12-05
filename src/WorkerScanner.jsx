@@ -333,7 +333,7 @@ export default function WorkerScanner({ cashierName }) {
       {/* Camera Area */}
       {isScanning && (
         <div className="p-4 w-full flex justify-center bg-[var(--bg-primary)] flex-shrink-0" style={{ borderBottom: '1px solid var(--border-medium)' }}>
-          <div className="w-full max-w-md rounded-xl overflow-hidden border-2 flex flex-col justify-center relative shadow-lg" style={{ minHeight: '220px', borderColor: 'var(--color-success)', backgroundColor: '#000000' }}>
+          <div className="w-full max-w-md rounded-lg overflow-hidden border-2 flex flex-col justify-center relative shadow-lg" style={{ minHeight: '220px', borderColor: 'var(--color-success)', backgroundColor: '#000000' }}>
             <style>{`
               #reader { width: 100% !important; border: none !important; }
               #reader video { width: 100% !important; max-height: 280px !important; object-fit: cover !important; }
@@ -360,10 +360,10 @@ export default function WorkerScanner({ cashierName }) {
                   <span className="font-bold text-xl leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
                   {item.instance_barcode && <span className="font-mono text-sm mt-1" style={{ color: 'var(--color-accent)' }}>Piece #{item.instance_barcode}</span>}
                   <div className="flex gap-2 mt-2">
-                    <span className="text-[12px] font-semibold px-2 py-1 uppercase tracking-wider rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
                       MRP: ₹{formatINR(Number(item.price || 0), 2)}
                     </span>
-                    <span tabIndex={-1} className="outline-none text-[12px] font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
                       MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
                     </span>
                   </div>

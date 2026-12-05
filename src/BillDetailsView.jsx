@@ -99,7 +99,7 @@ export default function BillDetailsView({
       </div>
 
       {/* ROW 2: HERO BANNER HEADER CARD (MATCHING SHOWROOM DESIGN PATTERN) */}
-      <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shrink-0">
+      <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shrink-0">
         <div>
           {/* Metadata chips row */}
           {/* Spacing instead of "•" separators: a bullet used to be left hanging at the end of a
@@ -112,11 +112,11 @@ export default function BillDetailsView({
             <PaymentBadge method={currentBill.payment_method} />
 
             {isVoided ? (
-              <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
+              <span className="px-2.5 py-0.5 text-2xs font-bold uppercase rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
                 Voided / Returned
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 text-[11px] font-bold uppercase rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
+              <span className="px-2.5 py-0.5 text-2xs font-bold uppercase rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
                 Completed
               </span>
             )}
@@ -124,7 +124,7 @@ export default function BillDetailsView({
 
           {/* Customer Title */}
           <div className="flex items-center gap-2.5 mt-1 flex-wrap">
-            <h1 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+            <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
               {currentBill.customer_name || (currentBill.customer_phone ? 'Customer' : 'Walk-in Customer')}
             </h1>
 
@@ -155,8 +155,8 @@ export default function BillDetailsView({
 
       {/* ROW 3: CLEAN KPI SUMMARY CARDS */}
       <div className={`grid ${showProfit ? 'grid-cols-3' : 'grid-cols-2'} gap-2 sm:gap-3 mb-4 shrink-0`}>
-        <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] p-2.5 sm:p-4 shadow-sm flex flex-col justify-between">
-          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+        <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-2.5 sm:p-4 shadow-sm flex flex-col justify-between">
+          <span className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Total Items
           </span>
           <div className="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
@@ -171,8 +171,8 @@ export default function BillDetailsView({
           </div>
         </div>
 
-        <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] p-2.5 sm:p-4 shadow-sm flex flex-col justify-between">
-          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+        <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-2.5 sm:p-4 shadow-sm flex flex-col justify-between">
+          <span className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Discount
           </span>
           <div className="mt-1">
@@ -183,8 +183,8 @@ export default function BillDetailsView({
         </div>
 
         {showProfit && (
-          <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] p-2.5 sm:p-4 shadow-sm flex flex-col justify-between">
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-2.5 sm:p-4 shadow-sm flex flex-col justify-between">
+            <span className="text-2xs sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Gross Profit
             </span>
             <div className="mt-1">
@@ -197,7 +197,7 @@ export default function BillDetailsView({
       </div>
 
       {/* ROW 4: ITEMS LIST */}
-      <div className="flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-sm min-h-0 flex flex-col">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-sm min-h-0 flex flex-col">
         {isLoadingItems ? (
           <TableSkeleton rows={6} cols={6} label="Loading items…" />
         ) : itemsUnknown && itemsFailed ? (
@@ -228,7 +228,7 @@ export default function BillDetailsView({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded">
+                          <span className="text-xs font-bold text-[var(--text-tertiary)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md">
                             #{idx + 1}
                           </span>
                           <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">
@@ -242,7 +242,7 @@ export default function BillDetailsView({
                             </span>
                           )}
                           {it.instance_barcode && (
-                            <span className="text-xs text-[var(--color-purple)] bg-[var(--color-purple-bg)] px-1.5 py-0.5 rounded border border-[var(--color-purple-border)] font-mono">
+                            <span className="text-xs text-[var(--color-purple)] bg-[var(--color-purple-bg)] px-1.5 py-0.5 rounded-md border border-[var(--color-purple-border)] font-mono">
                               Piece: {it.instance_barcode}
                             </span>
                           )}
@@ -264,15 +264,15 @@ export default function BillDetailsView({
 
                     {/* Pricing & Qty Metrics */}
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
-                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                        <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Qty</span>
+                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                        <span className="text-2xs text-[var(--text-secondary)] uppercase block">Qty</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
-                          {qty} <span className="text-[11px] uppercase font-normal">{it.unit || 'PCS'}</span>
+                          {qty} <span className="text-2xs uppercase font-normal">{it.unit || 'PCS'}</span>
                         </span>
                       </div>
 
-                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                        <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Rate</span>
+                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                        <span className="text-2xs text-[var(--text-secondary)] uppercase block">Rate</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                           {it.barcode === 'SCREWS' || it.is_screw ? '—' : `₹${formatINR(soldPrice, 2)}`}
                         </span>
@@ -284,8 +284,8 @@ export default function BillDetailsView({
                       </div>
 
                       {showProfit && (
-                        <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                          <span className="text-[11px] uppercase block" style={{ color: isVoided ? 'var(--text-tertiary)' : 'var(--color-success)' }}>
+                        <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                          <span className="text-2xs uppercase block" style={{ color: isVoided ? 'var(--text-tertiary)' : 'var(--color-success)' }}>
                             Profit
                           </span>
                           <span className="font-bold tabular-nums" style={{ color: isVoided ? 'var(--text-tertiary)' : 'var(--color-success)' }}>
@@ -296,7 +296,7 @@ export default function BillDetailsView({
                     </div>
 
                     {discountPct > 0 && (
-                      <div className="flex items-center justify-between text-xs px-2 py-1 rounded bg-[var(--color-warning-bg)] border border-[var(--color-warning-border)] text-[var(--color-warning)]">
+                      <div className="flex items-center justify-between text-xs px-2 py-1 rounded-md bg-[var(--color-warning-bg)] border border-[var(--color-warning-border)] text-[var(--color-warning)]">
                         <span>Discount Applied</span>
                         <span className="font-bold tabular-nums">{discountPct.toFixed(1)}% OFF</span>
                       </div>
@@ -310,7 +310,7 @@ export default function BillDetailsView({
             <div className="hidden md:block overflow-x-auto w-full flex-1">
               <table className="w-full text-center border-collapse table-auto md:table-fixed">
                 <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-                  <tr className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                  <tr className="text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                     <th className="h-10 px-2 text-center w-12" style={{ borderRight: '1px solid var(--border-medium)' }}>#</th>
                     <th className={`h-10 px-3 text-center ${showProfit ? 'md:w-[28%]' : 'md:w-[35%]'}`} style={{ borderRight: '1px solid var(--border-medium)' }}>Item Details</th>
                     <th className="h-10 px-3 text-center md:w-[12%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
@@ -354,7 +354,7 @@ export default function BillDetailsView({
                               </span>
                             )}
                             {it.instance_barcode && (
-                              <span className="text-xs text-[var(--color-purple)] bg-[var(--color-purple-bg)] px-1.5 py-0.5 rounded border border-[var(--color-purple-border)] font-mono">
+                              <span className="text-xs text-[var(--color-purple)] bg-[var(--color-purple-bg)] px-1.5 py-0.5 rounded-md border border-[var(--color-purple-border)] font-mono">
                                 Piece: {it.instance_barcode}
                               </span>
                             )}

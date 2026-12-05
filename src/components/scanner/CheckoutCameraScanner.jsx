@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, CameraOff, RotateCcw, Pause } from 'lucide-react';
 import InlineContinuousScanner from './InlineContinuousScanner';
+import { buttonClass } from '../ui/Button';
 
 const READER_ID = 'checkout-camera-reader';
 
@@ -29,7 +30,7 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
 
   return (
     <div className="md:hidden px-3 pt-3 shrink-0 border-b border-[var(--border-medium)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
-      <div className="relative rounded-xl overflow-hidden border border-[var(--border-medium)] bg-black" style={{ height: 210 }}>
+      <div className="relative rounded-lg overflow-hidden border border-[var(--border-medium)] bg-black" style={{ height: 210 }}>
         {error ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center" style={{ backgroundColor: 'var(--bg-secondary)' }}>
             <CameraOff className="w-8 h-8 text-[var(--text-tertiary)]" aria-hidden="true" />
@@ -37,7 +38,7 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
             <button
               type="button"
               onClick={() => { setError(null); setAttempt(a => a + 1); }}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-md text-sm font-semibold text-white bg-[var(--color-accent-solid)]"
+              className={buttonClass({ variant: 'primary', size: 'md' })}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
             </button>

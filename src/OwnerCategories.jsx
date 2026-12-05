@@ -257,7 +257,7 @@ export default function OwnerCategories() {
         {/* LEFT: categories */}
         <section
           aria-label="Categories"
-          className={`${mobileDetailOpen ? 'max-md:hidden' : ''} flex flex-col min-h-0 rounded-xl border border-[var(--border-light)] overflow-hidden`}
+          className={`${mobileDetailOpen ? 'max-md:hidden' : ''} flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] overflow-hidden`}
           style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
           <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
@@ -318,7 +318,7 @@ export default function OwnerCategories() {
         {/* RIGHT: sub-categories of the selected category */}
         <section
           aria-label="Sub-categories"
-          className={`${mobileDetailOpen ? '' : 'max-md:hidden'} flex flex-col min-h-0 rounded-xl border border-[var(--border-light)] overflow-hidden`}
+          className={`${mobileDetailOpen ? '' : 'max-md:hidden'} flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] overflow-hidden`}
           style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
           {listState !== 'ready' ? (

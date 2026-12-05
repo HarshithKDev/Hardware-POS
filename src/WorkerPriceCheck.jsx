@@ -303,7 +303,7 @@ export default function WorkerPriceCheck() {
                 </div>
 
                 {/* Selling Price Card */}
-                <div className="p-5 md:p-6 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-light)] flex items-center justify-between">
+                <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                       Selling Price (MRP)
@@ -327,7 +327,7 @@ export default function WorkerPriceCheck() {
                     className="block w-full cursor-pointer text-right px-3.5 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] hover:border-[var(--color-accent)] transition-all select-none"
                     title="Tap to reveal minimum price"
                   >
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center justify-end gap-1">
+                    <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center justify-end gap-1">
                       MSP
                       <Eye className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
                     </span>
@@ -338,7 +338,7 @@ export default function WorkerPriceCheck() {
                 </div>
 
                 {/* Stock in ST & WH */}
-                <div className="p-5 md:p-6 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-col gap-4">
+                <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-col gap-4">
                   <div className="flex items-center justify-between text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                     <span>Stock Availability</span>
                     <span>Total: <strong className="text-[var(--text-primary)] font-extrabold text-sm">{totalStock}</strong> {displayUnit || 'pcs'}</span>
@@ -346,7 +346,7 @@ export default function WorkerPriceCheck() {
 
                   <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
                     {/* Store */}
-                    <div className="p-4 md:p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
+                    <div className="p-4 md:p-5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
                       <div className="flex flex-col justify-between flex-1 min-w-0">
                       <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                         {isWarehouseDisabled ? 'Current Stock' : 'Store'}
@@ -370,7 +370,7 @@ export default function WorkerPriceCheck() {
 
                     {/* Warehouse */}
                     {!isWarehouseDisabled && (
-                      <div className="p-4 md:p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
+                      <div className="p-4 md:p-5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] flex">
                       <div className="flex flex-col justify-between flex-1 min-w-0">
                         <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
                           Warehouse
@@ -413,7 +413,7 @@ export default function WorkerPriceCheck() {
             {/* Header Bar */}
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-xl md:text-2xl font-bold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-semibold leading-tight text-[var(--text-primary)] flex items-center gap-2">
                   <span className="p-2 rounded-lg bg-[var(--color-accent-bg)] text-[var(--color-accent)]">
                     <Camera className="w-5 h-5" />
                   </span>

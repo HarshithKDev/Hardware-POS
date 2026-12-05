@@ -107,7 +107,7 @@ export default function OwnerDashboard() {
           md:translate-x-0 
           fixed md:relative top-0 left-0 h-full z-50
           w-72 max-w-[85vw] md:w-56 flex-shrink-0 py-3 md:py-4
-          m-0 md:rounded-xl 
+          m-0 md:rounded-lg 
           border-r md:border border-[var(--border-medium)] md:border-[var(--border-light)] 
           shadow-2xl md:shadow-sm transition-transform duration-300 ease-in-out
           overflow-y-auto flex flex-col
@@ -162,7 +162,7 @@ export default function OwnerDashboard() {
 
       {/* MAIN CONTENT */}
       <main
-        className="has-bottom-nav flex-1 min-w-0 min-h-0 flex flex-col p-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:p-4 overflow-y-auto overflow-x-hidden relative m-0 rounded-none md:rounded-xl border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm"
+        className="has-bottom-nav flex-1 min-w-0 min-h-0 flex flex-col p-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:p-4 overflow-y-auto overflow-x-hidden relative m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm"
         style={{ backgroundColor: 'var(--bg-secondary)' }}
         role="main"
         aria-label="Dashboard content"
@@ -352,7 +352,7 @@ export default function OwnerDashboard() {
                 type="button"
                 onClick={() => changeTab(key)}
                 aria-current={active ? 'page' : undefined}
-                className="flex flex-col items-center justify-center gap-2 min-h-[84px] px-2 py-3 rounded-xl border text-center text-sm font-semibold leading-tight transition-colors hover:bg-[var(--bg-hover)]"
+                className="flex flex-col items-center justify-center gap-2 min-h-[84px] px-2 py-3 rounded-lg border text-center text-sm font-semibold leading-tight transition-colors hover:bg-[var(--bg-hover)]"
                 style={{
                   borderColor: active ? 'var(--color-accent)' : 'var(--border-medium)',
                   color: active ? 'var(--color-accent)' : 'var(--text-primary)',

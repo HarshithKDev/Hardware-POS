@@ -26,7 +26,7 @@ function ItemTable({ items, total }) {
   return (
     <div className="rounded-lg border border-[var(--border-medium)] overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-[var(--bg-tertiary)] text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+        <thead className="bg-[var(--bg-tertiary)] text-2xs uppercase tracking-wider text-[var(--text-secondary)]">
           <tr>
             <th className="p-2.5 text-left font-semibold">Item</th>
             <th className="p-2.5 text-center font-semibold hidden sm:table-cell">Barcode</th>
@@ -99,7 +99,7 @@ export default function AuditLogDetailsModal({ log, badgeStyle, actionLabel, onC
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider rounded-sm shrink-0" style={{ backgroundColor: badgeStyle?.bg, color: badgeStyle?.text }}>
+          <span className="px-2 py-1 text-2xs font-bold uppercase tracking-wider rounded-md shrink-0" style={{ backgroundColor: badgeStyle?.bg, color: badgeStyle?.text }}>
             {String(log.action_type || '').replace(/_/g, ' ')}
           </span>
           <p className="text-base font-semibold text-[var(--text-primary)] break-words">{log.summary && log.summary !== '—' ? log.summary : (log.item_name || '—')}</p>

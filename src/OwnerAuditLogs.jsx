@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
 import { debounce, formatDateTime, formatDayHeader, escapeIlike, useSessionState } from './utils';
 import { useApp } from './AppContext';
-import { X, Calendar } from 'lucide-react';
+import { X, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass, DateField, TableSkeleton } from './components/ui';
 import { groupTransactionLogs } from './services/auditGrouping';
@@ -452,7 +452,7 @@ export default function OwnerAuditLogs() {
       </div>
 
       {showAdvanced && (
-        <div className="w-full p-4 md:p-6 rounded-xl shadow-sm flex flex-col gap-6 animate-scale-in mb-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }}>
+        <div className="w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }}>
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-1">
               <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>Action Type</label>
@@ -503,7 +503,7 @@ export default function OwnerAuditLogs() {
         <div className="w-full">
           <table className="block md:table w-full text-left md:text-center md:whitespace-nowrap border-collapse min-w-full">
           <thead className="hidden md:table-header-group sticky top-0 z-20 glass-header" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
-            <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+            <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
               <th className="p-3 w-40 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
               <th className="p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Action</th>
               <th className="p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Barcode</th>
@@ -534,10 +534,10 @@ export default function OwnerAuditLogs() {
                         <div className="text-xs text-[var(--text-secondary)] mt-1">{log.date}</div>
                       </div>
                       <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                        <span className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider rounded-sm text-right" style={{ backgroundColor: styles.bg, color: styles.text }}>
+                        <span className="px-2 py-1 text-2xs font-bold uppercase tracking-wider rounded-md text-right" style={{ backgroundColor: styles.bg, color: styles.text }}>
                           {String(log.action_type || '').replace(/_/g, ' ')}
                         </span>
-                        <div className="text-[11px] uppercase text-[var(--text-tertiary)] font-bold mt-1">
+                        <div className="text-2xs uppercase text-[var(--text-tertiary)] font-bold mt-1">
                           By {log.performed_by}
                         </div>
                       </div>
@@ -553,7 +553,7 @@ export default function OwnerAuditLogs() {
                     {log.date}
                   </td>
                   <td className="hidden md:table-cell p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                    <span className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider rounded-sm" style={{ 
+                    <span className="px-2 py-1 text-2xs font-bold uppercase tracking-wider rounded-md" style={{ 
                       backgroundColor: styles.bg,
                       color: styles.text
                     }}>
@@ -596,7 +596,7 @@ export default function OwnerAuditLogs() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
               title="Previous Day"
             >
-              <span>&larr;<span className="hidden sm:inline"> Previous</span></span>
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Previous</span>
             </button>
 
             <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-1.5 gap-y-1 sm:gap-2 text-xs font-medium text-[var(--text-secondary)] text-center min-w-0">
@@ -628,7 +628,7 @@ export default function OwnerAuditLogs() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
               title="Next Day"
             >
-              <span><span className="hidden sm:inline">Next </span>&rarr;</span>
+              <span className="hidden sm:inline">Next</span><ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </>
         ) : (
@@ -639,7 +639,7 @@ export default function OwnerAuditLogs() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-5' })}
               title="Previous Page"
             >
-              <span>&larr;<span className="hidden sm:inline"> Prev</span></span>
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Prev</span>
             </button>
 
             <div className="text-xs text-[var(--text-secondary)] text-center truncate px-1">
@@ -652,7 +652,7 @@ export default function OwnerAuditLogs() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-5' })}
               title="Next Page"
             >
-              <span><span className="hidden sm:inline">Next </span>&rarr;</span>
+              <span className="hidden sm:inline">Next</span><ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </>
         )}

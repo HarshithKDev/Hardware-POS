@@ -57,7 +57,7 @@ export function SortTh({ label, sortKey, sort, onSort, className = '', align = '
         title={`Sort by ${label}`}
       >
         <span>{label}</span>
-        <span aria-hidden="true" className={`text-[11px] leading-none ${active ? 'text-[var(--color-accent)]' : 'opacity-40'}`}>
+        <span aria-hidden="true" className={`text-2xs leading-none ${active ? 'text-[var(--color-accent)]' : 'opacity-40'}`}>
           {dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : '↕'}
         </span>
       </button>
