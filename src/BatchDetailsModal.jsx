@@ -17,7 +17,7 @@ export default function BatchDetailsModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[10040] flex items-center justify-center p-2 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-(--z-batch-details) flex items-center justify-center p-2 sm:p-4 animate-fade-in"
       style={{ backgroundColor: 'var(--overlay-bg)' }}
       role="dialog"
       aria-modal="true"

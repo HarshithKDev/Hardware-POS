@@ -66,7 +66,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
   ];
 
   return (
-    <DialogOverlay isOpen={true} onClose={onClose} zIndex={10000}>
+    <DialogOverlay isOpen={true} onClose={onClose}>
       <div 
         className="w-[95%] max-w-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border animate-scale-in"
         style={{

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-
 import { X } from 'lucide-react';
-// Popups sit above the app's top bar (z-index 9999) but below alerts/notices (99999).
-const MODAL_LAYER_BASE = 10000;
+
+// Pop-ups sit above the top bar (--z-header) and below alerts (--z-alert): see the z-index list in index.css.
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -119,7 +118,7 @@ export default function Modal({
   const overlay = (
     <div
       className="fixed inset-0 flex items-end sm:items-center justify-center sm:p-4 bg-[var(--overlay-bg)] print:hidden animate-fade-in"
-      style={{ zIndex: MODAL_LAYER_BASE + zIndex }}
+      style={{ zIndex: `calc(var(--z-modal) + ${Number(zIndex) || 0})` }}
       role="presentation"
       onMouseDown={(e) => { if (closeOnBackdrop && e.target === e.currentTarget) onClose?.(); }}
     >

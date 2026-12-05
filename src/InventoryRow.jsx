@@ -245,7 +245,7 @@ export default function InventoryRow({
         ref={tooltipRef}
         onMouseEnter={handleTooltipMouseEnter}
         onMouseLeave={handleTooltipMouseLeave}
-        className={`fixed z-[99999] pointer-events-auto animate-tooltip-fade ${popoverPos.showAbove ? 'pb-2' : 'pt-2'}`}
+        className={`fixed z-(--z-toast) pointer-events-auto animate-tooltip-fade ${popoverPos.showAbove ? 'pb-2' : 'pt-2'}`}
         style={{
           top: `${popoverPos.top}px`,
           left: `${popoverPos.left}px`,

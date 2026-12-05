@@ -619,13 +619,13 @@ function App() {
       style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
     >
       {!isOnline && (
-        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 z-[100] print:hidden" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', borderBottom: '1px solid var(--color-warning-border)' }}>
+        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 print:hidden" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', borderBottom: '1px solid var(--color-warning-border)' }}>
           <WifiOff size={15} aria-hidden="true" />
           <span>Offline: sales are saved on this device and sent when the internet is back.</span>
         </div>
       )}
       {isOnline && isSyncing && (
-        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 z-[100] print:hidden" style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)', borderBottom: '1px solid var(--color-accent-border)' }}>
+        <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 print:hidden" style={{ backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)', borderBottom: '1px solid var(--color-accent-border)' }}>
           <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
           <span>Sending {syncCount} saved sale{syncCount !== 1 ? 's' : ''} to the server…</span>
         </div>
@@ -674,7 +674,7 @@ function App() {
 
       {/* NAVBAR */}
       <nav
-        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-[9999] print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)]"
+        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-(--z-header) print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)]"
         style={{
           backgroundColor: 'var(--bg-secondary)',
         }}

@@ -829,7 +829,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
       {lowStockModal.isOpen && createPortal(
         <div
-          className="fixed inset-0 flex items-end sm:items-center justify-center z-[10001] p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fade-in"
           onClick={() => setLowStockModal({ isOpen: false, type: null })}
           role="presentation"
         >

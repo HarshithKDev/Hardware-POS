@@ -217,7 +217,7 @@ export function AppProvider({ children }) {
     <AppContext.Provider value={value}>
       {children}
       {toasts.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-[99999] flex flex-col items-end gap-2 pointer-events-none print:hidden" role="status" aria-live="polite">
+        <div className="fixed bottom-4 right-4 z-(--z-toast) flex flex-col items-end gap-2 pointer-events-none print:hidden" role="status" aria-live="polite">
           {toasts.map(t => (
             <div
               key={t.id}

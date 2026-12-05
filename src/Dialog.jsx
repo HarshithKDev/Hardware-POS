@@ -96,7 +96,7 @@ export function DialogOverlay({ isOpen, onClose, children, labelId, maxWidth = '
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center z-[30000] px-4 print:hidden animate-fade-in"
+      className="fixed inset-0 flex items-center justify-center z-(--z-alert) px-4 print:hidden animate-fade-in"
       style={{ backgroundColor: 'var(--overlay-bg)' }}
       onClick={(e) => {
         // Close on backdrop click
@@ -158,7 +158,7 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
   }
 
   return (
-    <div className="fixed top-[54px] md:top-[78px] lg:top-[86px] left-1/2 -translate-x-1/2 md:left-auto md:right-4 lg:right-6 md:translate-x-0 px-4 animate-fade-in-down print:hidden pointer-events-none w-full max-w-lg md:max-w-xl z-[99999]">
+    <div className="fixed top-[54px] md:top-[78px] lg:top-[86px] left-1/2 -translate-x-1/2 md:left-auto md:right-4 lg:right-6 md:translate-x-0 px-4 animate-fade-in-down print:hidden pointer-events-none w-full max-w-lg md:max-w-xl z-(--z-toast)">
       <div 
         onClick={onClose}
         className="flex items-start justify-between gap-3 px-5 py-4 rounded-lg shadow-2xl pointer-events-auto cursor-pointer overflow-hidden"
