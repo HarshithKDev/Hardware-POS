@@ -162,10 +162,16 @@ describe('useSessionState Hook', () => {
     expect(screen.getByTestId('search-input').value).toBe('PVC 1/2"');
     expect(screen.getByTestId('cat-select').value).toBe('Pipes');
 
-    // User clicks the Page Title to reset the page
-    const titleButton = screen.getByRole('button', { name: /Store Inventory/i });
+    // The title itself is plain text: clicking it changes nothing
+    expect(screen.queryByRole('button', { name: /Store Inventory/i })).toBeNull();
     act(() => {
-      fireEvent.click(titleButton);
+      fireEvent.click(screen.getByRole('heading', { name: 'Store Inventory' }));
+    });
+    expect(screen.getByTestId('search-input').value).toBe('PVC 1/2"');
+
+    // User clicks the visible Reset button
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
     });
 
     // Page state is reset to initial defaults!

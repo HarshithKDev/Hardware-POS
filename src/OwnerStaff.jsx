@@ -19,7 +19,7 @@ const ROLE_BADGE_COLORS = {
 
 function StaffRoleBadge({ role, className = '' }) {
   return (
-    <span className={`${className} text-[11px] font-bold uppercase tracking-wider rounded-sm`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
+    <span className={`${className} text-2xs font-bold uppercase tracking-wider rounded-md`} style={ROLE_BADGE_COLORS[role] || ROLE_BADGE_COLORS.billable}>
       {staffRoleLabel(role)}
     </span>
   );
@@ -235,7 +235,7 @@ export default function OwnerStaff() {
       <PageTitleReset
         title="Manage Staff"
         onReset={handleResetStaff}
-        tooltip="Click title to clear staff form inputs"
+        tooltip="Clear the staff form"
       />
 
       <div className={`${showAddForm ? 'p-4 bg-[var(--bg-secondary)]' : 'p-0 max-md:border-0 md:bg-[var(--bg-secondary)]'} md:p-6 rounded-lg flex-shrink-0 border border-[var(--border-light)]`}>
@@ -247,10 +247,10 @@ export default function OwnerStaff() {
         >
           {showAddForm ? 'Close' : '+ Add New Cashier'}
         </button>
-        <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold uppercase tracking-wider mb-4`} style={{ color: 'var(--text-secondary)' }}>Add New Cashier</h2>
+        <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold mb-4`} style={{ color: 'var(--text-secondary)' }}>Add New Cashier</h2>
         <form onSubmit={handleAddStaff} className={`${showAddForm ? '' : 'max-md:hidden'} flex flex-col md:flex-row gap-4 items-start md:items-end`}>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold uppercase mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-name">Full Name</label>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-name">Full Name</label>
             <input
               id="staff-name"
               type="text"
@@ -262,7 +262,7 @@ export default function OwnerStaff() {
             />
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold uppercase mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-pwd">Login Password</label>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-pwd">Login Password</label>
             <div className="relative">
               <input
                 id="staff-pwd"
@@ -288,7 +288,7 @@ export default function OwnerStaff() {
             </div>
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold uppercase mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-type">Account Type</label>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-type">Account Type</label>
             <div className="relative">
               <select
                 id="staff-type"
@@ -348,7 +348,7 @@ export default function OwnerStaff() {
         {/* Laptop / Desktop View: Exact Table */}
         <table className={`hidden md:table w-full min-w-[480px] text-center border-collapse ${(isLoading || staffList.length === 0) ? 'h-full' : ''}`}>
           <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-            <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+            <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
               <th className="p-4 w-5/12 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Staff Name</th>
               <th className="p-4 w-4/12 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Account Type</th>
               <th className="p-4 text-center w-3/12">Actions</th>

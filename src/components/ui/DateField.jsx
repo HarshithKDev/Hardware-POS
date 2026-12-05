@@ -31,7 +31,6 @@ export default function DateField({ value, onChange, min, max, placeholder = 'Pi
         onChange={onChange}
         onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* older browsers: native behaviour */ } }}
         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-        style={{ colorScheme: 'dark' }}
         {...rest}
       />
     </div>

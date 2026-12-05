@@ -221,7 +221,7 @@ export function AppProvider({ children }) {
             <div
               key={t.id}
               onClick={() => dismissToast(t.id)}
-              className="pointer-events-auto cursor-pointer w-[min(92vw,360px)] flex items-start gap-2.5 px-4 py-3 rounded-[10px] shadow-2xl border animate-fade-in"
+              className="pointer-events-auto cursor-pointer w-[min(92vw,360px)] flex items-start gap-2.5 px-4 py-3 rounded-lg shadow-2xl border animate-fade-in"
               style={{
                 backgroundColor: 'var(--bg-secondary)',
                 borderColor: t.tone === 'success' ? 'var(--color-success)' : 'var(--border-medium)',

@@ -60,7 +60,7 @@ export default function ShowroomDetailsView({
       </div>
 
       {/* ESSENTIAL BILL & CUSTOMER INFO HEADER */}
-      <div className="bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-light)] p-4 sm:p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shrink-0">
+      <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-4 sm:p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shrink-0">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
             <span>Showroom Dispatch #{currentBill.id.split('-')[0]}</span>
@@ -69,7 +69,7 @@ export default function ShowroomDetailsView({
           </div>
 
           <div className="flex items-center gap-2.5 mt-1 flex-wrap">
-            <h1 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+            <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
               {currentBill.customer_name || 'Showroom Recipient'}
             </h1>
             {currentBill.customer_phone && (
@@ -83,7 +83,7 @@ export default function ShowroomDetailsView({
 
         {/* Showroom Dispatched Value */}
         <div className="md:text-right shrink-0">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">
+          <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-0.5">
             Total Dispatched Value
           </span>
           <span className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums">
@@ -93,7 +93,7 @@ export default function ShowroomDetailsView({
       </div>
 
       {/* ITEMS LIST */}
-      <div className="flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-sm min-h-0 flex flex-col">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-sm min-h-0 flex flex-col">
         {isLoadingItems ? (
           <TableSkeleton rows={6} cols={5} label="Loading showroom items…" />
         ) : itemsFailed && !loadedItems && !cachedItems ? (
@@ -131,15 +131,15 @@ export default function ShowroomDetailsView({
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
-                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                        <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Qty Deducted</span>
+                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                        <span className="text-2xs text-[var(--text-secondary)] uppercase block">Qty Deducted</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
-                          {qty} <span className="text-[11px] uppercase font-normal">{it.unit || 'PCS'}</span>
+                          {qty} <span className="text-2xs uppercase font-normal">{it.unit || 'PCS'}</span>
                         </span>
                       </div>
 
-                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                        <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Unit Value</span>
+                      <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                        <span className="text-2xs text-[var(--text-secondary)] uppercase block">Unit Value</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                           ₹{formatINR(unitPrice, 2)}
                         </span>
@@ -154,7 +154,7 @@ export default function ShowroomDetailsView({
             <div className="hidden md:block overflow-x-auto w-full flex-1">
               <table className="w-full text-center border-collapse table-auto md:table-fixed">
                 <thead className="sticky top-0 z-10" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-                  <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                  <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                     <th className="py-3 px-4 text-center md:w-[40%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Deducted Product</th>
                     <th className="py-3 px-4 text-center md:w-[20%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Qty Deducted</th>
                     <th className="py-3 px-4 text-center md:w-[20%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Unit Value</th>

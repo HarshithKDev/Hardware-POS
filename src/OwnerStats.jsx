@@ -21,7 +21,7 @@ import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
 import { billPaymentSplit } from './services/dayClosing';
 import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
-import { buttonClass, useSort, SortTh, SortControl } from './components/ui';
+import { buttonClass, useSort, SortTh, SortControl, ModalCloseButton } from './components/ui';
 import { isMissingFunctionError } from './services/posRpc';
 import {
   billPoints, lineFigures, isScrewItem, resolveSelection, hourlyBuckets, dailyBuckets, compactINR,
@@ -157,7 +157,7 @@ function StatCard({ title, value, accentColor, onClick, clickLabel, children, cl
     >
       {/* Title Header with View action in top right */}
       <div className="w-full mb-1.5 flex items-start justify-between gap-1 min-h-[1.75rem]">
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider leading-snug break-words" style={{ color: 'var(--text-secondary)' }}>
+        <p className="text-2xs sm:text-xs font-semibold uppercase tracking-wider leading-snug break-words" style={{ color: 'var(--text-secondary)' }}>
           {title}
         </p>
         {onClick && (
@@ -299,7 +299,7 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
           return (
             <div key={point.key} tabIndex={0} aria-label={`${point.fullLabel || point.label}: ${point.future ? 'not yet' : money(point.value)}`} className="flex-1 min-w-0 flex flex-col items-center gap-2 h-full justify-end group cursor-crosshair relative outline-none">
               <div
-                className={`w-full relative rounded-t-sm transition-all duration-300 group-hover:opacity-100 group-focus:opacity-100 ${!isAnimated ? 'ease-in' : 'ease-out'} ${hasHighlight && !point.highlight ? 'opacity-45' : 'opacity-85'}`}
+                className={`w-full relative rounded-t-md transition-all duration-300 group-hover:opacity-100 group-focus:opacity-100 ${!isAnimated ? 'ease-in' : 'ease-out'} ${hasHighlight && !point.highlight ? 'opacity-45' : 'opacity-85'}`}
                 style={{
                   height: isAnimated ? `${heightPct}%` : '0%',
                   minHeight: (isAnimated && point.value !== 0) ? '4px' : '0px',
@@ -316,7 +316,7 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
                 </span>
               </div>
               <span
-                className={`absolute -bottom-4 left-1/2 -translate-x-1/2 text-[11px] uppercase whitespace-nowrap text-center font-semibold ${thinLabels && i % 2 === 1 ? 'max-sm:invisible' : ''}`}
+                className={`absolute -bottom-4 left-1/2 -translate-x-1/2 text-2xs uppercase whitespace-nowrap text-center font-semibold ${thinLabels && i % 2 === 1 ? 'max-sm:invisible' : ''}`}
                 style={{ color: 'var(--text-tertiary)', opacity: point.future ? 0.5 : 1 }}
               >
                 {point.label}
@@ -349,7 +349,7 @@ function TopProductsList({ products }) {
         {products.length === 0 ? (
           <li className="text-sm py-4 text-center" style={{ color: 'var(--text-tertiary)' }}>Not enough data.</li>
         ) : products.map((p, idx) => (
-          <li key={p.name} className="py-1.5 sm:py-2 flex justify-between items-center hover:bg-[var(--bg-hover)] px-1 rounded transition-colors">
+          <li key={p.name} className="py-1.5 sm:py-2 flex justify-between items-center hover:bg-[var(--bg-hover)] px-1 rounded-md transition-colors">
             <div className="flex items-center gap-2.5 overflow-hidden pr-2 min-w-0">
               <span className="text-xs font-bold w-5 shrink-0 text-right" style={{ color: 'var(--text-tertiary)' }}>{idx + 1}.</span>
               <span className="text-xs sm:text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }} title={p.name}>{p.name}</span>
@@ -608,7 +608,7 @@ function DashboardDateFilter({
       {isOpen && (
         <div
           ref={calendarRef}
-          className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-[320px] sm:w-84 rounded-xl shadow-2xl p-3.5 z-50 flex flex-col gap-3 animate-scale-in"
+          className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-[320px] sm:w-84 rounded-lg shadow-2xl p-3.5 z-50 flex flex-col gap-3 animate-scale-in"
           style={{
             translate: `${calendarShift}px 0`,
             backgroundColor: 'var(--bg-secondary)',
@@ -651,7 +651,7 @@ function DashboardDateFilter({
                   <button
                     type="button"
                     onClick={prevMonth}
-                    className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="p-1 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     title="Previous month"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
@@ -662,7 +662,7 @@ function DashboardDateFilter({
                     type="button"
                     onClick={nextMonth}
                     disabled={isCurrentOrFutureMonth}
-                    className={`p-1 rounded transition-colors ${
+                    className={`p-1 rounded-md transition-colors ${
                       isCurrentOrFutureMonth
                         ? 'opacity-20 cursor-not-allowed text-[var(--text-tertiary)]'
                         : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'
@@ -679,7 +679,7 @@ function DashboardDateFilter({
               {/* Day of Week Header */}
               <div className="grid grid-cols-7 text-center">
                 {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
-                  <span key={d} className="text-[11px] font-bold uppercase" style={{ color: 'var(--text-tertiary)' }}>
+                  <span key={d} className="text-2xs font-bold uppercase" style={{ color: 'var(--text-tertiary)' }}>
                     {d}
                   </span>
                 ))}
@@ -1303,7 +1303,7 @@ export default function OwnerStats({ isActive }) {
         <PageTitleReset
           title="Overview"
           onReset={handleResetStats}
-          tooltip="Click title to reset overview timeframe to Today"
+          tooltip="Reset overview timeframe to Today"
         />
         <div className="flex items-center gap-2.5 flex-wrap">
           <DashboardDateFilter
@@ -1320,11 +1320,11 @@ export default function OwnerStats({ isActive }) {
       </div>
 
       {failedSyncs && failedSyncs.length > 0 && (
-        <div className="mb-6 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[10px]" style={{ backgroundColor: 'var(--color-error-bg)', border: '1px solid var(--color-error)' }}>
+        <div className="mb-6 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg" style={{ backgroundColor: 'var(--color-error-bg)', border: '1px solid var(--color-error)' }}>
           <div className="flex items-center gap-4">
             <AlertTriangle className="w-8 h-8 text-[var(--color-error)] shrink-0" />
             <div>
-              <p className="text-sm font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-error)' }}>{failedSyncs.length} Offline Transaction(s) Failed to Sync</p>
+              <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-error)' }}>{failedSyncs.length} offline {failedSyncs.length === 1 ? 'transaction' : 'transactions'} failed to sync</p>
               <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>These transactions encountered errors when uploading to the cloud and require manual review to resolve.</p>
             </div>
           </div>
@@ -1338,7 +1338,7 @@ export default function OwnerStats({ isActive }) {
       <div className={`grid grid-cols-2 md:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-5' : 'lg:grid-cols-6'} gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0`}>
         <StatCard title="Revenue" sizeFor={topRowSize} value={`₹${formatINR(tfTrueRevenue, 2)}`} borderColor="var(--color-success)">
           {tfScrews > 0 && (
-            <p className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--text-tertiary)' }} title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
+            <p className="text-2xs mt-0.5 truncate" style={{ color: 'var(--text-tertiary)' }} title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
               + ₹{formatINR(tfScrews, 0)} screws
             </p>
           )}
@@ -1438,30 +1438,21 @@ export default function OwnerStats({ isActive }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="stats-modal-title"
-            className="outline-none w-full max-w-4xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
+            className="outline-none w-full max-w-4xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
             style={{ backgroundColor: 'var(--bg-secondary)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="flex justify-between items-center px-5 py-3.5 shrink-0 border-b border-[var(--border-light)] gap-3 flex-wrap"
-              style={{ backgroundColor: 'var(--bg-tertiary)' }}
-            >
-              <div className="flex items-center gap-3 flex-wrap">
-                <span id="stats-modal-title" className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
+              <div className="min-w-0">
+                <h3 id="stats-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
                   {activeModal === 'profit' && 'Profit & Sales Breakdown'}
                   {activeModal === 'low-store' && (isWarehouseDisabled ? 'Items Running Low in Stock' : 'Items Running Low in Store')}
                   {activeModal === 'low-warehouse' && `Items Running Low in Warehouse`}
                   {activeModal === 'dead-stock' && `Dead Stock`}
                   {activeModal === 'failed-syncs' && 'Failed Offline Transactions'}
-                </span>
+                </h3>
               </div>
-              <button
-                onClick={() => setActiveModal(null)}
-                className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                title="Close (Esc)"
-              >
-                Close
-              </button>
+              <ModalCloseButton onClick={() => setActiveModal(null)} />
             </div>
 
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -1469,15 +1460,15 @@ export default function OwnerStats({ isActive }) {
                 <>
                   <div className="grid grid-cols-3 p-3 sm:p-4 shrink-0 text-center" style={{ backgroundColor: 'var(--color-success-bg)', borderBottom: '1px solid var(--border-medium)' }}>
                     <div className="pr-1 sm:pr-2" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                      <p className="text-[11px] sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--text-secondary)' }}>Total Cost</p>
+                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--text-secondary)' }}>Total Cost</p>
                       <p className="text-sm sm:text-xl font-medium tabular-nums" style={{ color: 'var(--text-primary)' }}>₹{formatINR(tfTotalCost, 2)}</p>
                     </div>
                     <div className="px-1 sm:px-2" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                      <p className="text-[11px] sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--text-secondary)' }}>Total Sold</p>
+                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--text-secondary)' }}>Total Sold</p>
                       <p className="text-sm sm:text-xl font-medium tabular-nums" style={{ color: 'var(--text-primary)' }}>₹{formatINR(tfTrueRevenue, 2)}</p>
                     </div>
                     <div className="pl-1 sm:pl-2">
-                      <p className="text-[11px] sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--color-success)' }}>Gross Profit</p>
+                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--color-success)' }}>Gross Profit</p>
                       <p className="text-sm sm:text-xl font-bold tabular-nums" style={{ color: 'var(--color-success)' }}>₹{formatINR(tfGrossProfit, 2)}</p>
                     </div>
                   </div>
@@ -1505,21 +1496,21 @@ export default function OwnerStats({ isActive }) {
                           <div key={idx} className="p-3 bg-[var(--bg-primary)] rounded-lg border border-[var(--border-light)] shadow-sm space-y-2">
                             <div className="flex items-start justify-between gap-2">
                               <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">{item.name}</span>
-                              <span className="shrink-0 whitespace-nowrap text-xs font-bold text-[var(--color-success)] tabular-nums bg-[var(--color-success-bg)] px-2 py-0.5 rounded border border-[var(--color-success-border)]">
+                              <span className="shrink-0 whitespace-nowrap text-xs font-bold text-[var(--color-success)] tabular-nums bg-[var(--color-success-bg)] px-2 py-0.5 rounded-md border border-[var(--color-success-border)]">
                                 +₹{formatINR(item.lineProfit, 2)}
                               </span>
                             </div>
                             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
-                              <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                                <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Qty</span>
+                              <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                                <span className="text-2xs text-[var(--text-secondary)] uppercase block">Qty</span>
                                 <span className="font-semibold text-[var(--text-primary)] tabular-nums">{item.qty} {item.unit}</span>
                               </div>
-                              <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                                <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Cost</span>
+                              <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                                <span className="text-2xs text-[var(--text-secondary)] uppercase block">Cost</span>
                                 <span className="font-semibold text-[var(--text-secondary)] tabular-nums">₹{formatINR(item.lineCost, 2)}</span>
                               </div>
-                              <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                                <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Sold For</span>
+                              <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                                <span className="text-2xs text-[var(--text-secondary)] uppercase block">Sold For</span>
                                 <span className="font-semibold text-[var(--text-primary)] tabular-nums">₹{formatINR(item.lineRev, 2)}</span>
                               </div>
                             </div>
@@ -1531,7 +1522,7 @@ export default function OwnerStats({ isActive }) {
                     {/* DESKTOP PROFIT TABLE */}
                     <table className="hidden md:table w-full text-center border-collapse">
                       <thead className="sticky top-0 z-20 shadow-sm" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-                        <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                        <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                           <SortTh label="Item Sold" sortKey="name" sort={profitSort} onSort={toggleProfitSort} className="p-3" style={{ borderRight: '1px solid var(--border-medium)' }} />
                           <SortTh label="Total Qty" sortKey="qty" sort={profitSort} onSort={toggleProfitSort} className="p-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
                           <SortTh label="Total Cost" sortKey="cost" sort={profitSort} onSort={toggleProfitSort} className="p-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
@@ -1644,17 +1635,17 @@ export default function OwnerStats({ isActive }) {
                               <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </div>
-                          <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-medium)]">
+                          <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded-md border border-[var(--border-medium)]">
                             #{item.barcode}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
-                          <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                            <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Min Alert</span>
+                          <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                            <span className="text-2xs text-[var(--text-secondary)] uppercase block">Min Alert</span>
                             <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
                           </div>
-                          <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded">
-                            <span className="text-[11px] text-[var(--color-error)] uppercase block font-semibold">Current Stock</span>
+                          <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
+                            <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">Current Stock</span>
                             <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_store} {item.unit || 'PCS'}</span>
                           </div>
                         </div>
@@ -1679,17 +1670,17 @@ export default function OwnerStats({ isActive }) {
                               <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </div>
-                          <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-medium)]">
+                          <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded-md border border-[var(--border-medium)]">
                             #{item.barcode}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
-                          <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                            <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Min Alert</span>
+                          <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                            <span className="text-2xs text-[var(--text-secondary)] uppercase block">Min Alert</span>
                             <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
                           </div>
-                          <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded">
-                            <span className="text-[11px] text-[var(--color-error)] uppercase block font-semibold">Current Whse</span>
+                          <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
+                            <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">Current Whse</span>
                             <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_warehouse} {item.unit || 'PCS'}</span>
                           </div>
                         </div>
@@ -1699,7 +1690,7 @@ export default function OwnerStats({ isActive }) {
 
                     {activeModal === 'dead-stock' && deadStockItems.length === 0 && (
                       <div className="h-48 flex items-center justify-center text-sm font-semibold text-[var(--color-success)] text-center px-4">
-                        Great job! All your stock is active and moving.
+                        No dead stock. Every item in stock has sold in the last year.
                       </div>
                     )}
                     {activeModal === 'dead-stock' && deadStockItems.length > 0 && filteredDeadStock.length === 0 && (
@@ -1714,17 +1705,17 @@ export default function OwnerStats({ isActive }) {
                               <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </div>
-                          <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-medium)]">
+                          <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded-md border border-[var(--border-medium)]">
                             #{item.barcode}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
-                          <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded">
-                            <span className="text-[11px] text-[var(--text-secondary)] uppercase block">Locked Qty</span>
+                          <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
+                            <span className="text-2xs text-[var(--text-secondary)] uppercase block">Locked Qty</span>
                             <span className="font-bold text-[var(--color-warning)] tabular-nums">{item.totalQty}</span>
                           </div>
-                          <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded">
-                            <span className="text-[11px] text-[var(--color-error)] uppercase block font-semibold">Capital Tied Up</span>
+                          <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
+                            <span className="text-2xs text-[var(--color-error)] block font-semibold">Capital Tied Up</span>
                             <span className="font-bold text-[var(--color-error)] tabular-nums">₹{formatINR(item.deadValue, 2)}</span>
                           </div>
                         </div>
@@ -1735,7 +1726,7 @@ export default function OwnerStats({ isActive }) {
                   {/* DESKTOP STOCK TABLE */}
                   <table className="hidden md:table w-full text-center border-collapse">
                     <thead className="sticky top-0 z-20 shadow-sm" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
-                      <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                      <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                         {activeModal === 'dead-stock' ? (
                           <>
                             <SortTh label="Barcode" sortKey="barcode" sort={deadSort} onSort={toggleDeadSort} className="p-3 w-32" style={{ borderRight: '1px solid var(--border-medium)' }} />
@@ -1786,7 +1777,7 @@ export default function OwnerStats({ isActive }) {
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
                             {item.stock_store} {item.unit || 'PCS'}
                             {hasBatchBreakdown(item, 'stock_store') && (
-                              <span className="block text-[11px] font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_store').length} batches</span>
+                              <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_store').length} batches</span>
                             )}
                           </td>
                         </tr>
@@ -1816,7 +1807,7 @@ export default function OwnerStats({ isActive }) {
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
                             {item.stock_warehouse} {item.unit || 'PCS'}
                             {hasBatchBreakdown(item, 'stock_warehouse') && (
-                              <span className="block text-[11px] font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_warehouse').length} batches</span>
+                              <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help">{stockBatches(item, 'stock_warehouse').length} batches</span>
                             )}
                           </td>
                         </tr>
@@ -1824,7 +1815,7 @@ export default function OwnerStats({ isActive }) {
                       {activeModal === 'dead-stock' && deadStockItems.length === 0 && (
                         <tr style={{ border: 'none', borderBottom: 'none' }} className="border-none hover:bg-transparent">
                           <td colSpan="4" className="h-64 align-middle text-center text-sm font-semibold border-none" style={{ color: 'var(--color-success)', border: 'none' }}>
-                            Great job! All your stock is active and moving.
+                            No dead stock. Every item in stock has sold in the last year.
                           </td>
                         </tr>
                       )}
@@ -1850,7 +1841,7 @@ export default function OwnerStats({ isActive }) {
                     {activeModal === 'dead-stock' && deadStockItems.length > 0 && (
                       <tfoot className="sticky bottom-0" style={{ backgroundColor: 'var(--bg-tertiary)', borderTop: '1px solid var(--border-medium)' }}>
                         <tr className="h-11">
-                          <td colSpan={3} className="px-3 text-right text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
+                          <td colSpan={3} className="px-3 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
                             Total ({filteredDeadStock.length} {filteredDeadStock.length === 1 ? 'item' : 'items'})
                           </td>
                           <td className="px-3 text-center text-sm font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>

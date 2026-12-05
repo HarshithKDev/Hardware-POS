@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabaseClient';
 import { Spinner, EyeIcon, EyeSlashIcon } from './SharedUI';
+import { X, ArrowLeft } from 'lucide-react';
 import { getWorkerEmail, getLegacyWorkerEmail } from './constants';
 import { buttonClass } from './components/ui';
 import { generateId } from './utils';
@@ -278,7 +279,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
         if (!activeWorker || dbError) {
           await supabase.auth.signOut({ scope: 'local' });
-          setError('Access Denied: Your account was removed by the owner.');
+          setError('This account was removed by the shop owner.');
           setIsAuthenticating(false);
           return;
         }
@@ -305,8 +306,8 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
     if (isExistingLogin) {
       return (
         <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
-          <div className="w-full max-w-sm p-6 md:p-8 rounded-xl border border-[var(--border-light)] shadow-2xl" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h2 className="text-2xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>Owner Login</h2>
+          <div className="w-full max-w-sm p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+            <h2 className="text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Owner Login</h2>
             <p className="mb-5 text-sm" style={{ color: 'var(--text-secondary)' }}>Log in to access your registered shop.</p>
             <form onSubmit={handleOwnerLogin} className="space-y-4">
               <div>
@@ -339,8 +340,8 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
     return (
       <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
-        <div className="w-full max-w-lg p-6 md:p-8 rounded-xl border border-[var(--border-light)] shadow-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-          <h2 className="text-2xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>Register Your Shop</h2>
+        <div className="w-full max-w-lg p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+          <h2 className="text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Register Your Shop</h2>
           <p className="mb-5 text-sm" style={{ color: 'var(--text-secondary)' }}>Set up your POS system in minutes.</p>
           <form onSubmit={handleSetup} className="space-y-4">
             
@@ -402,7 +403,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
             {/* Divider */}
             <div className="pt-2 pb-1">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>— Bill & Contact Details (Optional) —</p>
+              <p className="text-xs font-bold " style={{ color: 'var(--text-tertiary)' }}>— Bill & Contact Details (Optional) —</p>
             </div>
 
             <div>
@@ -442,7 +443,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
   return (
     <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
-      <div className="w-full max-w-md p-8 md:p-10 rounded-xl overflow-hidden border border-[var(--border-light)] shadow-2xl" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+      <div className="w-full max-w-md p-8 md:p-10 rounded-lg overflow-hidden border border-[var(--border-light)] shadow-2xl" style={{ backgroundColor: 'var(--bg-secondary)' }}>
         <div className="text-center mb-8 pb-4" style={{ borderBottom: '1px solid var(--border-medium)' }}>
           {shopSettings?.logo_url ? (
             <img
@@ -461,16 +462,16 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               {(shopSettings?.shop_name || 'H').trim().charAt(0).toUpperCase()}
             </div>
           )}
-          <h1 className="text-xl font-bold uppercase tracking-widest leading-snug w-[85%] max-w-[320px] mx-auto" style={{ color: 'var(--text-primary)' }}>
+          <h1 className="text-2xl font-semibold leading-snug w-[85%] max-w-[320px] mx-auto" style={{ color: 'var(--text-primary)' }}>
             {shopSettings?.shop_name}
           </h1>
-          <p className="text-xs uppercase mt-2" style={{ color: 'var(--text-tertiary)' }}>Select User to Continue</p>
+          <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>Select User to Continue</p>
         </div>
 
         {notice && (
           <div role="status" className="mb-5 -mt-3 flex items-start justify-between gap-3 rounded-md px-3 py-2.5 text-sm" style={{ backgroundColor: 'var(--color-warning-bg, var(--bg-tertiary))', border: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
             <span>{notice}</span>
-            <button type="button" aria-label="Dismiss" className="shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]" onClick={() => { clearLoginNotice(); setNotice(''); }}>✕</button>
+            <button type="button" aria-label="Dismiss" className="shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]" onClick={() => { clearLoginNotice(); setNotice(''); }}><X className="w-4 h-4" aria-hidden="true" /></button>
           </div>
         )}
 
@@ -509,12 +510,12 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
           <div>
             <button
               onClick={() => { setStep(1); setError(''); setPassword(''); setOperatorId(''); }}
-              className="text-sm hover:underline mb-4 flex items-center"
-              style={{ color: 'var(--color-accent)' }}
+              className={buttonClass({ variant: 'ghost', size: 'sm', className: '-ml-3 mb-4' })}
             >
-              ← Back
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              Back
             </button>
-            <h2 className="text-2xl font-medium mb-2" style={{ color: 'var(--text-primary)' }}>Welcome Back</h2>
+            <h2 className="text-2xl font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Welcome Back</h2>
             <p className="mb-6 text-sm" style={{ color: 'var(--text-secondary)' }}>
               {role === 'owner' ? 'Enter Owner Password' : 'Enter Staff Details'}
             </p>
@@ -580,7 +581,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                   id="rememberMe"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300 focus:ring-[var(--color-accent)] cursor-pointer"
+                  className="w-4 h-4 rounded-md border-gray-300 focus:ring-[var(--color-accent)] cursor-pointer"
                   style={{ accentColor: 'var(--color-accent)' }}
                 />
                 <label htmlFor="rememberMe" className="text-sm font-medium select-none cursor-pointer" style={{ color: 'var(--text-secondary)' }}>

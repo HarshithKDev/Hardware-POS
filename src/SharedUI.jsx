@@ -20,7 +20,7 @@ export const PageLoader = ({ text = "Loading..." }) => (
       <span></span>
     </div>
     {text && (
-      <p className="text-xs font-semibold uppercase tracking-widest animate-pulse" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'var(--text-tertiary)' }}>
         {text}
       </p>
     )}
@@ -135,10 +135,7 @@ export function CreatableDropdown({ value, onChange, options = [], placeholder, 
           {filteredOptions.map(opt => (
             <div
               key={opt}
-              className="px-3 py-2 text-sm cursor-pointer transition-colors"
-              style={{ color: 'var(--text-primary)', backgroundColor: 'var(--bg-secondary)' }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--color-accent)'; e.currentTarget.style.color = '#fff'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-secondary)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+              className="px-3 py-2 text-sm cursor-pointer transition-colors bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--color-accent)] hover:text-white"
               onClick={() => {
                 onChange(opt);
                 setSearch(opt);
@@ -150,10 +147,7 @@ export function CreatableDropdown({ value, onChange, options = [], placeholder, 
           ))}
           {search.trim() && !exactMatch && (
             <div
-              className="px-3 py-2 text-sm cursor-pointer font-bold transition-colors"
-              style={{ color: 'var(--color-accent)', backgroundColor: 'var(--bg-tertiary)' }}
-              onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--color-accent)'; e.currentTarget.style.color = '#fff'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)'; e.currentTarget.style.color = 'var(--color-accent)'; }}
+              className="px-3 py-2 text-sm cursor-pointer font-bold transition-colors bg-[var(--bg-tertiary)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-white"
               onClick={() => {
                 onCreate(search.trim());
                 setIsOpen(false);

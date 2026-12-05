@@ -209,7 +209,7 @@ export default function WorkerScanner({ cashierName }) {
 
       if (maxStock <= 0) {
         playScanErrorSound();
-        showAlert(`${item.name} is currently out of stock!`, "Out of Stock");
+        showAlert(`${item.name} is out of stock.`, "Out of Stock");
         return;
       }
 
@@ -226,7 +226,7 @@ export default function WorkerScanner({ cashierName }) {
           const currentQty = Number(prev[existingIdx].quantity) || 0;
           if (currentQty + addQty > maxStock) {
             playScanErrorSound();
-            showAlert(`You only have ${maxStock} in stock for ${item.name}!`, "Stock Limit");
+            showAlert(`Only ${maxStock} of ${item.name} in stock.`, "Stock Limit");
             return prev;
           }
           playScanSuccessSound();
@@ -269,7 +269,7 @@ export default function WorkerScanner({ cashierName }) {
     const itemToUpdate = cart.find(i => i.id === id);
     
     if (itemToUpdate && newQty !== '' && newQty > (itemToUpdate.maxStock || 0)) {
-      showAlert(`You only have ${itemToUpdate.maxStock} in stock for ${itemToUpdate.name}!`, "Stock Limit");
+      showAlert(`Only ${itemToUpdate.maxStock} of ${itemToUpdate.name} in stock.`, "Stock Limit");
       newQty = itemToUpdate.maxStock;
     }
 
@@ -292,7 +292,7 @@ export default function WorkerScanner({ cashierName }) {
       
       if (error) throw error;
       
-      showAlert("List sent to checkout counter successfully!", "Success");
+      showAlert("List sent to the checkout counter.", "Sent");
       setCart([]);
       setIsScanning(false);
     } catch (err) {
@@ -317,13 +317,13 @@ export default function WorkerScanner({ cashierName }) {
           <button
             onClick={handleSend}
             disabled={isSending}
-            className="w-full py-6 text-white font-black text-xl shadow-lg rounded-lg transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-3"
+            className="w-full py-6 text-white font-bold text-xl shadow-lg rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-3"
             style={{ backgroundColor: 'var(--color-accent-solid)' }}
           >
-            {isSending ? 'SENDING...' : (
+            {isSending ? 'Sending…' : (
               <>
                 <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                SEND {cart.length} {cart.length === 1 ? 'ITEM' : 'ITEMS'}
+                Send {cart.length} {cart.length === 1 ? 'item' : 'items'}
               </>
             )}
           </button>
@@ -333,7 +333,7 @@ export default function WorkerScanner({ cashierName }) {
       {/* Camera Area */}
       {isScanning && (
         <div className="p-4 w-full flex justify-center bg-[var(--bg-primary)] flex-shrink-0" style={{ borderBottom: '1px solid var(--border-medium)' }}>
-          <div className="w-full max-w-md rounded-xl overflow-hidden border-2 flex flex-col justify-center relative shadow-lg" style={{ minHeight: '220px', borderColor: 'var(--color-success)', backgroundColor: '#000000' }}>
+          <div className="w-full max-w-md rounded-lg overflow-hidden border-2 flex flex-col justify-center relative shadow-lg" style={{ minHeight: '220px', borderColor: 'var(--color-success)', backgroundColor: '#000000' }}>
             <style>{`
               #reader { width: 100% !important; border: none !important; }
               #reader video { width: 100% !important; max-height: 280px !important; object-fit: cover !important; }
@@ -349,7 +349,7 @@ export default function WorkerScanner({ cashierName }) {
         {cart.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6">
             <svg className="w-20 h-20 mb-6 opacity-30" fill="currentColor" viewBox="0 0 20 20" style={{ color: 'var(--text-secondary)' }}><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /></svg>
-            <p className="text-xl font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>List is Empty</p>
+            <p className="text-xl font-bold " style={{ color: 'var(--text-secondary)' }}>List is Empty</p>
             <p className="text-base mt-2 font-medium" style={{ color: 'var(--text-tertiary)' }}>Tap the green button below to start.</p>
           </div>
         ) : (
@@ -360,10 +360,10 @@ export default function WorkerScanner({ cashierName }) {
                   <span className="font-bold text-xl leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
                   {item.instance_barcode && <span className="font-mono text-sm mt-1" style={{ color: 'var(--color-accent)' }}>Piece #{item.instance_barcode}</span>}
                   <div className="flex gap-2 mt-2">
-                    <span className="text-[12px] font-semibold px-2 py-1 uppercase tracking-wider rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
                       MRP: ₹{formatINR(Number(item.price || 0), 2)}
                     </span>
-                    <span tabIndex={-1} className="outline-none text-[12px] font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
                       MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
                     </span>
                   </div>
@@ -380,7 +380,7 @@ export default function WorkerScanner({ cashierName }) {
               </div>
               
               <div className="flex justify-between items-center mt-2 pt-4" style={{ borderTop: '2px dashed var(--border-light)' }}>
-                <span className="text-base font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
+                <span className="text-base font-semibold" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
                 <div className="flex items-center gap-2">
                   <button onClick={() => updateQuantity(item.id, Number(item.quantity) - 1)} className="w-14 h-14 flex items-center justify-center rounded-md bg-[var(--bg-tertiary)] active:bg-[var(--bg-hover)] text-[var(--text-primary)] border-2 border-[var(--border-medium)] font-bold text-3xl leading-none">-</button>
                   <input
@@ -407,7 +407,7 @@ export default function WorkerScanner({ cashierName }) {
               unlockAudio();
               setIsScanning(!isScanning);
             }}
-            className="w-full py-5 font-bold text-lg text-white shadow-md rounded-md transition-all active:scale-95 flex items-center justify-center gap-2"
+            className="w-full py-5 font-bold text-lg text-white shadow-md rounded-md transition-all flex items-center justify-center gap-2"
             style={{ backgroundColor: isScanning ? 'var(--color-error)' : 'var(--color-success)' }}
           >
             {isScanning ? (

@@ -69,7 +69,7 @@ export default function StaffBottomNav({ tabs, activeTab, onSelect }) {
                 type="button"
                 onClick={() => { setMoreOpen(false); onSelect(t.key); }}
                 aria-current={active ? 'page' : undefined}
-                className="flex flex-col items-center justify-center gap-2 min-h-[84px] px-2 py-3 rounded-xl border text-center text-sm font-semibold leading-tight transition-colors hover:bg-[var(--bg-hover)]"
+                className="flex flex-col items-center justify-center gap-2 min-h-[84px] px-2 py-3 rounded-lg border text-center text-sm font-semibold leading-tight transition-colors hover:bg-[var(--bg-hover)]"
                 style={{
                   borderColor: active ? 'var(--color-accent)' : 'var(--border-medium)',
                   color: active ? 'var(--color-accent)' : 'var(--text-primary)',

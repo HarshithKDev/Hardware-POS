@@ -20,6 +20,9 @@
   --radius-xl: 10px;
   --radius-2xl: 14px;
   --radius-3xl: 14px;
+  /* Smallest text step (11px) for table headers, badges and tiny labels; below text-xs (12px).
+     No line height of its own: it keeps the surrounding one, as the old text-[11px] did. */
+  --text-2xs: 0.6875rem;
 }
 
 @layer utilities {

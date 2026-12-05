@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import BatchDetailsView from './BatchDetailsView';
+import { ModalCloseButton } from './components/ui/Modal';
 
 /**
  * BatchDetailsModal
@@ -22,14 +23,16 @@ export default function BatchDetailsModal({
       aria-modal="true"
     >
       <div 
-        className="w-full max-w-6xl h-[92vh] supports-[height:100dvh]:h-[92dvh] rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] flex flex-col p-4 sm:p-6"
+        className="relative w-full max-w-6xl h-[92vh] supports-[height:100dvh]:h-[92dvh] rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] flex flex-col p-4 sm:p-6"
         style={{ backgroundColor: 'var(--bg-secondary)' }}
       >
+        <ModalCloseButton onClick={onClose} title="Close" className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10" />
         <BatchDetailsView
           barcode={item.barcode}
           initialItem={item}
           onBack={onClose}
           viewType={viewType}
+          inModal
         />
       </div>
     </div>,

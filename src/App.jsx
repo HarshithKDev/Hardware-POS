@@ -674,7 +674,7 @@ function App() {
 
       {/* NAVBAR */}
       <nav
-        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-[9999] print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-xl border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)]"
+        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-[9999] print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)]"
         style={{
           backgroundColor: 'var(--bg-secondary)',
         }}

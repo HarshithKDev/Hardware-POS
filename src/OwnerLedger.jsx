@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
 import { formatDateTime, escapeIlike, formatDayHeader, useSessionState } from './utils';
 import { SALES_PER_PAGE } from './constants';
-import { Search, Undo2, X, Phone, Calendar } from 'lucide-react';
+import { Search, Undo2, X, Phone, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import BillDetailsView from './BillDetailsView';
 import { getInventoryItemByBarcode } from './services/db';
 import { readRows } from './services/secureRead';
@@ -592,7 +592,7 @@ export default function OwnerLedger({ isActive }) {
         <PageTitleReset
           title="Sales & Returns"
           onReset={handleResetLedger}
-          tooltip="Click title to reset customer search and date filters to default"
+          tooltip="Reset customer search and date filters to default"
         />
         {isOwner && SHOW_DAY_CLOSING && (
           <Button
@@ -661,7 +661,7 @@ export default function OwnerLedger({ isActive }) {
               <div
                 className="absolute top-full left-0 right-0 mt-1 rounded-lg shadow-xl z-50 overflow-hidden border border-[var(--border-medium)] bg-[var(--bg-secondary)] py-1 max-h-64 overflow-y-auto"
               >
-                <div className="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] border-b border-[var(--border-light)]">
+                <div className="px-3.5 py-1.5 text-2xs font-bold text-[var(--text-tertiary)] border-b border-[var(--border-light)]">
                   Customer Suggestions (Phone / Name)
                 </div>
                 {filteredSuggestions.map((cust, idx) => (
@@ -686,7 +686,7 @@ export default function OwnerLedger({ isActive }) {
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-[var(--color-accent)] font-semibold uppercase">Filter</span>
+                    <span className="text-2xs text-[var(--color-accent)] font-semibold uppercase">Filter</span>
                   </button>
                 ))}
               </div>
@@ -761,7 +761,7 @@ export default function OwnerLedger({ isActive }) {
               <col style={{ width: '14%' }} />
             </colgroup>
             <thead className="hidden md:table-header-group sticky top-0 z-20 glass-header" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
-              <tr className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              <tr className="text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                 <SortTh label="Date & Time" sortKey="date" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[20%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
                 <SortTh label="Customer" sortKey="customer" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[24%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
                 <SortTh label="Cashier" sortKey="cashier" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[16%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
@@ -914,7 +914,7 @@ export default function OwnerLedger({ isActive }) {
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
                 title="Previous Day"
               >
-                <span>&larr;<span className="hidden sm:inline"> Previous</span></span>
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Previous</span>
               </button>
 
               <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-x-1.5 gap-y-1 sm:gap-2 text-xs font-medium text-[var(--text-secondary)] text-center min-w-0">
@@ -955,7 +955,7 @@ export default function OwnerLedger({ isActive }) {
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
                 title="Next Day"
               >
-                <span><span className="hidden sm:inline">Next </span>&rarr;</span>
+                <span className="hidden sm:inline">Next</span><ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </>
           ) : (
@@ -966,7 +966,7 @@ export default function OwnerLedger({ isActive }) {
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-5' })}
                 title="Previous Page"
               >
-                <span>&larr;<span className="hidden sm:inline"> Prev</span></span>
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Prev</span>
               </button>
 
               <div className="text-xs text-[var(--text-secondary)] text-center truncate px-1">
@@ -979,7 +979,7 @@ export default function OwnerLedger({ isActive }) {
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-5' })}
                 title="Next Page"
               >
-                <span><span className="hidden sm:inline">Next </span>&rarr;</span>
+                <span className="hidden sm:inline">Next</span><ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </>
           )}
@@ -1082,7 +1082,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
       footer={(
         <div className="w-full flex flex-col gap-3">
           <div className="flex justify-between items-center">
-            <span className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Total Refund Amount:</span>
+            <span className="text-sm font-semibold text-[var(--text-secondary)]">Total Refund Amount:</span>
             <span className="text-2xl font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>₹{formatINR(refundAmount, 2)}</span>
           </div>
           <div className="flex justify-end gap-2">
@@ -1123,7 +1123,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                     <div className="font-semibold text-[var(--text-primary)]">{item.name}</div>
                     <div className="text-xs text-[var(--text-secondary)]">₹{formatINR(Number(item.price_at_sale), 2)} (old bill)</div>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)] text-right">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)] text-right">
                     {isAll ? 'Refunded with the full bill' : 'Refunded only with the full bill'}
                   </span>
                 </div>
@@ -1140,7 +1140,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                       checked={isSelected} 
                       readOnly
                       disabled={isCuttable}
-                      className="w-4 h-4 rounded cursor-pointer pointer-events-none"
+                      className="w-4 h-4 rounded-md cursor-pointer pointer-events-none"
                       style={{ accentColor: 'var(--color-accent)' }}
                     />
                     <div>
@@ -1155,7 +1155,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
 
                   {isCuttable ? (
                     <div className="flex items-center">
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)]">
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)]">
                         Non-returnable (Cut Item)
                       </span>
                     </div>
@@ -1165,7 +1165,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                         type="button"
                         onClick={() => handleQtyChange(item, -1)} 
                         disabled={returnQty <= 0} 
-                        className="tap-area relative w-7 h-7 max-md:w-10 max-md:h-10 rounded border border-[var(--border-medium)] flex items-center justify-center bg-[var(--bg-secondary)] text-[var(--text-primary)] disabled:opacity-40 hover:bg-[var(--bg-hover)] transition-colors text-sm font-bold"
+                        className="tap-area relative w-7 h-7 max-md:w-10 max-md:h-10 rounded-md border border-[var(--border-medium)] flex items-center justify-center bg-[var(--bg-secondary)] text-[var(--text-primary)] disabled:opacity-40 hover:bg-[var(--bg-hover)] transition-colors text-sm font-bold"
                       >
                         -
                       </button>
@@ -1185,13 +1185,13 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                             });
                           }
                         }}
-                        className="w-12 h-7 max-md:h-10 text-center font-bold text-sm rounded border border-[var(--border-medium)] bg-[var(--bg-input)] text-[var(--text-primary)] focus:outline-none"
+                        className="w-12 h-7 max-md:h-10 text-center font-bold text-sm rounded-md border border-[var(--border-medium)] bg-[var(--bg-input)] text-[var(--text-primary)] focus:outline-none"
                       />
                       <button 
                         type="button"
                         onClick={() => handleQtyChange(item, 1)} 
                         disabled={returnQty >= maxQty} 
-                        className="tap-area relative w-7 h-7 max-md:w-10 max-md:h-10 rounded border border-[var(--border-medium)] flex items-center justify-center bg-[var(--bg-secondary)] text-[var(--text-primary)] disabled:opacity-40 hover:bg-[var(--bg-hover)] transition-colors text-sm font-bold"
+                        className="tap-area relative w-7 h-7 max-md:w-10 max-md:h-10 rounded-md border border-[var(--border-medium)] flex items-center justify-center bg-[var(--bg-secondary)] text-[var(--text-primary)] disabled:opacity-40 hover:bg-[var(--bg-hover)] transition-colors text-sm font-bold"
                       >
                         +
                       </button>

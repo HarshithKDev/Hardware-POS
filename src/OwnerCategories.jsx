@@ -250,19 +250,19 @@ export default function OwnerCategories() {
         title="Categories & Sub-categories"
         subtitle="Group your items. Pick a category to see and edit its sub-categories."
         onReset={handleResetCategories}
-        tooltip="Click title to clear the search and the add fields"
+        tooltip="Clear the search and the add fields"
       />
 
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(260px,340px)_1fr] gap-4">
         {/* LEFT: categories */}
         <section
           aria-label="Categories"
-          className={`${mobileDetailOpen ? 'max-md:hidden' : ''} flex flex-col min-h-0 rounded-xl border border-[var(--border-light)] overflow-hidden`}
+          className={`${mobileDetailOpen ? 'max-md:hidden' : ''} flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] overflow-hidden`}
           style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
           <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Categories</h2>
+              <h2 className="text-xs font-semibold text-[var(--text-secondary)]">Categories</h2>
               <span className="text-xs font-semibold tabular-nums text-[var(--text-tertiary)]">{listState === 'ready' ? categories.length : ''}</span>
             </div>
             <form onSubmit={handleAddCategory} className="flex gap-2">
@@ -318,7 +318,7 @@ export default function OwnerCategories() {
         {/* RIGHT: sub-categories of the selected category */}
         <section
           aria-label="Sub-categories"
-          className={`${mobileDetailOpen ? '' : 'max-md:hidden'} flex flex-col min-h-0 rounded-xl border border-[var(--border-light)] overflow-hidden`}
+          className={`${mobileDetailOpen ? '' : 'max-md:hidden'} flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] overflow-hidden`}
           style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
           {listState !== 'ready' ? (

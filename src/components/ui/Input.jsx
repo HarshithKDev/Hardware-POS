@@ -3,7 +3,7 @@ import { forwardRef, useId } from 'react';
 /** Small label used above form controls (one style everywhere). */
 export function FieldLabel({ htmlFor, children, required = false, hint, className = '' }) {
   return (
-    <label htmlFor={htmlFor} className={`flex items-center justify-between gap-2 mb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] ${className}`}>
+    <label htmlFor={htmlFor} className={`flex items-center justify-between gap-2 mb-1.5 text-xs font-semibold text-[var(--text-secondary)] ${className}`}>
       <span>
         {children}
         {required && <span className="ml-0.5 text-[var(--color-error)]" aria-hidden="true">*</span>}

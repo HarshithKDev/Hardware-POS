@@ -13,7 +13,7 @@ const TONES = {
 export default function Badge({ tone = 'neutral', className = '', children, ...rest }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${TONES[tone] || TONES.neutral} ${className}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-2xs font-bold uppercase tracking-wider whitespace-nowrap ${TONES[tone] || TONES.neutral} ${className}`}
       {...rest}
     >
       {children}

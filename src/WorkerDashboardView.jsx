@@ -12,7 +12,7 @@ import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE,
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
-import { buttonClass, useSort, SortControl, SortTh } from './components/ui';
+import { useSort, SortControl, SortTh, ModalCloseButton } from './components/ui';
 
 // Each product's own minimum (set in the catalogue), falling back to the shop-wide default,
 // the same rule the owner's dashboard uses
@@ -68,7 +68,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'print-barcode',
           path: '/terminal/print-barcode',
-          title: 'Print\nBarcodes',
+          title: 'Print Barcodes',
           bg: '#0E7490',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,7 +83,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       {
         key: 'receive',
         path: '/terminal/receive',
-        title: `Receiving Stock\n${isWarehouseDisabled ? 'Into Store' : 'From Wholesaler'}`,
+        title: 'Receiving Stock',
+        sub: isWarehouseDisabled ? 'Into store' : 'From wholesaler',
         bg: '#2563EB',
         icon: (
           <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
@@ -95,7 +96,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       list.push({
         key: 'transfer',
         path: '/terminal/transfer',
-        title: 'Sending Stock\nWarehouse to Store',
+        title: 'Sending Stock',
+        sub: 'Warehouse to store',
         bg: '#B45309',
         icon: (
           <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
@@ -108,7 +110,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'checkout',
           path: '/terminal/checkout',
-          title: 'Checkout\nCustomer',
+          title: 'Checkout',
           bg: '#047857',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
@@ -117,7 +119,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'sales',
           path: '/terminal/sales',
-          title: 'Sales &\nReturns',
+          title: 'Sales & Returns',
           bg: '#DC2626',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
@@ -126,7 +128,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'print-barcode',
           path: '/terminal/print-barcode',
-          title: 'Print\nBarcodes',
+          title: 'Print Barcodes',
           bg: '#0E7490',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,7 +139,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'expenses',
           path: '/terminal/expenses',
-          title: 'Expenses &\nAdvances',
+          title: 'Expenses & Advances',
           bg: '#BE123C',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
@@ -146,7 +148,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'screw-boxes',
           path: '/terminal/screw-boxes',
-          title: 'Screw\nBoxes',
+          title: 'Screw Boxes',
           bg: '#4338CA',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
@@ -158,7 +160,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'lookup',
           path: '/terminal/lookup',
-          title: 'Item & Stock\nLookup',
+          title: 'Item & Stock Lookup',
           bg: '#6D28D9',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -169,7 +171,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'scanner',
           path: '/terminal/scanner',
-          title: 'Floor\nScanner',
+          title: 'Floor Scanner',
           bg: '#0E7490',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -597,7 +599,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
   const headStyle = { backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' };
   const fixedHeaderContent = useCallback(() => (
-    <tr className="h-10 text-[11px] font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
+    <tr className="h-10 text-2xs font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
       <SortTh label="Barcode" sortKey="barcode" sort={listSort} onSort={toggleListSort} className="p-2 md:p-3 w-[15%] md:w-auto align-middle" style={headStyle} />
       <th className="p-2 md:p-3 w-[12%] md:w-auto align-middle" style={headStyle}>Batch</th>
       <SortTh label="Name" sortKey="name" sort={listSort} onSort={toggleListSort} className={`p-2 md:p-3 ${isWarehouseDisabled ? 'w-[45%]' : 'w-[35%]'} md:w-auto align-middle`} style={headStyle} />
@@ -612,13 +614,13 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   ), [isWarehouseDisabled, sortOption]);
 
   return (
-    <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-xl border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
+    <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
       <PageTitleReset
         title="Dashboard"
         tag="h2"
         onReset={handleResetWorkerDashboard}
         className="mb-3 md:mb-4 hidden md:flex"
-        tooltip="Click title to reset inventory search, category, and sub-category filters to default"
+        tooltip="Reset inventory search, category, and sub-category filters to default"
       />
       
       {/* Action tiles + low-stock box(es). Laptop/desktop: one or two rows that each fill the
@@ -634,26 +636,29 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           <button 
             key={card.key}
             onClick={() => navigate(card.path)}
-            className={`${isSupervisor ? 'col-span-full ' : ''}lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-xl flex flex-col items-center justify-center text-center transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:translate-y-0 active:brightness-95 shadow-md relative group cursor-pointer`}
+            className={`${isSupervisor ? 'col-span-full ' : ''}lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-lg flex flex-col items-center justify-center text-center transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:translate-y-0 active:brightness-95 shadow-md relative group cursor-pointer`}
             style={{ backgroundColor: card.bg, color: 'white', '--span': boxSpan(idx) }}
           >
             {card.icon}
-            <span className="font-bold text-xs md:text-sm lg:text-base leading-tight whitespace-pre-line">
+            <span className="font-bold text-xs md:text-sm lg:text-base leading-tight text-balance">
               {card.title}
             </span>
+            {card.sub && (
+              <span className="mt-0.5 text-2xs md:text-xs font-medium leading-tight opacity-85">{card.sub}</span>
+            )}
           </button>
         ))}
         <button onClick={() => openLowStock('store')}
           className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: storeAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-          <p className="text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
+          <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
           <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
         </button>
         {!isWarehouseDisabled && (
           <button onClick={() => openLowStock('warehouse')}
             className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
             <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: whseAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-            <p className="text-[11px] md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
+            <p className="text-2xs md:text-xs font-semibold mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
             <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: whseAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{whseAlerts} {whseAlerts === 1 ? 'Item' : 'Items'}</p>
           </button>
         )}
@@ -672,7 +677,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               debouncedSetSearch(e.target.value);
             }}
             className="w-full h-10 px-2.5 sm:px-3 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg leading-normal"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)', colorScheme: 'dark' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           />
         </div>
 
@@ -682,7 +687,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             onChange={(e) => handleCategoryChange(e.target.value)}
             aria-label="Filter by category"
             className="w-full h-10 pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)', colorScheme: 'dark' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           >
             <option value="ALL" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>All Categories</option>
             {categories.map((catName) => (
@@ -700,7 +705,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             aria-label="Filter by sub-category"
             disabled={availableSubcategories.length === 0}
             className="w-full h-10 pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate disabled:opacity-50"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)', colorScheme: 'dark' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           >
             <option value="ALL" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
               {availableSubcategories.length === 0 && selectedCategory !== 'ALL' ? (isPhone ? 'No Sub Cat' : 'No Sub-Categories') : (isPhone ? 'All Sub Cat' : 'All Sub-Categories')}
@@ -841,25 +846,15 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             role="dialog"
             aria-modal="true"
             aria-labelledby="low-stock-modal-title"
-            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
+            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
             style={{ backgroundColor: 'var(--bg-secondary)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              className="flex justify-between items-center px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]"
-              style={{ backgroundColor: 'var(--bg-tertiary)' }}
-            >
-              <span id="low-stock-modal-title" className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
+              <h3 id="low-stock-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
                 {isWarehouseDisabled ? 'Low Stock Items' : (lowStockModal.type === 'store' ? 'Store Low Stock Items' : 'Low Warehouse Stock Items')}
-              </span>
-              <button
-                onClick={() => setLowStockModal({ isOpen: false, type: null })}
-                className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                title="Close (Esc)"
-              >
-                <span>Close</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
+              </h3>
+              <ModalCloseButton onClick={() => setLowStockModal({ isOpen: false, type: null })} />
             </div>
             
             {!isModalLoading && (modalItems?.length || 0) > 0 && (
@@ -914,17 +909,17 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               ) : (
                 <div className="flex flex-col gap-3">
                   {filteredLowItems.map(item => (
-                    <div key={item.id} className="p-3 border flex justify-between items-center shadow-sm" style={{ borderColor: 'var(--border-light)', backgroundColor: 'var(--bg-primary)' }}>
+                    <div key={item.id} className="p-3 border rounded-lg flex justify-between items-center shadow-sm" style={{ borderColor: 'var(--border-light)', backgroundColor: 'var(--bg-primary)' }}>
                       <div className="flex flex-col gap-1">
                         <span className="font-bold text-sm leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-sm self-start" style={{ color: 'var(--color-accent)' }}>#{item.barcode}</span>
+                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start" style={{ color: 'var(--color-accent)' }}>#{item.barcode}</span>
                         {(item.category || item.sub_category) && (
                           <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-4 md:gap-6">
                         <div className="flex flex-col items-center">
-                          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
+                          <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
                           <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                             {item.stock_store}
                           </span>
@@ -933,7 +928,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <>
                             <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                             <div className="flex flex-col items-center">
-                              <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Warehouse</span>
+                              <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Warehouse</span>
                               <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                                 {item.stock_warehouse}
                               </span>
@@ -942,7 +937,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                         )}
                         <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                         <div className="flex flex-col items-center min-w-[2.5rem]">
-                          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
+                          <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
                           <span className="text-lg font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
                             {lowStockModal.type === 'warehouse' ? minWarehouse(item) : minStore(item)}
                           </span>

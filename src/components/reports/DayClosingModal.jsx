@@ -84,7 +84,7 @@ const Line = ({ label, value, sign, muted = false }) => (
 
 const Stat = ({ label, value, sub }) => (
   <div className="flex-1 min-w-[150px] px-4 py-3">
-    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">{label}</p>
+    <p className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">{label}</p>
     <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--text-primary)]">{value}</p>
     {sub && <p className="text-xs text-[var(--text-tertiary)] mt-0.5">{sub}</p>}
   </div>
@@ -178,14 +178,14 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
       ) : report && (
         <div className="flex flex-col gap-5">
           {/* 1. Sales at a glance */}
-          <div className="flex flex-wrap divide-x divide-[var(--border-light)] rounded-[10px] border border-[var(--border-light)] bg-[var(--bg-primary)]">
+          <div className="flex flex-wrap divide-x divide-[var(--border-light)] rounded-lg border border-[var(--border-light)] bg-[var(--bg-primary)]">
             <Stat label="Total sales" value={rupees(report.sales.total)} sub={`${report.sales.count} ${report.sales.count === 1 ? 'bill' : 'bills'}`} />
             <Stat label="Cash" value={rupees(report.sales.cash)} />
             <Stat label="UPI" value={rupees(report.sales.upi)} />
           </div>
 
           {/* 2. Cash drawer check */}
-          <section className="rounded-[10px] border border-[var(--border-light)] bg-[var(--bg-primary)] overflow-hidden">
+          <section className="rounded-lg border border-[var(--border-light)] bg-[var(--bg-primary)] overflow-hidden">
             <div className="px-4 py-3 border-b border-[var(--border-light)]">
               <h4 className="text-sm font-semibold text-[var(--text-primary)]">Cash drawer check</h4>
             </div>
@@ -210,7 +210,7 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
                     : { backgroundColor: Math.abs(diff) < 0.5 ? 'var(--color-success-bg)' : 'var(--color-warning-bg)', color: diffTone }}
                   role="status"
                 >
-                  {diff === null || diff === undefined ? 'Enter the cash counted now to check the drawer' : Math.abs(diff) < 0.5 ? '✓ Drawer matches' : diffLabel}
+                  {diff === null || diff === undefined ? 'Enter the cash counted now to check the drawer' : Math.abs(diff) < 0.5 ? 'Drawer matches' : diffLabel}
                 </div>
               </div>
             </div>
@@ -218,7 +218,7 @@ export default function DayClosingModal({ isOpen, onClose, day, shopId, shopName
 
           {/* 3. Other figures (only what happened) */}
           {(report.returns.count > 0 || report.expenses.count > 0 || report.showroom.count > 0 || report.fullyReturned.count > 0 || report.returns.earlierUpi > 0) && (
-            <section className="rounded-[10px] border border-[var(--border-light)] bg-[var(--bg-primary)] px-4 py-2">
+            <section className="rounded-lg border border-[var(--border-light)] bg-[var(--bg-primary)] px-4 py-2">
               {report.expenses.count > 0 && <Line label={`Expenses (${report.expenses.count})`} value={rupees(report.expenses.total)} />}
               {report.returns.count > 0 && <Line label={`Returns refunded today (${report.returns.count})`} value={rupees(report.returns.cash + report.returns.upi)} />}
               {report.fullyReturned.count > 0 && <Line label={`Bills fully returned (${report.fullyReturned.count})`} value={rupees(report.fullyReturned.value)} />}
