@@ -182,7 +182,7 @@ export default function OwnerSettings() {
   const handleDownloadCompleteData = async () => {
     if (isExporting) return;
     setIsExporting(true);
-    setExportStatus('Connecting to database...');
+    setExportStatus('Connecting to database…');
     try {
       const { exportCompleteShopData } = await import('./services/dataExport');
       await exportCompleteShopData(shopSettings, (status) => {
@@ -190,12 +190,12 @@ export default function OwnerSettings() {
       });
       logActivity({ action: 'EXPORT', itemName: 'Business data', changes: 'Complete business data downloaded (Excel)' });
       showAlert(
-        'All business data exported successfully to Excel.',
+        'Business data exported to Excel.',
         'Backup Downloaded'
       );
     } catch (err) {
       console.error('Export error:', err);
-      showAlert(`Export failed: ${err.message || err}`, 'Export Error');
+      showAlert(`Export failed: ${err.message || err}`, 'Export failed');
     } finally {
       setIsExporting(false);
       setExportStatus('');
@@ -409,7 +409,7 @@ export default function OwnerSettings() {
                   className={buttonClass({ variant: 'primary', size: 'sm' })}
                 >
                   {isLoading ? (
-                    <>Saving...</>
+                    <>Saving…</>
                   ) : (
                     <><Save size={14} /> Save<span className="max-sm:hidden">&nbsp;Changes</span></>
                   )}
@@ -642,7 +642,7 @@ export default function OwnerSettings() {
                 {isExporting ? (
                   <>
                     <Spinner className="w-4 h-4 text-white" />
-                    <span>Preparing Excel Backup...</span>
+                    <span>Preparing Excel Backup…</span>
                   </>
                 ) : (
                   <>

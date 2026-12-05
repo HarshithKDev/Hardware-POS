@@ -5,6 +5,7 @@ import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
 import { generateId, calculateMSP, formatINR } from './utils';
 import { playScanSuccessSound, playScanErrorSound } from './services/audio';
+import PageTitleReset from './components/PageTitleReset';
 
 export default function WorkerScanner({ cashierName }) {
   const { showAlert, userRole } = useApp();
@@ -166,7 +167,7 @@ export default function WorkerScanner({ cashierName }) {
 
       if (!item) {
         playScanErrorSound();
-        showAlert(`Item not found for barcode: ${barcode}`, "Error");
+        showAlert(`Item not found for barcode: ${barcode}`, "Item not found");
         return;
       }
 
@@ -260,7 +261,7 @@ export default function WorkerScanner({ cashierName }) {
       });
     } catch (e) {
       console.error(e);
-      showAlert("Error processing scan", "Error");
+      showAlert("Error processing scan", "Couldn't add item");
     }
   };
 
@@ -296,22 +297,18 @@ export default function WorkerScanner({ cashierName }) {
       setCart([]);
       setIsScanning(false);
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't send list");
     } finally {
       setIsSending(false);
     }
   };
 
-  // Force dark mode for scanner view
-  useEffect(() => {
-    document.documentElement.classList.add('dark');
-    document.documentElement.classList.remove('light');
-    localStorage.setItem('theme', 'dark');
-  }, []);
-
   return (
     <div className="flex flex-col h-full bg-[var(--bg-primary)] overflow-hidden">
-      {/* Header / Send Button */}
+      <div className="px-4 pt-3 md:pt-4 pb-2 shrink-0">
+        <PageTitleReset title="Floor Scanner" subtitle="Scan items, then send the list to the checkout counter." />
+      </div>
+      {/* Send Button */}
       {cart.length > 0 && (
         <div className="p-4 flex-shrink-0" style={{ backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-medium)' }}>
           <button
@@ -323,7 +320,7 @@ export default function WorkerScanner({ cashierName }) {
             {isSending ? 'Sending…' : (
               <>
                 <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
-                Send {cart.length} {cart.length === 1 ? 'item' : 'items'}
+                Send {cart.length} {cart.length === 1 ? 'Item' : 'Items'}
               </>
             )}
           </button>

@@ -98,7 +98,7 @@ describe('CheckoutCameraScanner', () => {
     expect(screen.getByText(/Camera access is blocked/)).toBeInTheDocument();
     expect(screen.queryByTestId('camera-view')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Try again/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Try Again/ }));
     expect(screen.getByTestId('camera-view')).toBeInTheDocument();
 
     act(() => { h.panelProps.onError(Object.assign(new Error('Requested device not found'), { name: 'NotFoundError' })); });

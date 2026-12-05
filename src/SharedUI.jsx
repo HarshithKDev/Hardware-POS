@@ -10,7 +10,7 @@ export const Spinner = ({ className = "" }) => (
   </div>
 );
 
-export const PageLoader = ({ text = "Loading..." }) => (
+export const PageLoader = ({ text = "Loading…" }) => (
   <div className="flex flex-col items-center justify-center p-8 w-full">
     <div className="premium-wave-loader mb-6">
       <span></span>
@@ -59,7 +59,7 @@ export const LoadFailed = ({ what = 'this list', onRetry }) => (
         onClick={onRetry}
         className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-md text-sm font-semibold border border-[var(--border-medium)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
       >
-        Try again
+        Try Again
       </button>
     )}
   </div>
@@ -157,7 +157,7 @@ export function CreatableDropdown({ value, onChange, options = [], placeholder, 
             </div>
           )}
           {filteredOptions.length === 0 && !search.trim() && (
-            <div className="px-3 py-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>Type to search...</div>
+            <div className="px-3 py-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>Type to search…</div>
           )}
         </div>
       )}

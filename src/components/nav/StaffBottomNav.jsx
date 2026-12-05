@@ -8,8 +8,8 @@ const ICONS = {
   lookup: Search, scanner: ScanLine,
 };
 const SHORT = {
-  dashboard: 'Dashboard', checkout: 'Checkout', sales: 'Sales', expenses: 'Expenses', 'print-barcode': 'Labels',
-  'screw-boxes': 'Screw Boxes', receive: 'Receive', transfer: 'Transfer', lookup: 'Lookup', scanner: 'Scanner',
+  dashboard: 'Dashboard', checkout: 'Checkout', sales: 'Sales', expenses: 'Expenses', 'print-barcode': 'Barcodes',
+  'screw-boxes': 'Screw Boxes', receive: 'Receive', transfer: 'Move', lookup: 'Lookup', scanner: 'Scanner',
 };
 // What goes on the bar first when there are more screens than fit
 const PRIORITY = ['dashboard', 'checkout', 'sales', 'expenses', 'receive', 'transfer', 'lookup', 'scanner', 'print-barcode', 'screw-boxes'];

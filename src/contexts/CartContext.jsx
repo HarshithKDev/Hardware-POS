@@ -356,7 +356,7 @@ export function CartProvider({ children, activeTab }) {
     setCart(prev => {
       const itemToRemove = prev.find(i => i.id === id);
       if (itemToRemove) {
-        const listName = activeTab === 'receive' ? 'Inbound List' : activeTab === 'transfer' ? 'Transfer List' : 'Cart';
+        const listName = activeTab === 'checkout' ? 'the cart' : 'the list';
         showToast(`${itemToRemove.name} removed from ${listName}`);
       }
       return prev.filter(i => i.id !== id);

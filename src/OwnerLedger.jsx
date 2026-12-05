@@ -330,7 +330,7 @@ export default function OwnerLedger({ isActive }) {
 
   const handleOpenReturnModal = async (bill) => {
     if (bill.status === 'voided') {
-      showAlert('This bill has already been fully returned.', 'Info');
+      showAlert('This bill has already been fully returned.', 'Already returned');
       return;
     }
 
@@ -351,7 +351,7 @@ export default function OwnerLedger({ isActive }) {
         items = await enrichBillItems(rawItems);
         setBillItemsCache(prev => ({ ...prev, [bill.id]: items }));
       } catch (err) {
-        showAlert(`Failed to load items: ${err.message}`, 'Error');
+        showAlert(`Failed to load items: ${err.message}`, "Couldn't load bill items");
         return;
       } finally {
         setIsLoadingItems(false);
@@ -359,7 +359,7 @@ export default function OwnerLedger({ isActive }) {
     }
 
     if (items.length === 0) {
-      showAlert('No items found for this bill.', 'Warning');
+      showAlert('No items found for this bill.', 'No items on this bill');
       return;
     }
 
@@ -523,7 +523,7 @@ export default function OwnerLedger({ isActive }) {
       if (stockRestoreFailures.length > 0) {
         showAlert(`Return recorded, but stock could not be added back for: ${stockRestoreFailures.join(', ')}. Please adjust these items' stock manually.`, "Partial Stock Restore");
       } else {
-        showAlert(`Successfully returned ${isAll ? 'full bill' : 'selected items'}.`, "Success");
+        showAlert(`${isAll ? 'Full bill' : 'Selected items'} returned.`, "Success");
       }
       queryClient.invalidateQueries({ queryKey: ['bills'] });
       queryClient.invalidateQueries({ queryKey: ['inventory'] });

@@ -17,7 +17,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
       showAlert('Transaction requeued. It will attempt to sync shortly.', 'Success');
     },
     onError: (error) => {
-      showAlert(`Failed to requeue transaction: ${error.message}`, 'Retry Error');
+      showAlert(`Failed to requeue transaction: ${error.message}`, "Couldn't retry transaction");
     }
   });
 
@@ -27,7 +27,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
-      showAlert('Transaction permanently discarded.', 'Info');
+      showAlert('Transaction permanently discarded.', 'Discarded');
     },
     onError: (error) => {
       showAlert(`Failed to discard transaction: ${error.message}`, 'Discard Error');

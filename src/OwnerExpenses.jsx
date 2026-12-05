@@ -295,7 +295,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       setSelectedWorkerId('');
       setIsModalOpen(false);
     } catch (err) {
-      showAlert(err.message || 'Failed to record expense.', 'Error');
+      showAlert(err.message || 'Failed to record expense.', "Couldn't record expense");
     } finally {
       setIsSaving(false);
     }
@@ -328,7 +328,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             localStorage.setItem(getLocalStorageKey(shopId), JSON.stringify(cached.filter(e => e.id !== exp.id)));
           } catch { /* ignore */ }
         } catch (err) {
-          showAlert(`Could not delete the expense: ${err.message}`, 'Error');
+          showAlert(`Could not delete the expense: ${err.message}`, "Couldn't delete expense");
         }
       },
       'Delete Expense', 'Delete', 'Cancel', true
@@ -370,7 +370,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       {!isLoading && !isDbConnected && expenses.length > 0 && (
         <div role="status" className="shrink-0 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid var(--color-warning-border)' }}>
           <span>Could not reach the server: showing the copy saved on this device. It may be out of date.</span>
-          <button type="button" onClick={() => fetchExpenses()} className="underline underline-offset-2">Try again</button>
+          <button type="button" onClick={() => fetchExpenses()} className="underline underline-offset-2">Try Again</button>
         </div>
       )}
 

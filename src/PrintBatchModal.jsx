@@ -92,7 +92,7 @@ export default function PrintBatchModal({ isOpen, onClose, item, selectedBatch }
               disabled={isPrinting}
               className={buttonClass({ variant: 'primary', size: 'md' })}
             >
-              {isPrinting ? 'Printing...' : 'Print Labels'}
+              {isPrinting ? 'Printing…' : 'Print Labels'}
             </button>
           </div>
         </div>

@@ -9,15 +9,15 @@ const friendlyError = (err) => {
   const name = err?.name || '';
   const msg = String(err?.message || err || '');
   if (name === 'NotAllowedError' || /permission|denied|not allowed/i.test(msg)) {
-    return 'Camera access is blocked. Allow the camera for this site in your browser settings, then tap Try again.';
+    return 'Camera access is blocked. Allow the camera for this site in your browser settings, then tap Try Again.';
   }
   if (name === 'NotFoundError' || /not found|no camera|requested device/i.test(msg)) {
     return 'No camera was found on this device.';
   }
   if (name === 'NotReadableError' || /in use|could not start|readable/i.test(msg)) {
-    return 'The camera is being used by another app. Close it and tap Try again.';
+    return 'The camera is being used by another app. Close it and tap Try Again.';
   }
-  return 'The camera could not start. Tap Try again.';
+  return 'The camera could not start. Tap Try Again.';
 };
 
 /**
@@ -40,7 +40,7 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
               onClick={() => { setError(null); setAttempt(a => a + 1); }}
               className={buttonClass({ variant: 'primary', size: 'md' })}
             >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
+              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try Again
             </button>
           </div>
         ) : (

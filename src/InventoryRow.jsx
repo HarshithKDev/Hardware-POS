@@ -345,7 +345,7 @@ export default function InventoryRow({
                         <div className="text-2xs uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
                           MRP
                         </div>
-                        <div className="text-xs font-extrabold text-[var(--color-success)]">
+                        <div className="text-xs font-bold text-[var(--color-success)]">
                           ₹{formatINR(mrpVal, 2)}
                           {item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}
                         </div>

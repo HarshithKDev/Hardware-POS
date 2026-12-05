@@ -139,7 +139,7 @@ export default function OwnerStaff() {
       showAlert(
         result?.reactivated
           ? `${result.name} is already on the staff list. Their login has been checked and now works with this password.`
-          : 'Staff member added successfully.',
+          : 'Staff member added.',
         'Success'
       );
     },
@@ -185,10 +185,10 @@ export default function OwnerStaff() {
 
   const handleAddStaff = (e) => {
     e.preventDefault();
-    if (!newStaffName.trim()) return showAlert("Name cannot be empty.", "Validation");
-    if (newStaffPassword.length < 6) return showAlert("Password must be at least 6 characters.", "Validation");
-    if (newStaffPassword !== newStaffPassword.trim()) return showAlert("The password starts or ends with a space. Remove the space so the staff member can type it at login.", "Validation");
-    if (!newStaffName.trim().toLowerCase().replace(/[^a-z0-9]/g, '')) return showAlert("The name needs at least one English letter or number (it is used for the staff login).", "Validation");
+    if (!newStaffName.trim()) return showAlert("Name cannot be empty.", "Check the staff details");
+    if (newStaffPassword.length < 6) return showAlert("Password must be at least 6 characters.", "Check the staff details");
+    if (newStaffPassword !== newStaffPassword.trim()) return showAlert("The password starts or ends with a space. Remove the space so the staff member can type it at login.", "Check the staff details");
+    if (!newStaffName.trim().toLowerCase().replace(/[^a-z0-9]/g, '')) return showAlert("The name needs at least one English letter or number (it is used for the staff login).", "Check the staff details");
     
     setPromptPassword('');
     setShowPromptModal(true);
@@ -213,7 +213,7 @@ export default function OwnerStaff() {
       addStaffMutation.mutate({ name: newStaffName, password: newStaffPassword, role: newStaffRole });
       setShowPromptModal(false);
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't add staff");
     } finally {
       setIsVerifying(false);
     }
@@ -324,7 +324,7 @@ export default function OwnerStaff() {
           ) : staffFailed && staffList.length === 0 ? (
             <LoadFailed what="the staff list" onRetry={() => refetchStaff()} />
           ) : staffList.length === 0 ? (
-            <div className="p-8 text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet.</div>
+            <div className="p-8 text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet</div>
           ) : staffList.map(staff => (
             <div key={staff.id} className="p-4 flex items-center justify-between gap-3 border-b border-[var(--border-medium)]">
               <div className="flex flex-col gap-1 min-w-0">
@@ -360,7 +360,7 @@ export default function OwnerStaff() {
             ) : staffFailed && staffList.length === 0 ? (
               <tr><td colSpan="3" className="p-0"><LoadFailed what="the staff list" onRetry={() => refetchStaff()} /></td></tr>
             ) : staffList.length === 0 ? (
-              <tr><td colSpan="3" className="h-full align-middle text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet.</td></tr>
+              <tr><td colSpan="3" className="h-full align-middle text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>No staff members added yet</td></tr>
             ) : staffList.map(staff => (
               <tr key={staff.id} className="transition-colors hover:bg-[var(--bg-hover)]" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                 <td className="p-4 text-sm font-medium text-center" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>{staff.name}</td>

@@ -59,7 +59,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
         { keys: ['Alt', 'D'], description: 'Return to Dashboard' },
         { keys: ['Alt', '1'], description: 'Switch to Checkout' },
         { keys: ['Alt', '2'], description: 'Switch to Receive Stock' },
-        { keys: ['Alt', '3'], description: 'Switch to Move Stock (Transfer)' },
+        { keys: ['Alt', '3'], description: 'Switch to Move to Store' },
         { keys: ['Esc'], description: 'Close any modal / clear current focus' },
       ],
     },

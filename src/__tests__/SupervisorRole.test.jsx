@@ -90,17 +90,17 @@ describe('supervisor screens', () => {
   it('shows barcode printing on the dashboard, and no lookup, billing or stock-in tiles', async () => {
     renderAt('/terminal/dashboard');
     expect((await screen.findAllByText(/Print/)).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/Item & Stock/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Item Lookup/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Checkout/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Receiving Stock/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Sending Stock/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Receive Stock/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Move to Store/)).not.toBeInTheDocument();
     // bottom bar: only the supervisor's pages
     const nav = screen.getByRole('navigation');
     expect(nav).not.toHaveTextContent('Lookup');
-    expect(nav).toHaveTextContent('Labels');
+    expect(nav).toHaveTextContent('Barcodes');
     expect(nav).not.toHaveTextContent('Checkout');
     expect(nav).not.toHaveTextContent('Receive');
-    expect(nav).not.toHaveTextContent('Transfer');
+    expect(nav).not.toHaveTextContent('Move');
   });
 
   it.each(['checkout', 'receive', 'transfer', 'sales', 'expenses', 'screw-boxes', 'scanner', 'lookup'])('blocks the %s page', async (tab) => {

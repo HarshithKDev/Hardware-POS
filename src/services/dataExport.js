@@ -142,7 +142,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // Step 1: Query All Tables from Remote Supabase
   // -------------------------------------------------------------
-  onProgress?.('Fetching inventory items...');
+  onProgress?.('Fetching inventory items…');
   const products = mustRead('products', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('product_master').select('*').order('name').order('barcode');
     if (shopId) q = q.eq('shop_id', shopId);
@@ -150,7 +150,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   }));
   const productMap = new Map((products || []).map(p => [p.barcode, p]));
 
-  onProgress?.('Fetching inventory batches...');
+  onProgress?.('Fetching inventory batches…');
   const batches = mustRead('stock batches', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('inventory_batches').select('*').order('batch_id');
     if (shopId) q = q.eq('shop_id', shopId);
@@ -165,7 +165,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
     batchMap.get(b.barcode).push(b);
   });
 
-  onProgress?.('Fetching sales transactions...');
+  onProgress?.('Fetching sales transactions…');
   const bills = mustRead('sales', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('bills').select('*').order('created_at', { ascending: false }).order('id');
     if (shopId) q = q.eq('shop_id', shopId);
@@ -173,7 +173,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   }));
   const billMap = new Map((bills || []).map(b => [b.id, b]));
 
-  onProgress?.('Fetching bill item details...');
+  onProgress?.('Fetching bill item details…');
   const billItems = mustRead('items of each sale', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('bill_items').select('*').order('id');
     if (shopId) q = q.eq('shop_id', shopId);
@@ -202,7 +202,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
     });
   }
 
-  onProgress?.('Fetching expenses...');
+  onProgress?.('Fetching expenses…');
   // The database only returns this shop's expenses
   const expenses = mustRead('expenses', await fetchAllRowsWithExportSize(() =>
     supabase.from('expenses').select('*').order('created_at', { ascending: false }).order('id')
@@ -228,7 +228,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
     console.warn('Local expense parse error:', err);
   }
 
-  onProgress?.('Fetching categories & sub-categories...');
+  onProgress?.('Fetching categories & sub-categories…');
   const categories = mustRead('categories', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('categories').select('*').order('name').order('id');
     if (shopId) q = q.eq('shop_id', shopId);
@@ -240,14 +240,14 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
     return q;
   }));
 
-  onProgress?.('Fetching staff members...');
+  onProgress?.('Fetching staff members…');
   const workers = mustRead('staff list', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('workers').select('*').order('name').order('id');
     if (shopId) q = q.eq('shop_id', shopId);
     return q;
   }));
 
-  onProgress?.('Fetching audit logs...');
+  onProgress?.('Fetching audit logs…');
   // The whole history, in pages: the database sends at most 1,000 rows per request
   const auditLogs = mustRead('audit log', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).order('id');
@@ -258,7 +258,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // Step 2: Initialize ExcelJS Workbook
   // -------------------------------------------------------------
-  onProgress?.('Initializing Excel workbook...');
+  onProgress?.('Initializing Excel workbook…');
   const { default: ExcelJS } = await import('exceljs');
   const { saveAs } = await import('file-saver');
 
@@ -282,7 +282,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 1: Business Overview & Key Metrics
   // -------------------------------------------------------------
-  onProgress?.('Creating Summary & Profile Sheet...');
+  onProgress?.('Creating Summary & Profile Sheet…');
   const overviewSheet = workbook.addWorksheet('Business Overview', { views: [{ showGridLines: true }] });
 
   // Compute key totals
@@ -429,7 +429,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 2: Products & Inventory (With Specific Batch Breakdown!)
   // -------------------------------------------------------------
-  onProgress?.('Exporting Products & Inventory Sheet with Batches...');
+  onProgress?.('Exporting Products & Inventory Sheet with Batches…');
   const productSheet = workbook.addWorksheet('Products & Inventory', { views: [{ showGridLines: true }] });
 
   productSheet.columns = [
@@ -632,7 +632,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 3: Inventory Batches (Dedicated Batch Registry Sheet)
   // -------------------------------------------------------------
-  onProgress?.('Exporting Inventory Batches Sheet...');
+  onProgress?.('Exporting Inventory Batches Sheet…');
   const batchSheet = workbook.addWorksheet('Inventory Batches', { views: [{ showGridLines: true }] });
 
   batchSheet.columns = [
@@ -765,7 +765,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 4: Sales Transactions (Bills)
   // -------------------------------------------------------------
-  onProgress?.('Exporting Sales Transactions Sheet...');
+  onProgress?.('Exporting Sales Transactions Sheet…');
   const salesSheet = workbook.addWorksheet('Sales Transactions', { views: [{ showGridLines: true }] });
 
   salesSheet.columns = [
@@ -867,7 +867,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 5: Bill Items Breakdown
   // -------------------------------------------------------------
-  onProgress?.('Exporting Bill Items Breakdown Sheet...');
+  onProgress?.('Exporting Bill Items Breakdown Sheet…');
   const itemsSheet = workbook.addWorksheet('Bill Items Breakdown', { views: [{ showGridLines: true }] });
 
   itemsSheet.columns = [
@@ -986,7 +986,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 6: Business Expenses
   // -------------------------------------------------------------
-  onProgress?.('Exporting Expenses Sheet...');
+  onProgress?.('Exporting Expenses Sheet…');
   const expSheet = workbook.addWorksheet('Business Expenses', { views: [{ showGridLines: true }] });
 
   expSheet.columns = [
@@ -1043,7 +1043,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 7: Categories & Subcategories
   // -------------------------------------------------------------
-  onProgress?.('Exporting Categories Sheet...');
+  onProgress?.('Exporting Categories Sheet…');
   const catSheet = workbook.addWorksheet('Categories & Subcategories', { views: [{ showGridLines: true }] });
 
   catSheet.columns = [
@@ -1162,7 +1162,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 8: Staff Members
   // -------------------------------------------------------------
-  onProgress?.('Exporting Staff Members Sheet...');
+  onProgress?.('Exporting Staff Members Sheet…');
   const staffSheet = workbook.addWorksheet('Staff Members', { views: [{ showGridLines: true }] });
 
   staffSheet.columns = [
@@ -1224,7 +1224,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // SHEET 9: Audit Logs & Activity Trail
   // -------------------------------------------------------------
-  onProgress?.('Exporting Audit Trail Logs Sheet...');
+  onProgress?.('Exporting Audit Trail Logs Sheet…');
   const auditSheet = workbook.addWorksheet('Audit Trail Logs', { views: [{ showGridLines: true }] });
 
   auditSheet.columns = [
@@ -1295,7 +1295,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // -------------------------------------------------------------
   // Step 3: Write to Excel File Buffer & Trigger Download
   // -------------------------------------------------------------
-  onProgress?.('Generating Excel file & preparing download...');
+  onProgress?.('Generating Excel file & preparing download…');
   const buffer = await workbook.xlsx.writeBuffer();
   const safeName = (shopSettings?.shop_name || 'Hardware_POS').replace(/[^a-zA-Z0-9_-]/g, '_');
   const dateStr = new Date().toLocaleDateString('en-CA'); // local date (UTC date was 'tomorrow' after 18:30 IST)

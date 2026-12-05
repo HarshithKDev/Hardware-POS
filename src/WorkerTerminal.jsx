@@ -413,7 +413,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
     if (!item) {
       playScanErrorSound();
-      return showAlertRef.current(`Barcode ${cleanBarcode} not found in the system.`, "Error");
+      return showAlertRef.current(`Barcode ${cleanBarcode} not found.`, "Barcode not found");
     }
 
     if (item) {
@@ -1846,10 +1846,10 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         playPaymentSuccessSound();
         setPrintPreviewOpen(true);
       } else {
-        showAlert("Stock updated successfully.", "Success");
+        showAlert("Stock updated.", "Success");
       }
     } catch (e) {
-      showAlert(e.message, "Notice");
+      showAlert(e.message, "Couldn't update stock");
       if (navigator.onLine) {
         // Force a sync to fix local IDB drift if transaction failed due to stock mismatch
         syncInventoryToLocal(userRole).then(() => {
@@ -2375,14 +2375,14 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         <div className="p-3 md:p-4 shrink-0 flex flex-col md:flex-row justify-between gap-3 md:gap-4" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
           <div className="flex flex-col w-full md:w-auto flex-1 md:flex-none">
             <h2 className="hidden md:block text-2xl font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move Stock to Store' : 'Checkout'}
+              {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move to Store' : 'Checkout'}
             </h2>
             
             <div className="md:mt-3 flex flex-wrap items-center gap-2.5">
               <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full md:w-auto flex items-center gap-2 md:block">
                 <div className="flex items-center w-full md:w-72 h-11 md:h-9 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)]" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)' }}>
                   <label htmlFor="manual-barcode" className="sr-only">Barcode</label>
-                  <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name..." className="compact-field h-full w-full px-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
+                  <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full px-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
                   <button type="submit" aria-label="Add barcode" className="tap-area relative h-full px-3 text-sm font-bold focus:outline-none transition-colors border-none rounded-none bg-transparent hover:bg-[var(--bg-hover)] focus:ring-0 focus:outline-none shrink-0" style={{ color: 'var(--color-accent)', outline: 'none', border: 'none' }}>Add</button>
                 </div>
                 {(activeTab === 'checkout' || activeTab === 'receive' || activeTab === 'transfer') && (
@@ -2623,7 +2623,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               className={buttonClass({ variant: 'primary', size: 'lg', className: 'flex-1 min-w-[7rem] max-[379px]:min-w-0 sm:flex-none sm:w-auto sm:min-w-[200px] text-lg max-md:px-3' })}
               title={activeTab === 'checkout' ? 'Shortcut: F4 or Space' : 'Shortcut: F4'}
             >
-              <span>{isCheckingOut ? 'Saving...' : 'Complete'}</span>
+              <span>{isCheckingOut ? 'Saving…' : 'Complete'}</span>
               <kbd aria-hidden="true" className="hidden md:inline px-1.5 py-0.5 text-2xs font-mono font-semibold rounded-md bg-[var(--kbd-bg)]">F4</kbd>
             </button>
           </div>

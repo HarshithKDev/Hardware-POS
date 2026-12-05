@@ -213,7 +213,7 @@ export default function OwnerCatalog() {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setForm(f => ({ ...f, category: newCategoryName, sub_category: '' }));
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't save product");
     }
   };
 
@@ -225,19 +225,19 @@ export default function OwnerCatalog() {
       queryClient.invalidateQueries({ queryKey: ['subcategories'] });
       setForm(f => ({ ...f, sub_category: newSubcategoryName }));
     } catch (err) {
-      showAlert(err.message, "Error");
+      showAlert(err.message, "Couldn't save product");
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (addItemMutation.isPending) return; // prevent double-submit
-    if (!form.name.trim()) return showAlert("Item name is required.", "Validation Error");
-    if (!form.category.trim()) return showAlert("Category is required.", "Validation Error");
-    if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Validation Error");
-    if (Number(form.msp) < Number(form.cost_price)) return showAlert("MSP cannot be lower than Cost Price.", "Validation Error");
-    if (Number(form.price) < Number(form.msp)) return showAlert("Selling Price cannot be lower than MSP.", "Validation Error");
-    if (!nextBarcode) return showAlert("System is generating the next barcode, please wait.", "Notice");
+    if (!form.name.trim()) return showAlert("Item name is required.", "Check the product details");
+    if (!form.category.trim()) return showAlert("Category is required.", "Check the product details");
+    if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Check the product details");
+    if (Number(form.msp) < Number(form.cost_price)) return showAlert("MSP cannot be lower than Cost Price.", "Check the prices");
+    if (Number(form.price) < Number(form.msp)) return showAlert("Selling Price cannot be lower than MSP.", "Check the prices");
+    if (!nextBarcode) return showAlert("System is generating the next barcode, please wait.", "Barcode not ready");
 
     addItemMutation.mutate({ ...form, barcode: nextBarcode });
   };
@@ -274,7 +274,7 @@ export default function OwnerCatalog() {
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="e.g. High-tensile corrosion-resistant steel rebar suitable for heavy construction..."
+              placeholder="e.g. High-tensile corrosion-resistant steel rebar suitable for heavy construction…"
               className="w-full p-3 text-sm focus:outline-none rounded-md resize-none max-md:min-h-[104px]"
               style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
             />
@@ -286,7 +286,7 @@ export default function OwnerCatalog() {
               value={form.category}
               onChange={(val) => setForm({ ...form, category: val, sub_category: '' })}
               options={(categories || []).map(c => typeof c === 'string' ? c : (c?.name || '')).filter(Boolean)}
-              placeholder="Select or type to create..."
+              placeholder="Select or type to create…"
               label="Category"
               onCreate={handleCreateCategory}
               required={true}
@@ -307,7 +307,7 @@ export default function OwnerCatalog() {
                 .map(s => typeof s === 'string' ? s : (s?.name || ''))
                 .filter(Boolean)}
               label="Sub-category"
-              placeholder="Select or type to create..."
+              placeholder="Select or type to create…"
               onCreate={handleCreateSubcategory}
               disabled={!form.category}
               required={true}

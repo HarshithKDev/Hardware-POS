@@ -377,7 +377,7 @@ export default function OwnerAuditLogs() {
           <div className="relative w-full md:w-80 shrink-0">
             <input
               type="text"
-              placeholder="Search barcode, item, or user..."
+              placeholder="Search barcode, item, or user…"
               aria-label="Search audit logs by barcode, item or user"
               value={searchTerm}
               onChange={handleSearchChange}

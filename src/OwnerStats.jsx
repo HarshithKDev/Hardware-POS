@@ -1260,7 +1260,7 @@ export default function OwnerStats({ isActive }) {
   if ((!salesData && isSalesLoading) || (!invData && isInvLoading)) {
     return (
       <div className="h-full flex flex-col items-center justify-center min-h-[300px]">
-        <PageLoader text="Loading dashboard..." />
+        <PageLoader text="Loading dashboard…" />
       </div>
     );
   }
@@ -1624,7 +1624,7 @@ export default function OwnerStats({ isActive }) {
                       </div>
                     )}
                     {activeModal === 'low-store' && lowStoreItems.length > 0 && filteredLowStock.length === 0 && (
-                      <div className="h-32 flex items-center justify-center text-sm text-[var(--text-tertiary)] text-center px-4">No low stock in this category.</div>
+                      <div className="h-32 flex items-center justify-center text-sm text-[var(--text-tertiary)] text-center px-4">No low stock in this category</div>
                     )}
                     {activeModal === 'low-store' && filteredLowStock.map(item => (
                       <div key={item.barcode} className="p-3 bg-[var(--bg-primary)] rounded-lg border border-[var(--border-light)] shadow-sm space-y-2">
@@ -1659,7 +1659,7 @@ export default function OwnerStats({ isActive }) {
                       </div>
                     )}
                     {activeModal === 'low-warehouse' && lowWarehouseItems.length > 0 && filteredLowStock.length === 0 && (
-                      <div className="h-32 flex items-center justify-center text-sm text-[var(--text-tertiary)] text-center px-4">No low stock in this category.</div>
+                      <div className="h-32 flex items-center justify-center text-sm text-[var(--text-tertiary)] text-center px-4">No low stock in this category</div>
                     )}
                     {activeModal === 'low-warehouse' && filteredLowStock.map(item => (
                       <div key={item.barcode} className="p-3 bg-[var(--bg-primary)] rounded-lg border border-[var(--border-light)] shadow-sm space-y-2">
@@ -1694,7 +1694,7 @@ export default function OwnerStats({ isActive }) {
                       </div>
                     )}
                     {activeModal === 'dead-stock' && deadStockItems.length > 0 && filteredDeadStock.length === 0 && (
-                      <div className="h-32 flex items-center justify-center text-sm text-[var(--text-tertiary)] text-center px-4">No dead stock in this category.</div>
+                      <div className="h-32 flex items-center justify-center text-sm text-[var(--text-tertiary)] text-center px-4">No dead stock in this category</div>
                     )}
                     {activeModal === 'dead-stock' && filteredDeadStock.map(item => (
                       <div key={item.barcode} className="p-3 bg-[var(--bg-primary)] rounded-lg border border-[var(--border-light)] shadow-sm space-y-2">
@@ -1761,7 +1761,7 @@ export default function OwnerStats({ isActive }) {
                       )}
                       {activeModal === 'low-store' && lowStoreItems.length > 0 && filteredLowStock.length === 0 && (
                         <tr className="border-none hover:bg-transparent">
-                          <td colSpan="4" className="h-40 align-middle text-center text-sm text-[var(--text-tertiary)]">No low stock in this category.</td>
+                          <td colSpan="4" className="h-40 align-middle text-center text-sm text-[var(--text-tertiary)]">No low stock in this category</td>
                         </tr>
                       )}
                       {activeModal === 'low-store' && filteredLowStock.map(item => (
@@ -1791,7 +1791,7 @@ export default function OwnerStats({ isActive }) {
                       )}
                       {activeModal === 'low-warehouse' && lowWarehouseItems.length > 0 && filteredLowStock.length === 0 && (
                         <tr className="border-none hover:bg-transparent">
-                          <td colSpan="4" className="h-40 align-middle text-center text-sm text-[var(--text-tertiary)]">No low stock in this category.</td>
+                          <td colSpan="4" className="h-40 align-middle text-center text-sm text-[var(--text-tertiary)]">No low stock in this category</td>
                         </tr>
                       )}
                       {activeModal === 'low-warehouse' && filteredLowStock.map(item => (
@@ -1821,7 +1821,7 @@ export default function OwnerStats({ isActive }) {
                       )}
                       {activeModal === 'dead-stock' && deadStockItems.length > 0 && filteredDeadStock.length === 0 && (
                         <tr className="border-none hover:bg-transparent">
-                          <td colSpan="4" className="h-40 align-middle text-center text-sm text-[var(--text-tertiary)]">No dead stock in this category.</td>
+                          <td colSpan="4" className="h-40 align-middle text-center text-sm text-[var(--text-tertiary)]">No dead stock in this category</td>
                         </tr>
                       )}
                       {activeModal === 'dead-stock' && filteredDeadStock.map(item => (

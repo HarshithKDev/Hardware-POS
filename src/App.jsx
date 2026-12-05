@@ -588,14 +588,14 @@ function App() {
         className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center"
         style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)' }}
       >
-        <PageLoader text="Loading your shop" />
+        <PageLoader text="Loading your shop…" />
       </div>
     );
   }
 
   if (isSetupNeeded || !userRole) {
     return (
-      <Suspense fallback={<div className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center bg-[var(--bg-tertiary)]"><PageLoader text="Loading..." /></div>}>
+      <Suspense fallback={<div className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center bg-[var(--bg-tertiary)]"><PageLoader text="Loading…" /></div>}>
         <EntryFlow
           onLoginSuccess={handleLoginSuccess}
           isSetupNeeded={isSetupNeeded}
@@ -756,7 +756,7 @@ function App() {
         role="main"
         aria-label="Application content"
       >
-        <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading..." /></div>}>
+        <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading…" /></div>}>
           <Routes>
             {userRole === 'owner' && (
               <>

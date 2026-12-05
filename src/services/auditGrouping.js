@@ -66,8 +66,8 @@ function mergeGroup(members) {
   if (!summary || summary === '—') {
     const value = totalKnown ? ` · value ₹${formatINR(total, 2)}` : '';
     summary = family === 'SHOWROOM'
-      ? `Sent ${n} item(s) to the showroom${value}`
-      : `Sold ${n} item(s)${totalKnown ? ` · ₹${formatINR(total, 2)}` : ''}`;
+      ? `Sent ${n} ${n === 1 ? 'item' : 'items'} to the showroom${value}`
+      : `Sold ${n} ${n === 1 ? 'item' : 'items'}${totalKnown ? ` · ₹${formatINR(total, 2)}` : ''}`;
   }
 
   return {

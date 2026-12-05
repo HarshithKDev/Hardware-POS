@@ -349,7 +349,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
       queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
     } catch (err) {
       console.error(err);
-      showAlert("Failed to delete batch: " + err.message, "Error");
+      showAlert("Failed to delete batch: " + err.message, "Couldn't delete batch");
     } finally {
       setBatchToDelete(null);
     }
@@ -635,7 +635,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
       {selectedBarcodes.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 p-3 mb-4 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--color-accent)' }}>
           <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            {selectedBarcodes.length} item(s) selected
+            {selectedBarcodes.length} {selectedBarcodes.length === 1 ? 'item' : 'items'} selected
           </div>
           <div className="flex flex-wrap gap-2">
             {isGlobalEditMode ? (
@@ -676,7 +676,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
           <div className="flex flex-col md:flex-row gap-2">
             <input
               type="text"
-              placeholder="Search Barcode or Name..."
+              placeholder="Search barcode or name…"
               value={inventorySearch}
               onChange={handleSearchChange}
               className="h-11 md:h-10 px-3 text-sm flex-1 min-w-0 focus:outline-none rounded-md"

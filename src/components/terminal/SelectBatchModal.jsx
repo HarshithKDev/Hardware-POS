@@ -67,7 +67,7 @@ export default function SelectBatchModal({
             );
           })}
           {batches.length === 0 && (
-            <div className="text-center p-4 text-sm" style={{ color: 'var(--text-tertiary)' }}>No batches available for this item.</div>
+            <div className="text-center p-4 text-sm" style={{ color: 'var(--text-tertiary)' }}>No batches available for this item</div>
           )}
         </div>
         

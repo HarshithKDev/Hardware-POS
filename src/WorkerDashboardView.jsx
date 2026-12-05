@@ -83,7 +83,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       {
         key: 'receive',
         path: '/terminal/receive',
-        title: 'Receiving Stock',
+        title: 'Receive Stock',
         sub: isWarehouseDisabled ? 'Into store' : 'From wholesaler',
         bg: '#2563EB',
         icon: (
@@ -96,8 +96,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       list.push({
         key: 'transfer',
         path: '/terminal/transfer',
-        title: 'Sending Stock',
-        sub: 'Warehouse to store',
+        title: 'Move to Store',
+        sub: 'From warehouse',
         bg: '#B45309',
         icon: (
           <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
@@ -160,7 +160,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'lookup',
           path: '/terminal/lookup',
-          title: 'Item & Stock Lookup',
+          title: 'Item Lookup',
           bg: '#6D28D9',
           icon: (
             <svg className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -579,7 +579,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       <tfoot>
         <tr>
           <td colSpan={isWarehouseDisabled ? 5 : 6} className="py-3 text-center text-xs font-semibold align-middle" style={{ color: 'var(--text-tertiary)' }}>
-            Loading more...
+            Loading more…
           </td>
         </tr>
       </tfoot>
@@ -669,7 +669,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           <input 
             id="dashboard-inventory-search"
             type="text" 
-            placeholder="Search Barcode or Name..." 
+            placeholder="Search barcode or name…" 
             aria-label="Search products by barcode or name"
             value={inventorySearch}
             onChange={(e) => {
@@ -741,7 +741,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       >
         {isLoading ? (
           <div className="h-full flex items-center justify-center p-8">
-            <PageLoader text="Loading items..." />
+            <PageLoader text="Loading items…" />
           </div>
         ) : paginatedInventory.length === 0 && (inventoryFailed || inventoryData?.pages?.[0]?.unavailable) ? (
           <LoadFailed what="the product list" onRetry={() => refetchInventory()} />
@@ -756,7 +756,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             defaultItemHeight={76}
             increaseViewportBy={{ top: 300, bottom: 300 }}
             endReached={() => { if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}
-            components={{ Footer: () => (isFetchingNextPage ? <div className="py-3 text-center text-xs font-semibold" style={{ color: 'var(--text-tertiary)' }}>Loading more...</div> : null) }}
+            components={{ Footer: () => (isFetchingNextPage ? <div className="py-3 text-center text-xs font-semibold" style={{ color: 'var(--text-tertiary)' }}>Loading more…</div> : null) }}
             itemContent={(index, { item, batch, batchIndex }) => {
               const batchNum = batch ? String(batch.batch_number || batchIndex + 1).padStart(2, '0') : null;
               const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
@@ -901,11 +901,11 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
             <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3 modal-scroll">
               {isModalLoading ? (
-                <div className="flex justify-center items-center py-10"><PageLoader text="Loading..." /></div>
+                <div className="flex justify-center items-center py-10"><PageLoader text="Loading…" /></div>
               ) : !modalItems?.length ? (
-                <p className="text-center py-10 text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>All stock levels are good.</p>
+                <p className="text-center py-10 text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>All stock levels are good</p>
               ) : filteredLowItems.length === 0 ? (
-                <p className="text-center py-10 text-sm" style={{ color: 'var(--text-tertiary)' }}>No low stock in this category.</p>
+                <p className="text-center py-10 text-sm" style={{ color: 'var(--text-tertiary)' }}>No low stock in this category</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {filteredLowItems.map(item => (
