@@ -28,11 +28,11 @@ const CartMobileView = React.memo(function CartMobileView({
     if (activeCartTab && (activeCartTab.startsWith('held_') || isWorkerCart)) {
       return (
         <div className="p-8 h-full min-h-full text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' }}>
+          <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3 bg-[var(--color-error-bg)] text-[var(--color-error)]">
             <Trash2 className="w-6 h-6" aria-hidden="true" />
           </div>
-          <p className="text-base font-bold mb-1" style={{ color: 'var(--text-primary)' }}>{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
-          <p className="text-xs mb-4" style={{ color: 'var(--text-tertiary)' }}>{isWorkerCart ? 'All items have been removed from this worker cart.' : 'All items have been removed from this held cart.'}</p>
+          <p className="text-base font-bold mb-1 text-[var(--text-primary)]">{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
+          <p className="text-xs mb-4 text-[var(--text-tertiary)]">{isWorkerCart ? 'All items have been removed from this worker cart.' : 'All items have been removed from this held cart.'}</p>
           <div className="flex flex-col w-full gap-2">
             <button
               type="button"
@@ -55,7 +55,7 @@ const CartMobileView = React.memo(function CartMobileView({
       );
     }
     return (
-      <div className="p-10 h-full min-h-full flex items-center justify-center text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>Cart is empty</div>
+      <div className="p-10 h-full min-h-full flex items-center justify-center text-center text-sm font-semibold text-[var(--text-tertiary)]">Cart is empty</div>
     );
   }
 
@@ -64,7 +64,7 @@ const CartMobileView = React.memo(function CartMobileView({
       <div key={item.id} className={`p-5 flex flex-col shadow-md rounded-lg animate-fade-in ${scanFlashClass(scanFlash, item.id)}`} style={{ backgroundColor: 'var(--bg-secondary)', border: '2px solid var(--border-medium)' }}>
         <div className="flex justify-between items-start mb-4 gap-4">
           <div className="flex flex-col flex-1">
-            <span className="font-bold text-xl leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
+            <span className="font-bold text-xl leading-tight text-[var(--text-primary)]">{item.name}</span>
             {item.is_cuttable && (
               <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-medium)] text-[var(--color-accent)] mt-1 self-start">
                 Total {item.actual_quantity !== undefined && item.actual_quantity !== '' ? item.actual_quantity : item.quantity} {String(item.unit || '').toLowerCase()}
@@ -75,15 +75,14 @@ const CartMobileView = React.memo(function CartMobileView({
             onClick={() => onRemoveItem(item.id)} 
             aria-label={`Remove ${item.name}`}
             title={`Remove ${item.name}`}
-            className="w-12 h-12 flex items-center justify-center rounded-md font-bold text-2xl flex-shrink-0 transition-all" 
-            style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
+            className="w-12 h-12 flex items-center justify-center rounded-md font-bold text-2xl flex-shrink-0 transition-all bg-[var(--bg-tertiary)] text-[var(--color-error)] border border-[var(--color-error)]"
           >
             <Trash2 className="w-6 h-6" aria-hidden="true" />
           </button>
         </div>
         
         <div className="flex justify-between items-center mt-2 pt-4" style={{ borderTop: '2px dashed var(--border-light)' }}>
-          <span className="text-base font-semibold" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
+          <span className="text-base font-semibold text-[var(--text-secondary)]">Quantity</span>
           <div className="flex items-center gap-2">
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onUpdateQuantity(item.id, Number(item.quantity) - 1)} className="w-14 h-14 flex items-center justify-center rounded-md bg-[var(--bg-tertiary)] active:bg-[var(--bg-hover)] text-[var(--text-primary)] border-2 border-[var(--border-medium)] font-bold text-3xl leading-none transition-all">-</button>
             <input
@@ -101,8 +100,8 @@ const CartMobileView = React.memo(function CartMobileView({
         {activeTab === 'receive' && (
           <div className="flex gap-4 mt-4 pt-4" style={{ borderTop: '2px dashed var(--border-light)' }}>
             <div className="flex-1">
-              <span className="text-xs font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>MRP</span>
-              <div className="w-full h-12 flex items-center justify-center text-lg font-semibold text-center rounded-md bg-[var(--bg-tertiary)]" style={{ border: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
+              <span className="text-xs font-bold uppercase tracking-wider block mb-1 text-[var(--text-secondary)]">MRP</span>
+              <div className="w-full h-12 flex items-center justify-center text-lg font-semibold text-center rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-medium)] text-[var(--text-secondary)]">
                 ₹{formatINR(Number(item.selling_price !== undefined ? item.selling_price : item.price || 0), 2)}
               </div>
             </div>
@@ -128,26 +127,26 @@ const CartMobileView = React.memo(function CartMobileView({
         <div className="flex justify-between items-start">
           <div className="pr-2 flex-1">
             <div className="flex justify-between items-start w-full">
-              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.name || (item.is_screw || item.barcode === 'SCREWS' ? 'Screws' : 'Item')}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name || (item.is_screw || item.barcode === 'SCREWS' ? 'Screws' : 'Item')}</p>
               <button type="button" onClick={() => onRemoveItem(item.id)} className="tap-area relative  text-[var(--text-secondary)] hover:bg-[var(--color-error-bg)] hover:text-[var(--color-error)]" aria-label={`Remove ${item.name}`} title={`Remove ${item.name}`}>
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             {item.pieceLength && (
-              <p className="text-2xs font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
+              <p className="text-2xs font-bold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {item.unit}</p>
             )}
-            <p className="text-xs mt-1 mb-1" style={{ color: 'var(--color-accent)' }}>#{item.scanned_barcode || item.barcode}</p>
+            <p className="text-xs mt-1 mb-1 text-[var(--color-accent)]">#{item.scanned_barcode || item.barcode}</p>
             {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
-              <p className="text-2xs uppercase tracking-wider font-semibold" style={{ color: 'var(--text-tertiary)' }}>
+              <p className="text-2xs uppercase tracking-wider font-semibold text-[var(--text-tertiary)]">
                 MRP: ₹{formatINR(Number(item.price || 0), 2)}{item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''} • <span tabIndex={-1} className="outline-none group/msp cursor-help">MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}</span></span>}</span>
               </p>
             )}
           </div>
           {activeTab === 'checkout' && !canEditTotal && (
-            <p className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>₹{formatINR((sellPrice * billableQty), 2)}</p>
+            <p className="text-base font-bold text-[var(--text-primary)]">₹{formatINR((sellPrice * billableQty), 2)}</p>
           )}
         </div>
-        <div className="flex justify-between items-center mt-1 pt-3" style={{ borderTop: '1px solid var(--border-light)' }}>
+        <div className="flex justify-between items-center mt-1 pt-3 border-t border-t-[var(--border-light)]">
           {item.is_cuttable ? (
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-1.5">
@@ -293,11 +292,11 @@ const CartMobileView = React.memo(function CartMobileView({
           <div className="grid grid-cols-2 gap-3">
             {canEditPrice && !isScrewItem ? (
               <div className="flex flex-col gap-1 min-w-0">
-                <span aria-hidden="true" className="text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                <span aria-hidden="true" className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Price (₹){isLooseKgUnit ? ' / kg' : ''}
                 </span>
                 <span className="relative flex items-center">
-                  <span className="absolute left-3 text-xs font-bold pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>₹</span>
+                  <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)]">₹</span>
                   <input
                     type="number" inputMode="decimal"
                     step="0.01"
@@ -317,15 +316,15 @@ const CartMobileView = React.memo(function CartMobileView({
                   />
                 </span>
                 {isItemBelowMsp && (
-                  <span className="text-xs font-bold leading-none" style={{ color: 'var(--color-error)' }}>Min: ₹{formatINR(itemMsp, 2)}</span>
+                  <span className="text-xs font-bold leading-none text-[var(--color-error)]">Min: ₹{formatINR(itemMsp, 2)}</span>
                 )}
               </div>
             ) : <span aria-hidden="true" />}
             {canEditTotal && (
               <div className="flex flex-col gap-1 min-w-0">
-                <span aria-hidden="true" className="text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Total (₹)</span>
+                <span aria-hidden="true" className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Total (₹)</span>
                 <span className="relative flex items-center">
-                  <span className="absolute left-3 text-xs font-bold pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>₹</span>
+                  <span className="absolute left-3 text-xs font-bold pointer-events-none text-[var(--text-tertiary)]">₹</span>
                   <input
                     type="number" inputMode="decimal"
                     step="0.01"

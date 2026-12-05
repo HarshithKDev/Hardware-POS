@@ -90,7 +90,7 @@ export default function ScrapStockModal({ isOpen, item, batch, isWarehouseDisabl
           placeholder="e.g. offcuts, damaged"
         />
 
-        {error && <p role="alert" className="text-xs font-semibold" style={{ color: 'var(--color-error)' }}>{error}</p>}
+        {error && <p role="alert" className="text-xs font-semibold text-[var(--color-error)]">{error}</p>}
         <p className="text-xs text-[var(--text-tertiary)]">This permanently removes the quantity from stock and is recorded in the audit log.</p>
       </div>
     </Modal>

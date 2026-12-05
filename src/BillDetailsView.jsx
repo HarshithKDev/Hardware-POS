@@ -251,7 +251,7 @@ export default function BillDetailsView({
                       <div className="text-right shrink-0">
                         <span className="text-xs text-[var(--text-tertiary)] block">Total</span>
                         {freeAmount > 0 ? (
-                          <span className="font-bold text-sm tabular-nums" style={{ color: 'var(--color-success)' }}>
+                          <span className="font-bold text-sm tabular-nums text-[var(--color-success)]">
                             FREE <span className="font-medium text-xs">(₹{formatINR(freeAmount, 2)})</span>
                           </span>
                         ) : (

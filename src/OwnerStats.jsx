@@ -157,7 +157,7 @@ function StatCard({ title, value, accentColor, onClick, clickLabel, children, cl
     >
       {/* Title Header with View action in top right */}
       <div className="w-full mb-1.5 flex items-start justify-between gap-1 min-h-[1.75rem]">
-        <p className="text-2xs sm:text-xs font-semibold uppercase tracking-wider leading-snug break-words" style={{ color: 'var(--text-secondary)' }}>
+        <p className="text-2xs sm:text-xs font-semibold uppercase tracking-wider leading-snug break-words text-[var(--text-secondary)]">
           {title}
         </p>
         {onClick && (
@@ -190,7 +190,7 @@ function StatCard({ title, value, accentColor, onClick, clickLabel, children, cl
 /** Small two-option switch (Revenue | Profit, By hour | By day) */
 function Segmented({ label, options, value, onChange, activeColor = 'var(--color-accent-solid)' }) {
   return (
-    <div className="inline-flex p-0.5 rounded-lg text-xs font-semibold" style={{ backgroundColor: 'var(--bg-tertiary)' }} role="group" aria-label={label}>
+    <div className="inline-flex p-0.5 rounded-lg text-xs font-semibold bg-[var(--bg-tertiary)]" role="group" aria-label={label}>
       {options.map(o => {
         const active = o.value === value;
         return (
@@ -274,11 +274,11 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
   const money = (v) => `${v < 0 ? '−' : ''}₹${formatINR(Math.abs(v), 0)}`;
 
   return (
-    <div className="p-4 sm:p-5 rounded-lg border border-[var(--border-light)] flex flex-col h-[300px] sm:h-[340px] lg:h-auto lg:min-h-0 lg:col-span-2 min-w-0 overflow-hidden" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+    <div className="p-4 sm:p-5 rounded-lg border border-[var(--border-light)] flex flex-col h-[300px] sm:h-[340px] lg:h-auto lg:min-h-0 lg:col-span-2 min-w-0 overflow-hidden bg-[var(--bg-secondary)]">
       <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>{title}</p>
-          {subtitle && <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{subtitle}</p>}
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">{title}</p>
+          {subtitle && <p className="text-xs mt-0.5 text-[var(--text-tertiary)]">{subtitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented label="Chart figure" value={metric} onChange={setMetric} activeColor={metric === 'profit' ? 'var(--color-success-solid)' : undefined} options={[{ value: 'rev', label: 'Revenue' }, { value: 'profit', label: 'Profit' }]} />
@@ -312,7 +312,7 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
                   </span>
                 )}
                 <span className={`absolute -top-6 text-xs font-bold opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity whitespace-nowrap z-10 shadow-sm flex items-center gap-1 pointer-events-none ${i < bars.length / 3 ? 'left-0' : i > (bars.length * 2) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`} style={{ color: 'var(--text-primary)', backgroundColor: 'var(--bg-tertiary)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--border-light)' }}>
-                  {point.future ? 'Not yet' : money(point.value)} <span className="font-medium text-xs" style={{ color: 'var(--text-tertiary)' }}>({point.fullLabel || point.label})</span>
+                  {point.future ? 'Not yet' : money(point.value)} <span className="font-medium text-xs text-[var(--text-tertiary)]">({point.fullLabel || point.label})</span>
                 </span>
               </div>
               <span
@@ -325,7 +325,7 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
           );
         })}
         {isEmpty && (
-          <p className="absolute inset-0 flex items-center justify-center text-sm pointer-events-none" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="absolute inset-0 flex items-center justify-center text-sm pointer-events-none text-[var(--text-tertiary)]">
             No sales in this period
           </p>
         )}
@@ -338,8 +338,8 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
 /** Top products list */
 function TopProductsList({ products }) {
   return (
-    <div className="p-4 sm:p-5 rounded-lg border border-[var(--border-light)] flex flex-col lg:min-h-0 min-w-0" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-      <p className="text-xs font-semibold uppercase tracking-wider mb-3 pb-2 shrink-0 flex items-center justify-between" style={{ color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-light)' }}>
+    <div className="p-4 sm:p-5 rounded-lg border border-[var(--border-light)] flex flex-col lg:min-h-0 min-w-0 bg-[var(--bg-secondary)]">
+      <p className="text-xs font-semibold uppercase tracking-wider mb-3 pb-2 shrink-0 flex items-center justify-between text-[var(--text-secondary)] border-b border-b-[var(--border-light)]">
         <span>Top 10 Profit Makers</span>
         {products.length > 0 && (
           <span className="text-xs font-bold text-[var(--color-success)]">{products.length} {products.length === 1 ? 'Item' : 'Items'}</span>
@@ -347,14 +347,14 @@ function TopProductsList({ products }) {
       </p>
       <ul className="flex-1 min-h-0 overflow-y-auto modal-scroll pr-1 divide-y divide-[var(--border-light)]">
         {products.length === 0 ? (
-          <li className="text-sm py-4 text-center" style={{ color: 'var(--text-tertiary)' }}>Not enough data.</li>
+          <li className="text-sm py-4 text-center text-[var(--text-tertiary)]">Not enough data.</li>
         ) : products.map((p, idx) => (
           <li key={p.name} className="py-1.5 sm:py-2 flex justify-between items-center hover:bg-[var(--bg-hover)] px-1 rounded-md transition-colors">
             <div className="flex items-center gap-2.5 overflow-hidden pr-2 min-w-0">
-              <span className="text-xs font-bold w-5 shrink-0 text-right" style={{ color: 'var(--text-tertiary)' }}>{idx + 1}.</span>
-              <span className="text-xs sm:text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }} title={p.name}>{p.name}</span>
+              <span className="text-xs font-bold w-5 shrink-0 text-right text-[var(--text-tertiary)]">{idx + 1}.</span>
+              <span className="text-xs sm:text-sm font-medium truncate text-[var(--text-primary)]" title={p.name}>{p.name}</span>
             </div>
-            <span className="text-xs sm:text-sm font-bold shrink-0 tabular-nums ml-2" style={{ color: 'var(--color-success)' }}>
+            <span className="text-xs sm:text-sm font-bold shrink-0 tabular-nums ml-2 text-[var(--color-success)]">
               <AnimatedNumber valueStr={`₹${formatINR(p.profit, 0)}`} duration={250} />
             </span>
           </li>
@@ -610,8 +610,7 @@ function DashboardDateFilter({
         >
           {/* Day or date range */}
           <div
-            className="grid grid-cols-2 p-1 rounded-lg gap-1 text-xs font-semibold"
-            style={{ backgroundColor: 'var(--bg-tertiary)' }}
+            className="grid grid-cols-2 p-1 rounded-lg gap-1 text-xs font-semibold bg-[var(--bg-tertiary)]"
             role="tablist"
           >
             {[{ key: 'date', label: 'Day' }, { key: 'range', label: 'Date Range' }].map(t => (
@@ -636,7 +635,7 @@ function DashboardDateFilter({
             <div className="flex flex-col gap-2.5">
               {/* Calendar Month Header & Nav */}
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                   {monthName}
                 </span>
                 <div className="flex items-center gap-1">
@@ -667,7 +666,7 @@ function DashboardDateFilter({
               {/* Day of Week Header */}
               <div className="grid grid-cols-7 text-center">
                 {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
-                  <span key={d} className="text-2xs font-bold uppercase" style={{ color: 'var(--text-tertiary)' }}>
+                  <span key={d} className="text-2xs font-bold uppercase text-[var(--text-tertiary)]">
                     {d}
                   </span>
                 ))}
@@ -736,8 +735,7 @@ function DashboardDateFilter({
                       {day}
                       {isToday && !isSelected && (
                         <span
-                          className="absolute bottom-1 w-1 h-1 rounded-full"
-                          style={{ backgroundColor: 'var(--color-accent-solid)' }}
+                          className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--color-accent-solid)]"
                         />
                       )}
                     </button>
@@ -748,10 +746,9 @@ function DashboardDateFilter({
               {/* Range Information & Apply button */}
               {activeTab === 'range' && (
                 <div
-                  className="flex items-center justify-between pt-2 border-t mt-1"
-                  style={{ borderColor: 'var(--border-light)' }}
+                  className="flex items-center justify-between pt-2 border-t mt-1 border-[var(--border-light)]"
                 >
-                  <div className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="text-xs font-semibold text-[var(--text-secondary)]">
                     {rangeStart && rangeEnd ? (
                       rangeStart === rangeEnd ? (
                         formatDateLabel(rangeStart, false)
@@ -1256,7 +1253,7 @@ export default function OwnerStats({ isActive }) {
   if (salesError || invError) {
     return (
       <div className="h-full flex items-center justify-center min-h-[300px]">
-        <p className="text-sm font-semibold" style={{ color: 'var(--color-error)' }}>Failed to load dashboard stats. Please try again.</p>
+        <p className="text-sm font-semibold text-[var(--color-error)]">Failed to load dashboard stats. Please try again.</p>
       </div>
     );
   }
@@ -1308,12 +1305,12 @@ export default function OwnerStats({ isActive }) {
       </div>
 
       {failedSyncs && failedSyncs.length > 0 && (
-        <div className="mb-6 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg" style={{ backgroundColor: 'var(--color-error-bg)', border: '1px solid var(--color-error)' }}>
+        <div className="mb-6 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg bg-[var(--color-error-bg)] border border-[var(--color-error)]">
           <div className="flex items-center gap-4">
             <AlertTriangle className="w-8 h-8 text-[var(--color-error)] shrink-0" />
             <div>
-              <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-error)' }}>{failedSyncs.length} offline {failedSyncs.length === 1 ? 'transaction' : 'transactions'} failed to sync</p>
-              <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>These transactions encountered errors when uploading to the cloud and require manual review to resolve.</p>
+              <p className="text-sm font-semibold mb-1 text-[var(--color-error)]">{failedSyncs.length} offline {failedSyncs.length === 1 ? 'transaction' : 'transactions'} failed to sync</p>
+              <p className="text-xs font-medium text-[var(--text-secondary)]">These transactions encountered errors when uploading to the cloud and require manual review to resolve.</p>
             </div>
           </div>
           <button onClick={() => setActiveModal('failed-syncs')} className={buttonClass({ variant: 'danger', size: 'md' })}>
@@ -1326,7 +1323,7 @@ export default function OwnerStats({ isActive }) {
       <div className={`grid grid-cols-2 md:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-5' : 'lg:grid-cols-6'} gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0`}>
         <StatCard title="Revenue" sizeFor={topRowSize} value={`₹${formatINR(tfTrueRevenue, 2)}`} borderColor="var(--color-success)">
           {tfScrews > 0 && (
-            <p className="text-2xs mt-0.5 truncate" style={{ color: 'var(--text-tertiary)' }} title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
+            <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)]" title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
               + ₹{formatINR(tfScrews, 0)} screws
             </p>
           )}
@@ -1426,8 +1423,7 @@ export default function OwnerStats({ isActive }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="stats-modal-title"
-            className="outline-none w-full max-w-4xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
-            style={{ backgroundColor: 'var(--bg-secondary)' }}
+            className="outline-none w-full max-w-4xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto bg-[var(--bg-secondary)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
@@ -1446,22 +1442,22 @@ export default function OwnerStats({ isActive }) {
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
               {activeModal === 'profit' && (
                 <>
-                  <div className="grid grid-cols-3 p-3 sm:p-4 shrink-0 text-center" style={{ backgroundColor: 'var(--color-success-bg)', borderBottom: '1px solid var(--border-medium)' }}>
-                    <div className="pr-1 sm:pr-2" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--text-secondary)' }}>Total Cost</p>
-                      <p className="text-sm sm:text-xl font-medium tabular-nums" style={{ color: 'var(--text-primary)' }}>₹{formatINR(tfTotalCost, 2)}</p>
+                  <div className="grid grid-cols-3 p-3 sm:p-4 shrink-0 text-center bg-[var(--color-success-bg)] border-b border-b-[var(--border-medium)]">
+                    <div className="pr-1 sm:pr-2 border-r border-r-[var(--border-medium)]">
+                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate text-[var(--text-secondary)]">Total Cost</p>
+                      <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">₹{formatINR(tfTotalCost, 2)}</p>
                     </div>
-                    <div className="px-1 sm:px-2" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--text-secondary)' }}>Total Sold</p>
-                      <p className="text-sm sm:text-xl font-medium tabular-nums" style={{ color: 'var(--text-primary)' }}>₹{formatINR(tfTrueRevenue, 2)}</p>
+                    <div className="px-1 sm:px-2 border-r border-r-[var(--border-medium)]">
+                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate text-[var(--text-secondary)]">Total Sold</p>
+                      <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">₹{formatINR(tfTrueRevenue, 2)}</p>
                     </div>
                     <div className="pl-1 sm:pl-2">
-                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: 'var(--color-success)' }}>Gross Profit</p>
-                      <p className="text-sm sm:text-xl font-bold tabular-nums" style={{ color: 'var(--color-success)' }}>₹{formatINR(tfGrossProfit, 2)}</p>
+                      <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate text-[var(--color-success)]">Gross Profit</p>
+                      <p className="text-sm sm:text-xl font-bold tabular-nums text-[var(--color-success)]">₹{formatINR(tfGrossProfit, 2)}</p>
                     </div>
                   </div>
-                  <div className="flex justify-between items-center px-3 sm:px-4 py-2 text-xs sm:text-sm shrink-0" style={{ borderBottom: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
-                    <span>Expenses in this period: <strong className="tabular-nums" style={{ color: 'var(--text-primary)' }}>₹{formatINR(tfExpenses, 2)}</strong></span>
+                  <div className="flex justify-between items-center px-3 sm:px-4 py-2 text-xs sm:text-sm shrink-0 border-b border-b-[var(--border-medium)] text-[var(--text-secondary)]">
+                    <span>Expenses in this period: <strong className="tabular-nums text-[var(--text-primary)]">₹{formatINR(tfExpenses, 2)}</strong></span>
                     <span>Profit after expenses: <strong className="tabular-nums" style={{ color: (tfGrossProfit - tfExpenses) >= 0 ? 'var(--color-success)' : 'var(--color-error)' }}>₹{formatINR((tfGrossProfit - tfExpenses), 2)}</strong></span>
                   </div>
                   <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll">
@@ -1476,7 +1472,7 @@ export default function OwnerStats({ isActive }) {
                         />
                       )}
                       {tfSalesDetails.length === 0 ? (
-                        <div className="h-48 flex items-center justify-center text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>
+                        <div className="h-48 flex items-center justify-center text-sm font-medium text-[var(--text-tertiary)]">
                           No sales recorded.
                         </div>
                       ) : (
@@ -1827,7 +1823,7 @@ export default function OwnerStats({ isActive }) {
                       ))}
                     </tbody>
                     {activeModal === 'dead-stock' && deadStockItems.length > 0 && (
-                      <tfoot className="sticky bottom-0" style={{ backgroundColor: 'var(--bg-tertiary)', borderTop: '1px solid var(--border-medium)' }}>
+                      <tfoot className="sticky bottom-0 bg-[var(--bg-tertiary)] border-t border-t-[var(--border-medium)]">
                         <tr className="h-11">
                           <td colSpan={3} className="px-3 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
                             Total ({filteredDeadStock.length} {filteredDeadStock.length === 1 ? 'item' : 'items'})

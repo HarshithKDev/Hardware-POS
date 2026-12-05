@@ -115,7 +115,7 @@ export default function CuttableQuantityModal({
         />
 
         {exceeds && (
-          <p className="text-xs font-semibold" style={{ color: 'var(--color-error)' }}>
+          <p className="text-xs font-semibold text-[var(--color-error)]">
             Not enough stock. Only {available} {unitLabel} available.
           </p>
         )}

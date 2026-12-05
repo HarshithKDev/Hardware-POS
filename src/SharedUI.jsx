@@ -21,7 +21,7 @@ export const PageLoader = ({ text = "Loading…" }) => (
       <span></span>
     </div>
     {text && (
-      <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)]">
         {text}
       </p>
     )}
@@ -37,7 +37,7 @@ export const EmptyState = ({ message = "No items found", icon = "search" }) => (
         <Archive className="w-12 h-12" strokeWidth={1.5} aria-hidden="true" />
       )}
     </div>
-    <p className="text-sm font-medium" style={{ color: 'var(--text-tertiary)' }}>{message}</p>
+    <p className="text-sm font-medium text-[var(--text-tertiary)]">{message}</p>
   </div>
 );
 
@@ -47,7 +47,7 @@ export const EmptyState = ({ message = "No items found", icon = "search" }) => (
  */
 export const LoadFailed = ({ what = 'this list', onRetry }) => (
   <div className="flex flex-col items-center justify-center gap-3 p-12 text-center h-full" role="alert">
-    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+    <p className="text-sm font-medium text-[var(--text-secondary)]">
       Could not load {what}. Check the internet connection and try again.
     </p>
     {onRetry && (
@@ -118,12 +118,12 @@ export function CreatableDropdown({ value, onChange, options = [], placeholder, 
         className="w-full h-10 pl-3 pr-10 text-sm focus:outline-none disabled:opacity-50 rounded-md"
         style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
       />
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3" style={{ color: 'var(--text-tertiary)' }}>
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-[var(--text-tertiary)]">
          <ChevronDown className="w-5 h-5 opacity-80" aria-hidden="true" />
       </div>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 w-full mt-1 max-h-96 overflow-y-auto rounded-md border border-[var(--border-light)] shadow-lg" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+        <div className="absolute z-50 w-full mt-1 max-h-96 overflow-y-auto rounded-md border border-[var(--border-light)] shadow-lg bg-[var(--bg-secondary)]">
           {filteredOptions.map(opt => (
             <div
               key={opt}
@@ -149,7 +149,7 @@ export function CreatableDropdown({ value, onChange, options = [], placeholder, 
             </div>
           )}
           {filteredOptions.length === 0 && !search.trim() && (
-            <div className="px-3 py-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>Type to search…</div>
+            <div className="px-3 py-2 text-sm text-[var(--text-tertiary)]">Type to search…</div>
           )}
         </div>
       )}

@@ -2296,7 +2296,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         isUpdate={cart.some(i => i.is_screw || i.barcode === 'SCREWS')}
       />
 
-        <div className="flex flex-col flex-1 h-full min-h-0 shadow-sm print:hidden relative overflow-hidden [@media(max-height:500px)]:overflow-y-auto" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
+        <div className="flex flex-col flex-1 h-full min-h-0 shadow-sm print:hidden relative overflow-hidden [@media(max-height:500px)]:overflow-y-auto border border-[var(--border-medium)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
           
           {/* Offline Banner */}
           {!isOnline && (
@@ -2372,15 +2372,15 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           </div>
         )}
 
-        <div className="p-3 md:p-4 shrink-0 flex flex-col md:flex-row justify-between gap-3 md:gap-4" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
+        <div className="p-3 md:p-4 shrink-0 flex flex-col md:flex-row justify-between gap-3 md:gap-4 border-b border-b-[var(--border-medium)] bg-[var(--bg-tertiary)]">
           <div className="flex flex-col w-full md:w-auto flex-1 md:flex-none">
-            <h2 className="hidden md:block text-2xl font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="hidden md:block text-2xl font-semibold text-[var(--text-primary)]">
               {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move to Store' : 'Checkout'}
             </h2>
             
             <div className="md:mt-3 flex flex-wrap items-center gap-2.5">
               <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full md:w-auto flex items-center gap-2 md:block">
-                <div className="flex items-center w-full md:w-72 h-11 md:h-9 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)]" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)' }}>
+                <div className="flex items-center w-full md:w-72 h-11 md:h-9 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
                   <label htmlFor="manual-barcode" className="sr-only">Barcode</label>
                   <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full px-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
                   <button type="submit" aria-label="Add barcode" className="tap-area relative h-full px-3 text-sm font-bold focus:outline-none transition-colors border-none rounded-none bg-transparent hover:bg-[var(--bg-hover)] focus:ring-0 focus:outline-none shrink-0" style={{ color: 'var(--color-accent)', outline: 'none', border: 'none' }}>Add</button>
@@ -2418,8 +2418,8 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                           processScan(targetBarcode);
                         }}
                       >
-                        <span title={String(item.name ?? '')} className="truncate pr-2 font-medium" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                        <span className="text-xs  whitespace-nowrap self-center px-1.5 py-0.5 rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--color-accent)' }}>#{item.barcode}</span>
+                        <span title={String(item.name ?? '')} className="truncate pr-2 font-medium text-[var(--text-primary)]">{item.name}</span>
+                        <span className="text-xs  whitespace-nowrap self-center px-1.5 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--color-accent)]">#{item.barcode}</span>
                       </li>
                     ))}
                   </ul>
@@ -2431,12 +2431,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                 <div className="flex items-center">
                   {cart.some(i => i.is_screw || i.barcode === 'SCREWS') ? (
                     <div 
-                      className="flex items-center h-10 md:h-9 px-3 rounded-md border text-xs font-bold uppercase tracking-wider gap-2 shadow-sm animate-fade-in"
-                      style={{ 
-                        backgroundColor: 'var(--bg-input)', 
-                        borderColor: 'var(--color-accent)', 
-                        color: 'var(--color-accent)' 
-                      }}
+                      className="flex items-center h-10 md:h-9 px-3 rounded-md border text-xs font-bold uppercase tracking-wider gap-2 shadow-sm animate-fade-in bg-[var(--bg-input)] border-[var(--color-accent)] text-[var(--color-accent)]"
                     >
                       <button
                         type="button"
@@ -2480,12 +2475,12 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             </div>
           </div>
           <div className="text-left md:text-right flex flex-row flex-wrap md:flex-col items-baseline md:items-stretch gap-x-3 md:gap-x-0 justify-end pt-2 md:pt-0 border-t border-[var(--border-light)] md:border-t-0 shrink-0">
-            <span className="text-xs uppercase font-semibold tracking-wider block md:mb-1" style={{ color: 'var(--text-secondary)' }}>{activeTab === 'checkout' ? 'Total Price' : 'Total Units'}</span>
-            <span className="text-3xl md:text-5xl font-bold tabular-nums leading-none" style={{ color: 'var(--color-accent)' }} aria-live="polite">
+            <span className="text-xs uppercase font-semibold tracking-wider block md:mb-1 text-[var(--text-secondary)]">{activeTab === 'checkout' ? 'Total Price' : 'Total Units'}</span>
+            <span className="text-3xl md:text-5xl font-bold tabular-nums leading-none text-[var(--color-accent)]" aria-live="polite">
               {activeTab === 'checkout' ? `₹${formatINR(cartTotal, 2)}` : cartUnits}
             </span>
             {activeTab === 'checkout' && cart.length > 0 && (
-              <span className="text-xs md:mt-1.5 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-xs md:mt-1.5 tabular-nums text-[var(--text-secondary)]">
                 {cart.length} {cart.length === 1 ? 'item' : 'items'}
               </span>
             )}
@@ -2524,7 +2519,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         </div>
 
         {(activeTab === 'checkout' || activeTab === 'receive' || activeTab === 'transfer') && isCheckoutCameraOpen && (
-          <Suspense fallback={<div className="md:hidden h-[250px] flex items-center justify-center text-sm" style={{ color: 'var(--text-tertiary)' }}>Starting camera…</div>}>
+          <Suspense fallback={<div className="md:hidden h-[250px] flex items-center justify-center text-sm text-[var(--text-tertiary)]">Starting camera…</div>}>
             <CheckoutCameraScanner
               onScan={async (code) => { await processScan(code); }}
               onClose={() => setIsCheckoutCameraOpen(false)}
@@ -2561,7 +2556,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         </div>
 
         {cart.length > 0 && !isInputFocused && (
-          <div className="p-3 md:p-4 flex flex-row flex-wrap justify-between items-stretch sm:items-center gap-2 md:gap-3 shrink-0" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+          <div className="p-3 md:p-4 flex flex-row flex-wrap justify-between items-stretch sm:items-center gap-2 md:gap-3 shrink-0 bg-[var(--bg-tertiary)]">
             <div className="flex flex-none gap-2 md:gap-3">
               {activeCartTab.startsWith('held_') ? (
                 <button

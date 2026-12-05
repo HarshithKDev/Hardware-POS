@@ -305,10 +305,10 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
     if (isExistingLogin) {
       return (
-        <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
-          <div className="w-full max-w-sm p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-            <h2 className="text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Owner Login</h2>
-            <p className="mb-5 text-sm" style={{ color: 'var(--text-secondary)' }}>Log in to access your registered shop.</p>
+        <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-[var(--bg-primary)]">
+          <div className="w-full max-w-sm p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)]">
+            <h2 className="text-2xl font-semibold mb-1 text-[var(--text-primary)]">Owner Login</h2>
+            <p className="mb-5 text-sm text-[var(--text-secondary)]">Log in to access your registered shop.</p>
             <form onSubmit={handleOwnerLogin} className="space-y-4">
               <div>
                 <label className={labelClass} style={labelStyle}>Email</label>
@@ -318,17 +318,17 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                 <label className={labelClass} style={labelStyle}>Password</label>
                 <div className="relative">
                   <input type={showSetupPassword ? 'text' : 'password'} value={setupPassword} onChange={(e) => setSetupPassword(e.target.value)} placeholder="Password" className={`${inputClass} pr-10`} style={inputStyle} />
-                  <button type="button" onClick={() => setShowSetupPassword(!showSetupPassword)} aria-label={showSetupPassword ? 'Hide password' : 'Show password'} className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none" style={{ color: 'var(--text-tertiary)' }} tabIndex="-1">
+                  <button type="button" onClick={() => setShowSetupPassword(!showSetupPassword)} aria-label={showSetupPassword ? 'Hide password' : 'Show password'} className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none text-[var(--text-tertiary)]" tabIndex="-1">
                     {showSetupPassword ? <EyeSlashIcon /> : <EyeIcon />}
                   </button>
                 </div>
               </div>
-              {error && <p className="text-sm font-semibold" style={{ color: 'var(--color-error)' }}>{error}</p>}
+              {error && <p className="text-sm font-semibold text-[var(--color-error)]">{error}</p>}
               <button type="submit" disabled={isSettingUp} className={buttonClass({ variant: 'primary', size: 'lg', className: 'w-full' })}>
                 {isSettingUp ? <Spinner className="w-5 h-5 text-white" /> : 'Log In'}
               </button>
               <div className="text-center pt-2">
-                <button type="button" onClick={() => { setIsExistingLogin(false); setError(''); }} className="text-sm font-semibold hover:underline focus:outline-none" style={{ color: 'var(--color-accent)' }}>
+                <button type="button" onClick={() => { setIsExistingLogin(false); setError(''); }} className="text-sm font-semibold hover:underline focus:outline-none text-[var(--color-accent)]">
                   Don't have a shop? Register instead
                 </button>
               </div>
@@ -339,27 +339,27 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
     }
 
     return (
-      <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
-        <div className="w-full max-w-lg p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-          <h2 className="text-2xl font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Register Your Shop</h2>
-          <p className="mb-5 text-sm" style={{ color: 'var(--text-secondary)' }}>Set up your POS system in minutes.</p>
+      <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-[var(--bg-primary)]">
+        <div className="w-full max-w-lg p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] overflow-y-auto bg-[var(--bg-secondary)]">
+          <h2 className="text-2xl font-semibold mb-1 text-[var(--text-primary)]">Register Your Shop</h2>
+          <p className="mb-5 text-sm text-[var(--text-secondary)]">Set up your POS system in minutes.</p>
           <form onSubmit={handleSetup} className="space-y-4">
             
             {/* Logo Upload */}
             <div className="flex items-center gap-4">
               <label htmlFor="logo-upload" className="cursor-pointer flex-shrink-0">
-                <div className="w-20 h-20 rounded-full border-2 border-dashed flex items-center justify-center overflow-hidden" style={{ borderColor: 'var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
+                <div className="w-20 h-20 rounded-full border-2 border-dashed flex items-center justify-center overflow-hidden border-[var(--border-medium)] bg-[var(--bg-tertiary)]">
                   {logoPreview ? (
                     <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-3xl" style={{ color: 'var(--text-tertiary)' }}>+</span>
+                    <span className="text-3xl text-[var(--text-tertiary)]">+</span>
                   )}
                 </div>
                 <input id="logo-upload" type="file" accept="image/*" onChange={handleLogoSelect} className="hidden" />
               </label>
               <div>
-                <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Shop Logo</p>
-                <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Click to upload (Max 2MB)</p>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Shop Logo</p>
+                <p className="text-xs text-[var(--text-tertiary)]">Click to upload (Max 2MB)</p>
               </div>
             </div>
 
@@ -385,7 +385,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                 <label className={labelClass} style={labelStyle}>Password *</label>
                 <div className="relative">
                   <input type={showSetupPassword ? 'text' : 'password'} value={setupPassword} onChange={(e) => setSetupPassword(e.target.value)} placeholder="Min 6 chars" className={`${inputClass} pr-10`} style={inputStyle} />
-                  <button type="button" onClick={() => setShowSetupPassword(!showSetupPassword)} aria-label={showSetupPassword ? 'Hide password' : 'Show password'} className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none" style={{ color: 'var(--text-tertiary)' }} tabIndex="-1">
+                  <button type="button" onClick={() => setShowSetupPassword(!showSetupPassword)} aria-label={showSetupPassword ? 'Hide password' : 'Show password'} className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none text-[var(--text-tertiary)]" tabIndex="-1">
                     {showSetupPassword ? <EyeSlashIcon /> : <EyeIcon />}
                   </button>
                 </div>
@@ -394,7 +394,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                 <label className={labelClass} style={labelStyle}>Confirm Password *</label>
                 <div className="relative">
                   <input type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter" className={`${inputClass} pr-10`} style={inputStyle} />
-                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none" style={{ color: 'var(--text-tertiary)' }} tabIndex="-1">
+                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none text-[var(--text-tertiary)]" tabIndex="-1">
                     {showConfirmPassword ? <EyeSlashIcon /> : <EyeIcon />}
                   </button>
                 </div>
@@ -403,7 +403,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
             {/* Divider */}
             <div className="pt-2 pb-1">
-              <p className="text-xs font-bold " style={{ color: 'var(--text-tertiary)' }}>— Bill & Contact Details (Optional) —</p>
+              <p className="text-xs font-bold  text-[var(--text-tertiary)]">— Bill & Contact Details (Optional) —</p>
             </div>
 
             <div>
@@ -422,7 +422,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               </div>
             </div>
 
-            {error && <p className="text-sm font-semibold" style={{ color: 'var(--color-error)' }}>{error}</p>}
+            {error && <p className="text-sm font-semibold text-[var(--color-error)]">{error}</p>}
             <button
               type="submit"
               disabled={isSettingUp}
@@ -431,7 +431,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               {isSettingUp ? <Spinner className="w-5 h-5 text-white" /> : 'Register My Shop'}
             </button>
             <div className="text-center pt-2">
-              <button type="button" onClick={() => { setIsExistingLogin(true); setError(''); }} className="tap-area relative text-sm font-semibold hover:underline focus:outline-none" style={{ color: 'var(--color-accent)' }}>
+              <button type="button" onClick={() => { setIsExistingLogin(true); setError(''); }} className="tap-area relative text-sm font-semibold hover:underline focus:outline-none text-[var(--color-accent)]">
                 Already registered? Log in here
               </button>
             </div>
@@ -442,9 +442,9 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
   }
 
   return (
-    <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4" style={{ backgroundColor: 'var(--bg-primary)' }}>
-      <div className="w-full max-w-md p-8 md:p-10 rounded-lg overflow-hidden border border-[var(--border-light)] shadow-2xl" style={{ backgroundColor: 'var(--bg-secondary)' }}>
-        <div className="text-center mb-8 pb-4" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+    <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-[var(--bg-primary)]">
+      <div className="w-full max-w-md p-8 md:p-10 rounded-lg overflow-hidden border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)]">
+        <div className="text-center mb-8 pb-4 border-b border-b-[var(--border-medium)]">
           {shopSettings?.logo_url ? (
             <img
               src={shopSettings.logo_url}
@@ -453,19 +453,15 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
             />
           ) : (
             <div
-              className="mx-auto mb-4 flex items-center justify-center h-24 w-24 rounded-full border border-[var(--border-light)] shadow-sm font-bold text-3xl uppercase tracking-wider"
-              style={{
-                backgroundColor: 'var(--bg-tertiary)',
-                color: 'var(--color-accent)',
-              }}
+              className="mx-auto mb-4 flex items-center justify-center h-24 w-24 rounded-full border border-[var(--border-light)] shadow-sm font-bold text-3xl uppercase tracking-wider bg-[var(--bg-tertiary)] text-[var(--color-accent)]"
             >
               {(shopSettings?.shop_name || 'H').trim().charAt(0).toUpperCase()}
             </div>
           )}
-          <h1 className="text-2xl font-semibold leading-snug w-[85%] max-w-[320px] mx-auto" style={{ color: 'var(--text-primary)' }}>
+          <h1 className="text-2xl font-semibold leading-snug w-[85%] max-w-[320px] mx-auto text-[var(--text-primary)]">
             {shopSettings?.shop_name}
           </h1>
-          <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>Select User to Continue</p>
+          <p className="text-xs mt-2 text-[var(--text-tertiary)]">Select User to Continue</p>
         </div>
 
         {notice && (
@@ -498,8 +494,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                 localStorage.removeItem('cached_shop_settings');
                 window.location.reload();
               }}
-              className="mt-6 text-xs text-center mx-auto hover:underline opacity-70 transition-opacity hover:opacity-100 w-full"
-              style={{ color: 'var(--text-secondary)' }}
+              className="mt-6 text-xs text-center mx-auto hover:underline opacity-70 transition-opacity hover:opacity-100 w-full text-[var(--text-secondary)]"
             >
               Not your shop? Change or Register
             </button>
@@ -515,8 +510,8 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               Back
             </button>
-            <h2 className="text-2xl font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Welcome Back</h2>
-            <p className="mb-6 text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <h2 className="text-2xl font-semibold mb-2 text-[var(--text-primary)]">Welcome Back</h2>
+            <p className="mb-6 text-sm text-[var(--text-secondary)]">
               {role === 'owner' ? 'Enter Owner Password' : 'Enter Staff Details'}
             </p>
             <form onSubmit={handleLogin} className="space-y-4">
@@ -568,8 +563,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                   type="button"
                   onClick={() => setShowLoginPassword(!showLoginPassword)}
                   aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                  className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none"
-                  style={{ color: 'var(--text-tertiary)' }}
+                  className="tap-area absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none text-[var(--text-tertiary)]"
                   tabIndex="-1"
                 >
                   {showLoginPassword ? <EyeSlashIcon /> : <EyeIcon />}
@@ -584,11 +578,11 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                   className="w-4 h-4 rounded-md border-gray-300 focus:ring-[var(--color-accent)] cursor-pointer"
                   style={{ accentColor: 'var(--color-accent)' }}
                 />
-                <label htmlFor="rememberMe" className="text-sm font-medium select-none cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+                <label htmlFor="rememberMe" className="text-sm font-medium select-none cursor-pointer text-[var(--text-secondary)]">
                   Remember me
                 </label>
               </div>
-              {error && <p className="text-sm font-semibold" style={{ color: 'var(--color-error)' }}>{error}</p>}
+              {error && <p className="text-sm font-semibold text-[var(--color-error)]">{error}</p>}
               <button
                 type="submit"
                 disabled={isAuthenticating}

@@ -607,7 +607,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   ), [isWarehouseDisabled, sortOption]);
 
   return (
-    <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
+    <div className="flex flex-col h-full p-3 md:p-4 animate-fade-in flex-1 m-0 rounded-none md:rounded-lg border-0 md:border border-transparent md:border-[var(--border-light)] shadow-sm min-h-0 overflow-hidden max-md:overflow-y-auto bg-[var(--bg-secondary)] text-[var(--text-primary)]">
       <PageTitleReset
         title="Dashboard"
         tag="h2"
@@ -644,14 +644,14 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         <button onClick={() => openLowStock('store')}
           className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: storeAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-          <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
+          <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3 text-[var(--text-secondary)]">{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
           <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
         </button>
         {!isWarehouseDisabled && (
           <button onClick={() => openLowStock('warehouse')}
             className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
             <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: whseAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-            <p className="text-2xs md:text-xs font-semibold mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
+            <p className="text-2xs md:text-xs font-semibold mb-1 ml-3 text-[var(--text-secondary)]">Low Warehouse Stock</p>
             <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: whseAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{whseAlerts} {whseAlerts === 1 ? 'Item' : 'Items'}</p>
           </button>
         )}
@@ -729,8 +729,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       )}
 
       <div 
-        className="flex-1 overflow-hidden min-h-0 max-md:min-h-[60vh] max-md:supports-[height:100dvh]:min-h-[60dvh] rounded-lg border border-[var(--border-light)] relative" 
-        style={{ backgroundColor: 'var(--bg-secondary)' }}
+        className="flex-1 overflow-hidden min-h-0 max-md:min-h-[60vh] max-md:supports-[height:100dvh]:min-h-[60dvh] rounded-lg border border-[var(--border-light)] relative bg-[var(--bg-secondary)]"
       >
         {isLoading ? (
           <div className="h-full flex items-center justify-center p-8">
@@ -749,7 +748,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             defaultItemHeight={76}
             increaseViewportBy={{ top: 300, bottom: 300 }}
             endReached={() => { if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}
-            components={{ Footer: () => (isFetchingNextPage ? <div className="py-3 text-center text-xs font-semibold" style={{ color: 'var(--text-tertiary)' }}>Loading more…</div> : null) }}
+            components={{ Footer: () => (isFetchingNextPage ? <div className="py-3 text-center text-xs font-semibold text-[var(--text-tertiary)]">Loading more…</div> : null) }}
             itemContent={(index, { item, batch, batchIndex }) => {
               const batchNum = batch ? String(batch.batch_number || batchIndex + 1).padStart(2, '0') : null;
               const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
@@ -759,10 +758,10 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               const lowStore = isLowStore(item);
               const lowWarehouse = isLowWarehouse(item);
               return (
-                <div className="flex items-start justify-between gap-3 px-3.5 py-3" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+                <div className="flex items-start justify-between gap-3 px-3.5 py-3 border-b border-b-[var(--border-medium)]">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold leading-snug break-words" style={{ color: 'var(--text-primary)' }}>{item.name}</p>
-                    <p className="mt-1 text-xs font-semibold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="text-sm font-semibold leading-snug break-words text-[var(--text-primary)]">{item.name}</p>
+                    <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
                       <span style={{ color: 'var(--color-accent)' }}>{item.barcode}</span>
                       {batchNum && <span> · Batch #{batchNum}</span>}
                       <span> · MRP ₹{formatINR(mrp, 2)}</span>
@@ -770,7 +769,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-lg font-bold leading-none tabular-nums" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>{stockStore}</p>
-                    <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'in stock' : 'store'}</p>
+                    <p className="mt-1 text-xs text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'in stock' : 'store'}</p>
                     {!isWarehouseDisabled && (
                       <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} whse</p>
                     )}
@@ -839,8 +838,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             role="dialog"
             aria-modal="true"
             aria-labelledby="low-stock-modal-title"
-            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto"
-            style={{ backgroundColor: 'var(--bg-secondary)' }}
+            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto bg-[var(--bg-secondary)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
@@ -896,23 +894,23 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               {isModalLoading ? (
                 <div className="flex justify-center items-center py-10"><PageLoader text="Loading…" /></div>
               ) : !modalItems?.length ? (
-                <p className="text-center py-10 text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>All stock levels are good</p>
+                <p className="text-center py-10 text-sm font-semibold text-[var(--text-tertiary)]">All stock levels are good</p>
               ) : filteredLowItems.length === 0 ? (
-                <p className="text-center py-10 text-sm" style={{ color: 'var(--text-tertiary)' }}>No low stock in this category</p>
+                <p className="text-center py-10 text-sm text-[var(--text-tertiary)]">No low stock in this category</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {filteredLowItems.map(item => (
-                    <div key={item.id} className="p-3 border rounded-lg flex justify-between items-center shadow-sm" style={{ borderColor: 'var(--border-light)', backgroundColor: 'var(--bg-primary)' }}>
+                    <div key={item.id} className="p-3 border rounded-lg flex justify-between items-center shadow-sm border-[var(--border-light)] bg-[var(--bg-primary)]">
                       <div className="flex flex-col gap-1">
-                        <span className="font-bold text-sm leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start" style={{ color: 'var(--color-accent)' }}>#{item.barcode}</span>
+                        <span className="font-bold text-sm leading-tight text-[var(--text-primary)]">{item.name}</span>
+                        <span className=" text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start text-[var(--color-accent)]">#{item.barcode}</span>
                         {(item.category || item.sub_category) && (
-                          <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
+                          <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-4 md:gap-6">
                         <div className="flex flex-col items-center">
-                          <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
+                          <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
                           <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                             {item.stock_store}
                           </span>
@@ -921,7 +919,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <>
                             <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                             <div className="flex flex-col items-center">
-                              <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Warehouse</span>
+                              <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">Warehouse</span>
                               <span className={`text-lg font-bold ${lowStockModal.type === 'warehouse' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}>
                                 {item.stock_warehouse}
                               </span>
@@ -930,8 +928,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                         )}
                         <div className="w-[1px] h-8 bg-[var(--border-light)]"></div>
                         <div className="flex flex-col items-center min-w-[2.5rem]">
-                          <span className="text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>Min</span>
-                          <span className="text-lg font-bold tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                          <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)]">Min</span>
+                          <span className="text-lg font-bold tabular-nums text-[var(--text-secondary)]">
                             {lowStockModal.type === 'warehouse' ? minWarehouse(item) : minStore(item)}
                           </span>
                         </div>

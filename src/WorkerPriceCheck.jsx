@@ -254,7 +254,7 @@ export default function WorkerPriceCheck() {
   const lowWhse = Number(scannedItem?.stock_warehouse ?? 0) < minWhse;
   // Min column beside a stock number
   const minColumn = (value) => (
-    <div className="flex flex-col justify-between items-center pl-3 ml-3 md:pl-4 md:ml-4 shrink-0" style={{ borderLeft: '1px solid var(--border-light)' }}>
+    <div className="flex flex-col justify-between items-center pl-3 ml-3 md:pl-4 md:ml-4 shrink-0 border-l border-l-[var(--border-light)]">
       <span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Min</span>
       <div className="flex items-baseline gap-1.5 my-2">
         <span className="text-2xl md:text-5xl font-bold tabular-nums text-[var(--text-secondary)]">{value}</span>

@@ -40,8 +40,8 @@ export default function SelectBatchModal({
                 style={{ borderColor: 'var(--border-medium)', backgroundColor: hasStock ? 'var(--bg-primary)' : 'var(--bg-tertiary)' }}
               >
                 <div>
-                  <div className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>₹{formatINR(Number(batch.selling_price), 2)}</div>
-                  <div tabIndex={-1} className="outline-none text-xs uppercase tracking-wider mt-1 group/msp cursor-help" style={{ color: 'var(--text-tertiary)' }}>
+                  <div className="text-lg font-bold text-[var(--text-primary)]">₹{formatINR(Number(batch.selling_price), 2)}</div>
+                  <div tabIndex={-1} className="outline-none text-xs uppercase tracking-wider mt-1 group/msp cursor-help text-[var(--text-tertiary)]">
                     MSP: {userRole === 'owner' ? `₹${formatINR(Number(calculateMSP ? calculateMSP(batch, item) : (batch.msp || 0)), 2)}` : (
                       <span className="transition-all duration-300">
                         <span className="group-hover/msp:hidden group-focus/msp:hidden">***</span>
@@ -52,14 +52,14 @@ export default function SelectBatchModal({
                 </div>
                 <div className="text-right">
                   <div className="flex items-center justify-end gap-3">
-                    <p className="text-xs font-mono" style={{ color: 'var(--color-accent)' }}>#{item.barcode}-{String(batch.batch_number).padStart(2,'0')}</p>
-                    <div className="text-sm font-bold" style={{ color: 'var(--color-accent)' }}>
+                    <p className="text-xs font-mono text-[var(--color-accent)]">#{item.barcode}-{String(batch.batch_number).padStart(2,'0')}</p>
+                    <div className="text-sm font-bold text-[var(--color-accent)]">
                       {isWarehouseDisabled 
                         ? (Number(batch.stock_store || 0) + Number(batch.stock_warehouse || 0)) 
                         : (activeTab === 'receive' ? (batch.stock_warehouse || 0) : (batch[stockField] || 0))} {item.unit}
                     </div>
                   </div>
-                  <div className="text-xs uppercase tracking-wider mt-1" style={{ color: 'var(--text-tertiary)' }}>
+                  <div className="text-xs uppercase tracking-wider mt-1 text-[var(--text-tertiary)]">
                     In {activeTab === 'checkout' || (activeTab === 'receive' && isWarehouseDisabled) ? 'Store' : 'Warehouse'}
                   </div>
                 </div>
@@ -67,7 +67,7 @@ export default function SelectBatchModal({
             );
           })}
           {batches.length === 0 && (
-            <div className="text-center p-4 text-sm" style={{ color: 'var(--text-tertiary)' }}>No batches available for this item</div>
+            <div className="text-center p-4 text-sm text-[var(--text-tertiary)]">No batches available for this item</div>
           )}
         </div>
         

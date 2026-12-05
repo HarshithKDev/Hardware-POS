@@ -350,11 +350,10 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
           {totalExpenses > 0 && (
             <div 
-              className="h-10 px-3 sm:px-4 rounded-lg border flex flex-col justify-center text-center shrink-0" 
-              style={{ backgroundColor: 'var(--color-accent-bg)', borderColor: 'var(--color-accent-border)' }}
+              className="h-10 px-3 sm:px-4 rounded-lg border flex flex-col justify-center text-center shrink-0 bg-[var(--color-accent-bg)] border-[var(--color-accent-border)]"
             >
-              <span className="text-2xs sm:text-2xs font-bold uppercase tracking-wider leading-none" style={{ color: 'var(--color-accent)' }}>Total Expenses</span>
-              <span className="text-xs sm:text-sm font-bold leading-tight mt-0.5 tabular-nums" style={{ color: 'var(--color-accent)' }}>₹{formatINR(totalExpenses, 2)}</span>
+              <span className="text-2xs sm:text-2xs font-bold uppercase tracking-wider leading-none text-[var(--color-accent)]">Total Expenses</span>
+              <span className="text-xs sm:text-sm font-bold leading-tight mt-0.5 tabular-nums text-[var(--color-accent)]">₹{formatINR(totalExpenses, 2)}</span>
             </div>
           )}
           <button
@@ -368,7 +367,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       </div>
 
       {!isLoading && !isDbConnected && expenses.length > 0 && (
-        <div role="status" className="shrink-0 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid var(--color-warning-border)' }}>
+        <div role="status" className="shrink-0 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
           <span>Could not reach the server: showing the copy saved on this device. It may be out of date.</span>
           <button type="button" onClick={() => fetchExpenses()} className="underline underline-offset-2">Try Again</button>
         </div>
@@ -385,10 +384,10 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3 bg-[var(--color-accent-bg)] text-[var(--color-accent)]">
               <Receipt size={24} />
             </div>
-            <h3 className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
+            <h3 className="text-base font-semibold mb-1 text-[var(--text-primary)]">
               No Expenses Recorded
             </h3>
-            <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-xs font-medium text-[var(--text-secondary)]">
               No expenses recorded yet.
             </p>
           </div>
@@ -410,14 +409,13 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                 return (
                   <div
                     key={exp.id}
-                    className="rounded-lg border border-[var(--border-light)] p-3.5 flex flex-col gap-2 shadow-sm"
-                    style={{ backgroundColor: 'var(--bg-tertiary)' }}
+                    className="rounded-lg border border-[var(--border-light)] p-3.5 flex flex-col gap-2 shadow-sm bg-[var(--bg-tertiary)]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span title={exp.reason || 'Expense'} className="font-semibold text-sm truncate" style={{ color: 'var(--text-primary)' }}>
+                      <span title={exp.reason || 'Expense'} className="font-semibold text-sm truncate text-[var(--text-primary)]">
                         {exp.reason || 'Expense'}
                       </span>
-                      <span className="text-base font-bold tabular-nums" style={{ color: 'var(--color-accent)' }}>
+                      <span className="text-base font-bold tabular-nums text-[var(--color-accent)]">
                         ₹{formatINR(totalAmt, 2)}
                       </span>
                     </div>
@@ -429,7 +427,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                     </div>
                     {(exp._pending || canDelete) && (
                       <div className="flex items-center justify-between text-xs">
-                        {exp._pending ? <span className="font-bold" style={{ color: 'var(--color-warning)' }}>Not synced</span> : <span />}
+                        {exp._pending ? <span className="font-bold text-[var(--color-warning)]">Not synced</span> : <span />}
                         {canDelete && (
                           <button type="button" onClick={() => handleDeleteExpense(exp)} className={buttonClass({ variant: 'danger-outline', size: 'sm' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete</button>
                         )}
@@ -441,7 +439,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block flex-1 overflow-x-hidden overflow-y-auto shadow-sm min-h-[300px] md:rounded-lg border border-[var(--border-medium)]" style={{ backgroundColor: 'transparent' }}>
+            <div className="hidden md:block flex-1 overflow-x-hidden overflow-y-auto shadow-sm min-h-[300px] md:rounded-lg border border-[var(--border-medium)] bg-transparent">
               <table className="w-full text-center border-collapse">
                 <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
                   <tr className="h-10 text-2xs font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
@@ -477,7 +475,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
                         <td className="p-3.5 text-center align-middle whitespace-nowrap font-bold text-sm tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                           ₹{formatINR(totalAmt, 2)}
-                          {exp._pending && <span className="block text-2xs font-bold uppercase" style={{ color: 'var(--color-warning)' }}>Not synced</span>}
+                          {exp._pending && <span className="block text-2xs font-bold uppercase text-[var(--color-warning)]">Not synced</span>}
                         </td>
 
                         <td className="p-3.5 text-center align-middle whitespace-nowrap text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
@@ -494,7 +492,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                     );
                   })}
                 </tbody>
-                <tfoot className="sticky bottom-0 z-10" style={{ backgroundColor: 'var(--bg-tertiary)', borderTop: '1px solid var(--border-medium)' }}>
+                <tfoot className="sticky bottom-0 z-10 bg-[var(--bg-tertiary)] border-t border-t-[var(--border-medium)]">
                   <tr className="h-11">
                     <td colSpan={3} className="px-3.5 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
                       Total ({expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'})

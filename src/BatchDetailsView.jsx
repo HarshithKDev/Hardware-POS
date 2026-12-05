@@ -1126,8 +1126,7 @@ export default function BatchDetailsView({
 
       {/* MAIN DETAILS AREA */}
       <div 
-        className="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-6 rounded-b-lg border border-t-0 border-[var(--border-light)]"
-        style={{ backgroundColor: 'var(--bg-tertiary)' }}
+        className="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-6 rounded-b-lg border border-t-0 border-[var(--border-light)] bg-[var(--bg-tertiary)]"
       >
         {!activeBatch ? (
           <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[var(--border-medium)] rounded-lg my-auto">

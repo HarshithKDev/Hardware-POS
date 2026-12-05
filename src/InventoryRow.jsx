@@ -315,11 +315,7 @@ export default function InventoryRow({
                   return (
                     <div
                       key={b.batch_id || `${bCode}-${idx}`}
-                      className="p-2 rounded-md flex items-center justify-between gap-2.5 transition-colors hover:brightness-105"
-                      style={{
-                        backgroundColor: 'var(--bg-tertiary)',
-                        border: '1px solid var(--border-light)'
-                      }}
+                      className="p-2 rounded-md flex items-center justify-between gap-2.5 transition-colors hover:brightness-105 bg-[var(--bg-tertiary)] border border-[var(--border-light)]"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
@@ -634,7 +630,7 @@ export default function InventoryRow({
         <div className="flex items-center justify-center gap-2 w-full min-h-[1.5rem] px-1">
           <span className="line-clamp-2 break-words text-center" title={item.name}>{item.name}</span>
           {item.is_loose_item && (
-            <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full whitespace-nowrap" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning)', border: '1px solid var(--color-warning-border)' }}>Loose</span>
+            <span className="shrink-0 px-2 py-0.5 text-2xs font-bold uppercase rounded-full whitespace-nowrap bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">Loose</span>
           )}
         </div>
       </td>
@@ -664,11 +660,11 @@ export default function InventoryRow({
       {/* Pricing removed from parent row */}
       {!isWarehouseDisabled && (
         <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowWhse ? 'var(--color-error)' : 'var(--text-primary)' }}>
-          {totalWhse} <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>{displayUnit}</span>
+          {totalWhse} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
         </td>
       )}
       <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
-        {totalStore} <span className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>{displayUnit}</span>
+        {totalStore} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
       </td>
       <td className="hidden md:table-cell p-3 w-28 lg:w-32 text-center">
         {viewType === 'recycle' ? (

@@ -85,8 +85,8 @@ export function MobileScannerModal({ onClose, setScannedProduct, onScan }) {
       restoreFocus={false}
       bodyClassName="p-5 flex flex-col items-center"
     >
-      <div id="reader" className="w-full rounded-md overflow-hidden" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }} />
-      <p className="mt-4 text-xs" style={{ color: 'var(--text-secondary)' }}>Position the barcode within the frame.</p>
+      <div id="reader" className="w-full rounded-md overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-medium)]" />
+      <p className="mt-4 text-xs text-[var(--text-secondary)]">Position the barcode within the frame.</p>
     </Modal>
   );
 }
@@ -105,18 +105,18 @@ export function ProductInfoModal({ product, onClose }) {
       focusFirst={false}
       restoreFocus={false}
     >
-      <p className="text-2xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Item Name</p>
-      <p className="text-xl font-semibold mb-5" style={{ color: 'var(--text-primary)' }}>{product.name}</p>
+      <p className="text-2xs font-semibold uppercase tracking-wider mb-1 text-[var(--text-secondary)]">Item Name</p>
+      <p className="text-xl font-semibold mb-5 text-[var(--text-primary)]">{product.name}</p>
       <div className="flex gap-3">
         {!isWarehouseDisabled && (
-          <div className="flex-1 p-4 text-center rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--border-medium)' }}>
-            <p className="text-2xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Warehouse</p>
-            <p className="text-3xl font-semibold tabular-nums" style={{ color: 'var(--text-primary)' }}>{product.stock_warehouse || 0}</p>
+          <div className="flex-1 p-4 text-center rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
+            <p className="text-2xs font-semibold uppercase tracking-wider mb-1 text-[var(--text-secondary)]">Warehouse</p>
+            <p className="text-3xl font-semibold tabular-nums text-[var(--text-primary)]">{product.stock_warehouse || 0}</p>
           </div>
         )}
-        <div className="flex-1 p-4 text-center rounded-lg" style={{ backgroundColor: 'var(--color-accent-bg)', border: '1px solid var(--color-accent)' }}>
-          <p className="text-2xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--color-accent)' }}>{isWarehouseDisabled ? 'Current Stock' : 'Store'}</p>
-          <p className="text-3xl font-semibold tabular-nums" style={{ color: 'var(--color-accent)' }}>{product.stock_store || 0}</p>
+        <div className="flex-1 p-4 text-center rounded-lg bg-[var(--color-accent-bg)] border border-[var(--color-accent)]">
+          <p className="text-2xs font-semibold uppercase tracking-wider mb-1 text-[var(--color-accent)]">{isWarehouseDisabled ? 'Current Stock' : 'Store'}</p>
+          <p className="text-3xl font-semibold tabular-nums text-[var(--color-accent)]">{product.stock_store || 0}</p>
         </div>
       </div>
     </Modal>
@@ -224,7 +224,7 @@ export function PrintPreviewModal({
       bodyClassName="p-0"
       footer={(
         <div className="w-full flex flex-col md:flex-row justify-between items-center gap-3">
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-xs text-[var(--text-secondary)]">
             {type === 'receipt'
               ? 'Press Enter or click Print to print receipt.'
               : 'Press Enter or click Print to print barcode labels.'}

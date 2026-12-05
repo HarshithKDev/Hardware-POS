@@ -96,8 +96,7 @@ export function DialogOverlay({ isOpen, onClose, children, labelId, maxWidth = '
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center z-(--z-alert) px-4 print:hidden animate-fade-in"
-      style={{ backgroundColor: 'var(--overlay-bg)' }}
+      className="fixed inset-0 flex items-center justify-center z-(--z-alert) px-4 print:hidden animate-fade-in bg-[var(--overlay-bg)]"
       onClick={(e) => {
         // Close on backdrop click
         if (e.target === e.currentTarget) onClose();
@@ -175,8 +174,7 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
             </p>
           )}
           <p 
-            className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]" 
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] text-[var(--text-secondary)]"
           >
             {message}
           </p>
@@ -219,8 +217,7 @@ export function ConfirmDialog({
       <div className="flex justify-between items-center px-5 sm:px-6 pt-5 sm:pt-6 pb-2">
         <span
           id={labelId}
-          className="text-base font-semibold"
-          style={{ color: 'var(--text-primary)' }}
+          className="text-base font-semibold text-[var(--text-primary)]"
         >
           {title}
         </span>
@@ -228,7 +225,7 @@ export function ConfirmDialog({
 
       {/* Body */}
       <div className="px-5 sm:px-6 py-3 sm:py-4">
-        <p id={descId} className="text-sm leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]" style={{ color: 'var(--text-secondary)' }}>
+        <p id={descId} className="text-sm leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] text-[var(--text-secondary)]">
           {message}
         </p>
       </div>

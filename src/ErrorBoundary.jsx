@@ -30,30 +30,20 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div
-          className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-8"
-          style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}
+          className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-8 bg-[var(--bg-primary)] text-[var(--text-primary)]"
           role="alert"
           aria-live="assertive"
         >
           <div
-            className="max-w-md w-full p-8 border"
-            style={{
-              backgroundColor: 'var(--bg-secondary)',
-              borderColor: 'var(--border-medium)',
-            }}
+            className="max-w-md w-full p-8 border bg-[var(--bg-secondary)] border-[var(--border-medium)]"
           >
             <h1 className="text-xl font-semibold mb-4">Something went wrong</h1>
-            <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-sm mb-6 text-[var(--text-secondary)]">
               An unexpected error occurred. Your data is safe — please reload the page to continue.
             </p>
             {this.state.error && (
               <pre
-                className="text-xs p-3 mb-6 overflow-auto max-h-32 border"
-                style={{
-                  backgroundColor: 'var(--bg-tertiary)',
-                  borderColor: 'var(--border-light)',
-                  color: 'var(--color-error)',
-                }}
+                className="text-xs p-3 mb-6 overflow-auto max-h-32 border bg-[var(--bg-tertiary)] border-[var(--border-light)] text-[var(--color-error)]"
               >
                 {this.state.error.message}
               </pre>

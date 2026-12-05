@@ -628,8 +628,8 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
   return (
     <div className="flex flex-col flex-1 h-full animate-fade-in w-full relative">
       {selectedBarcodes.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3 mb-4 rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '1px solid var(--color-accent)' }}>
-          <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 mb-4 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--color-accent)]">
+          <div className="text-sm font-semibold text-[var(--text-primary)]">
             {selectedBarcodes.length} {selectedBarcodes.length === 1 ? 'item' : 'items'} selected
           </div>
           <div className="flex flex-wrap gap-2">
@@ -756,7 +756,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
         </div>
       )}
 
-            <div className="flex-1 min-h-[300px] md:rounded-lg overflow-hidden flex flex-col md:border border-[var(--border-light)]" style={{ backgroundColor: 'transparent' }}>
+            <div className="flex-1 min-h-[300px] md:rounded-lg overflow-hidden flex flex-col md:border border-[var(--border-light)] bg-transparent">
         {isLoading ? (
           <TableSkeleton rows={10} cols={6} label="Loading inventory…" />
         ) : items.length === 0 && inventoryData?.catalogUnavailable ? (

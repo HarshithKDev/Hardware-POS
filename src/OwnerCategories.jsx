@@ -260,7 +260,7 @@ export default function OwnerCategories() {
           className={`${mobileDetailOpen ? 'max-md:hidden' : ''} flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] overflow-hidden`}
           style={{ backgroundColor: 'var(--bg-secondary)' }}
         >
-          <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+          <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)]">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold text-[var(--text-secondary)]">Categories</h2>
               <span className="text-xs font-semibold tabular-nums text-[var(--text-tertiary)]">{listState === 'ready' ? categories.length : ''}</span>
@@ -333,7 +333,7 @@ export default function OwnerCategories() {
             </div>
           ) : (
             <>
-              <div className="p-4 flex flex-col gap-3 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+              <div className="p-4 flex flex-col gap-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)]">
                 <button type="button" onClick={() => setMobileDetailOpen(false)} className={buttonClass({ variant: 'ghost', size: 'sm', className: 'md:hidden self-start -ml-2' })}>
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" /> All categories
                 </button>
@@ -382,7 +382,7 @@ export default function OwnerCategories() {
                 ) : (
                   <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                     {activeSubs.map(sub => (
-                      <li key={sub.name} className="flex items-center justify-between gap-2 pl-3 pr-1 min-h-[44px] rounded-lg border border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                      <li key={sub.name} className="flex items-center justify-between gap-2 pl-3 pr-1 min-h-[44px] rounded-lg border border-[var(--border-light)] bg-[var(--bg-tertiary)]">
                         <span className="text-sm font-medium text-[var(--text-primary)] break-words min-w-0">{sub.name}</span>
                         <button
                           type="button"

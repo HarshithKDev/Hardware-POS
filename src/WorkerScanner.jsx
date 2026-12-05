@@ -311,12 +311,11 @@ export default function WorkerScanner({ cashierName }) {
       </div>
       {/* Send Button */}
       {cart.length > 0 && (
-        <div className="p-4 flex-shrink-0" style={{ backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-medium)' }}>
+        <div className="p-4 flex-shrink-0 bg-[var(--bg-secondary)] border-b border-b-[var(--border-medium)]">
           <button
             onClick={handleSend}
             disabled={isSending}
-            className="w-full py-6 text-white font-bold text-xl shadow-lg rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-3"
-            style={{ backgroundColor: 'var(--color-accent-solid)' }}
+            className="w-full py-6 text-white font-bold text-xl shadow-lg rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-3 bg-[var(--color-accent-solid)]"
           >
             {isSending ? 'Sending…' : (
               <>
@@ -330,7 +329,7 @@ export default function WorkerScanner({ cashierName }) {
 
       {/* Camera Area */}
       {isScanning && (
-        <div className="p-4 w-full flex justify-center bg-[var(--bg-primary)] flex-shrink-0" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+        <div className="p-4 w-full flex justify-center bg-[var(--bg-primary)] flex-shrink-0 border-b border-b-[var(--border-medium)]">
           <div className="w-full max-w-md rounded-lg overflow-hidden border-2 flex flex-col justify-center relative shadow-lg" style={{ minHeight: '220px', borderColor: 'var(--color-success)', backgroundColor: '#000000' }}>
             <style>{`
               #reader { width: 100% !important; border: none !important; }
@@ -347,21 +346,21 @@ export default function WorkerScanner({ cashierName }) {
         {cart.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6">
             <ShoppingCart className="w-20 h-20 mb-6 opacity-30" style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
-            <p className="text-xl font-bold " style={{ color: 'var(--text-secondary)' }}>List is Empty</p>
-            <p className="text-base mt-2 font-medium" style={{ color: 'var(--text-tertiary)' }}>Tap the green button below to start.</p>
+            <p className="text-xl font-bold  text-[var(--text-secondary)]">List is Empty</p>
+            <p className="text-base mt-2 font-medium text-[var(--text-tertiary)]">Tap the green button below to start.</p>
           </div>
         ) : (
           cart.map((item) => (
             <div key={item.id} className="p-5 flex flex-col shadow-md rounded-lg" style={{ backgroundColor: 'var(--bg-secondary)', border: '2px solid var(--border-medium)' }}>
               <div className="flex justify-between items-start mb-4 gap-4">
                 <div className="flex flex-col flex-1">
-                  <span className="font-bold text-xl leading-tight" style={{ color: 'var(--text-primary)' }}>{item.name}</span>
-                  {item.instance_barcode && <span className="font-mono text-sm mt-1" style={{ color: 'var(--color-accent)' }}>Piece #{item.instance_barcode}</span>}
+                  <span className="font-bold text-xl leading-tight text-[var(--text-primary)]">{item.name}</span>
+                  {item.instance_barcode && <span className="font-mono text-sm mt-1 text-[var(--color-accent)]">Piece #{item.instance_barcode}</span>}
                   <div className="flex gap-2 mt-2">
-                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                       MRP: ₹{formatINR(Number(item.price || 0), 2)}
                     </span>
-                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help" style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-medium)' }}>
+                    <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                       MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}
                     </span>
                   </div>
@@ -370,15 +369,14 @@ export default function WorkerScanner({ cashierName }) {
                   onClick={() => updateQuantity(item.id, 0)} 
                   aria-label={`Remove ${item.name}`}
                   title={`Remove ${item.name}`}
-                  className="w-12 h-12 flex items-center justify-center rounded-md font-bold text-2xl flex-shrink-0" 
-                  style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--color-error)', border: '1px solid var(--color-error)' }}
+                  className="w-12 h-12 flex items-center justify-center rounded-md font-bold text-2xl flex-shrink-0 bg-[var(--bg-tertiary)] text-[var(--color-error)] border border-[var(--color-error)]"
                 >
                   <Trash2 className="w-6 h-6" aria-hidden="true" />
                 </button>
               </div>
               
               <div className="flex justify-between items-center mt-2 pt-4" style={{ borderTop: '2px dashed var(--border-light)' }}>
-                <span className="text-base font-semibold" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
+                <span className="text-base font-semibold text-[var(--text-secondary)]">Quantity</span>
                 <div className="flex items-center gap-2">
                   <button onClick={() => updateQuantity(item.id, Number(item.quantity) - 1)} className="w-14 h-14 flex items-center justify-center rounded-md bg-[var(--bg-tertiary)] active:bg-[var(--bg-hover)] text-[var(--text-primary)] border-2 border-[var(--border-medium)] font-bold text-3xl leading-none">-</button>
                   <input
