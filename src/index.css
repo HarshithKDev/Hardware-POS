@@ -330,7 +330,7 @@ html { touch-action: manipulation; }
 /* Phone screens: nothing smaller than 12px (labels, badges). Screen only, so printed labels and
    receipts keep their exact sizes. */
 @media screen and (max-width: 1023px) {
-  .text-\[11px\] { font-size: 12px; }
+  .text-2xs { font-size: 12px; }
 }
 
 /* Touch screens: small buttons keep their look, but the area that responds to a tap is
