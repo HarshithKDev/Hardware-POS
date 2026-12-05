@@ -112,7 +112,7 @@ export default function BillDetailsView({
             <PaymentBadge method={currentBill.payment_method} />
 
             {isVoided ? (
-              <span className="px-2.5 py-0.5 text-2xs font-bold uppercase rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
+              <span className="px-2.5 py-0.5 text-2xs font-bold rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
                 Voided / Returned
               </span>
             ) : (

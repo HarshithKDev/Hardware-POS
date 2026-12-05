@@ -1150,7 +1150,7 @@ export default function BatchDetailsView({
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-light)]">
               <div className="flex flex-wrap items-center gap-3">
                   <div>
-                    <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] block">
+                    <span className="text-2xs font-bold text-[var(--text-tertiary)] block">
                       Active Batch ID
                     </span>
                     <span className="text-base font-bold text-[var(--text-primary)]">
@@ -1432,7 +1432,7 @@ export default function BatchDetailsView({
                     <Scissors className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                    <h4 className="text-xs font-bold text-[var(--text-primary)]">
                       Cut-Length Item
                     </h4>
                     <p className="text-xs text-[var(--text-secondary)] mt-0.5">

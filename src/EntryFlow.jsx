@@ -279,7 +279,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
         if (!activeWorker || dbError) {
           await supabase.auth.signOut({ scope: 'local' });
-          setError('Access Denied: Your account was removed by the owner.');
+          setError('This account was removed by the shop owner.');
           setIsAuthenticating(false);
           return;
         }
@@ -403,7 +403,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
             {/* Divider */}
             <div className="pt-2 pb-1">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>— Bill & Contact Details (Optional) —</p>
+              <p className="text-xs font-bold " style={{ color: 'var(--text-tertiary)' }}>— Bill & Contact Details (Optional) —</p>
             </div>
 
             <div>
@@ -465,7 +465,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
           <h1 className="text-2xl font-semibold leading-snug w-[85%] max-w-[320px] mx-auto" style={{ color: 'var(--text-primary)' }}>
             {shopSettings?.shop_name}
           </h1>
-          <p className="text-xs uppercase mt-2" style={{ color: 'var(--text-tertiary)' }}>Select User to Continue</p>
+          <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>Select User to Continue</p>
         </div>
 
         {notice && (

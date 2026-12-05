@@ -374,19 +374,19 @@ export default function InventoryRow({
           </div>
           <div className="flex flex-col gap-2.5">
             <div>
-              <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Item Name</label>
+              <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Item Name</label>
               <input type="text" value={data.name || ''} onChange={e=>onEditChange(item.barcode, 'name', e.target.value)} className="h-10 px-3 w-full text-sm rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Category</label>
+                <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Category</label>
                 <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
+                <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
                 <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
@@ -396,17 +396,17 @@ export default function InventoryRow({
             <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
               {!isWarehouseDisabled && (
                 <div>
-                  <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Warehouse Stock</label>
+                  <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Warehouse Stock</label>
                   {stockField('stock_warehouse', totalWhse, 'h-9 px-2 w-full text-xs text-center rounded-md')}
                 </div>
               )}
               <div>
-                <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">{isWarehouseDisabled ? 'Total Stock' : 'Store Stock'}</label>
+                <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">{isWarehouseDisabled ? 'Total Stock' : 'Store Stock'}</label>
                 {stockField('stock_store', totalStore, 'h-9 px-2 w-full text-xs text-center rounded-md')}
               </div>
             </div>
             <div>
-              <label className="text-2xs uppercase font-bold text-[var(--text-tertiary)] block mb-1">Cost Price (₹)</label>
+              <label className="text-2xs font-bold text-[var(--text-tertiary)] block mb-1">Cost Price (₹)</label>
               <input
                 type="number" inputMode="decimal"
                 step="any"

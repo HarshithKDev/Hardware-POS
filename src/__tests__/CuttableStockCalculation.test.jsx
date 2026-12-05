@@ -17,7 +17,7 @@ describe('Cut-length items: total-quantity dialog', () => {
     render(<CuttableQuantityModal isOpen modalData={{ item: mesh, batch, action: 'checkout' }} cart={[]} onSubmit={vi.fn()} onClose={vi.fn()} isWarehouseDisabled={false} />);
     expect(screen.getByText(/10 sqft in stock/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Total sqft to sell/i), { target: { value: '25' } });
-    expect(screen.getByText(/Insufficient stock! Only 10 sqft available/i)).toBeInTheDocument();
+    expect(screen.getByText(/Not enough stock\. Only 10 sqft available/i)).toBeInTheDocument();
   });
 
   it('subtracts what is already in the cart from the available stock', () => {

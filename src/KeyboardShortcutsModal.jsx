@@ -94,7 +94,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
               <h2 className="text-base font-bold flex items-center gap-2">
                 <span>Keyboard Shortcuts</span>
                 <span 
-                  className="text-2xs font-mono px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold"
+                  className="text-2xs font-mono px-2 py-0.5 rounded-full font-semibold"
                   style={{ backgroundColor: 'var(--bg-hover)', color: 'var(--text-secondary)' }}
                 >
                   POS Speed Mode

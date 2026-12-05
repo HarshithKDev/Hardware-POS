@@ -1,7 +1,7 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { buttonClass } from './components/ui';
 import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
@@ -33,7 +33,7 @@ const TAB_LABELS = {
 };
 
 const DENIED_MESSAGES = {
-  checkout: 'Your account does not have checkout permissions.',
+  checkout: 'Billing is done from billable accounts.',
   sales: 'Sales & Returns are only accessible by billable accounts.',
   expenses: 'Expenses are only accessible by billable accounts.',
   'screw-boxes': 'Opening screw boxes is only available for billable accounts.',
@@ -135,10 +135,17 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
   const navRole = staffRole === 'owner' ? 'billable' : staffRole;
   const tabs = staffTabsForRole(navRole, { isWarehouseDisabled }).map(key => ({ key, label: TAB_LABELS[key] || key }));
 
+  // A page this account cannot open: a calm note, not an error
   const denied = (message) => (
     <div className="flex flex-col items-center justify-center h-full flex-1 p-6 text-center">
-      <h2 className="text-xl font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-error)' }}>Access Denied</h2>
-      <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>{message}</p>
+      <Lock className="w-8 h-8 mb-3 text-[var(--text-tertiary)]" aria-hidden="true" />
+      <h2 className="text-base font-semibold mb-1 text-[var(--text-primary)]">This page isn't available for your account</h2>
+      <p className="text-sm max-w-sm text-[var(--text-secondary)]">{message}</p>
+      {!hideNav && (
+        <button type="button" onClick={() => handleTabSwitch('dashboard')} className={buttonClass({ variant: 'secondary', size: 'md', className: 'mt-5' })}>
+          Go to Dashboard
+        </button>
+      )}
     </div>
   );
 
@@ -161,7 +168,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
 
         <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading..." /></div>}>
           {!canOpen ? (
-            denied(DENIED_MESSAGES[tabKey] || 'This page is not available for your account.')
+            denied(DENIED_MESSAGES[tabKey] || 'Ask the shop owner if you need it.')
           ) : tabKey === 'dashboard' ? (
             <WorkerDashboardView isBillable={isBillable} staffRole={staffRole} />
           ) : tabKey === 'scanner' ? (
@@ -192,7 +199,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
               />
             </CartProvider>
           ) : (
-            denied('This page is not available for your account.')
+            denied('Ask the shop owner if you need it.')
           )}
         </Suspense>
       </div>

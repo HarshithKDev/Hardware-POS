@@ -305,7 +305,7 @@ export default function WorkerPriceCheck() {
                 {/* Selling Price Card */}
                 <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
+                    <span className="text-xs font-bold text-[var(--text-secondary)] block mb-1">
                       Selling Price (MRP)
                     </span>
                     <div className="flex items-baseline gap-2">

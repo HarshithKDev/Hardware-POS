@@ -364,7 +364,7 @@ export default function OwnerSettings() {
       setPassword('');
       setConfirmPassword('');
       setIsEditing(false);
-      showAlert('Profile & settings updated successfully!', 'success');
+      showAlert('Shop profile saved.', 'success');
 
     } catch (error) {
       showAlert(error.message, 'error');
@@ -436,7 +436,7 @@ export default function OwnerSettings() {
                 <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                   <SlidersHorizontal size={14} />
                 </div>
-                <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+                <h2 className="text-xs font-bold " style={{ color: 'var(--text-primary)' }}>
                   System Preferences
                 </h2>
               </div>
@@ -523,7 +523,7 @@ export default function OwnerSettings() {
                 <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                   <Store size={14} />
                 </div>
-                <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+                <h2 className="text-xs font-bold " style={{ color: 'var(--text-primary)' }}>
                   Store Identity
                 </h2>
               </div>
@@ -613,7 +613,7 @@ export default function OwnerSettings() {
                   <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
                     <FileSpreadsheet size={14} />
                   </div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+                  <h2 className="text-xs font-bold " style={{ color: 'var(--text-primary)' }}>
                     Download Business Data
                   </h2>
                 </div>
@@ -662,7 +662,7 @@ export default function OwnerSettings() {
             <form onSubmit={handleSave} className="p-4 md:p-5 rounded-lg border shadow-sm flex flex-col gap-3.5" style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-light)' }}>
               
               <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-light)] shrink-0">
-                <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+                <h2 className="text-xs font-bold " style={{ color: 'var(--text-primary)' }}>
                   Shop Profile & Billing Details
                 </h2>
                 {isEditing && (
@@ -676,7 +676,7 @@ export default function OwnerSettings() {
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="settings-shop-name" className="block text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="settings-shop-name" className="block text-2xs font-bold mb-1" style={{ color: 'var(--text-secondary)' }}>
                       Shop Name <span className="text-[var(--color-error)]">*</span>
                     </label>
                     <input 
@@ -694,7 +694,7 @@ export default function OwnerSettings() {
                   </div>
 
                   <div>
-                    <label htmlFor="settings-owner-name" className="block text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="settings-owner-name" className="block text-2xs font-bold mb-1" style={{ color: 'var(--text-secondary)' }}>
                       Owner / Admin Name <span className="text-[var(--color-error)]">*</span>
                     </label>
                     <input 
@@ -713,7 +713,7 @@ export default function OwnerSettings() {
                 </div>
 
                 <div>
-                  <label htmlFor="settings-admin-email" className="block text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>
+                  <label htmlFor="settings-admin-email" className="block text-2xs font-bold mb-1" style={{ color: 'var(--text-secondary)' }}>
                     Registered Admin Email (Login ID)
                   </label>
                   <input 
@@ -728,7 +728,7 @@ export default function OwnerSettings() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="settings-phone" className="block text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="settings-phone" className="block text-2xs font-bold mb-1" style={{ color: 'var(--text-secondary)' }}>
                       Phone Number
                     </label>
                     <input 
@@ -748,7 +748,7 @@ export default function OwnerSettings() {
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label htmlFor="settings-upi-id" className="block text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                      <label htmlFor="settings-upi-id" className="block text-2xs font-bold " style={{ color: 'var(--text-secondary)' }}>
                         UPI ID (Digital Payment)
                       </label>
                       <label className="tap-area relative flex items-center gap-1.5 cursor-pointer">
@@ -779,7 +779,7 @@ export default function OwnerSettings() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="settings-gstin" className="block text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="settings-gstin" className="block text-2xs font-bold mb-1" style={{ color: 'var(--text-secondary)' }}>
                       GSTIN (printed on bills)
                     </label>
                     <input
@@ -796,7 +796,7 @@ export default function OwnerSettings() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="settings-bill-footer" className="block text-2xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="settings-bill-footer" className="block text-2xs font-bold mb-1" style={{ color: 'var(--text-secondary)' }}>
                       Bill Footer Message
                     </label>
                     <input
@@ -807,7 +807,7 @@ export default function OwnerSettings() {
                       onChange={handleInputChange}
                       disabled={!isEditing}
                       maxLength={120}
-                      placeholder="e.g. Thank you for shopping with us!"
+                      placeholder="e.g. Thank you for shopping with us"
                       className={`w-full py-2 px-3 rounded-lg border outline-none text-sm transition-colors ${isEditing ? 'focus:ring-2 focus:ring-opacity-20' : 'opacity-70 cursor-default'}`}
                       style={{ backgroundColor: 'var(--bg-tertiary)', borderColor: 'var(--border-light)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--color-accent)' }}
                     />
@@ -816,7 +816,7 @@ export default function OwnerSettings() {
 
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label htmlFor="settings-shop-address" className="block text-2xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                    <label htmlFor="settings-shop-address" className="block text-2xs font-bold " style={{ color: 'var(--text-secondary)' }}>
                       Shop Address
                     </label>
                     <label className="tap-area relative flex items-center gap-1.5 cursor-pointer">
@@ -847,7 +847,7 @@ export default function OwnerSettings() {
                 {/* PASSWORD SECTION (EDITING ONLY) */}
                 {isEditing && (
                   <div className="pt-2 border-t border-[var(--border-light)]">
-                    <label className="block text-2xs font-bold uppercase tracking-wider mb-1.5 text-[var(--text-tertiary)]">
+                    <label className="block text-2xs font-bold mb-1.5 text-[var(--text-tertiary)]">
                       Change Password (Optional)
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

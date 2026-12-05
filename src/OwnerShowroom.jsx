@@ -94,7 +94,7 @@ export default function OwnerShowroom() {
         />
         {bills.length > 0 && (
           <div className="shrink-0 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] px-5 py-3 shadow-sm text-left sm:text-right">
-            <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">
+            <span className="text-2xs font-bold text-[var(--text-secondary)] block mb-0.5">
               Total Dispatched (at MRP)
             </span>
             <span className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">

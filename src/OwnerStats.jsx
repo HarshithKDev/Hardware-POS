@@ -1324,7 +1324,7 @@ export default function OwnerStats({ isActive }) {
           <div className="flex items-center gap-4">
             <AlertTriangle className="w-8 h-8 text-[var(--color-error)] shrink-0" />
             <div>
-              <p className="text-sm font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-error)' }}>{failedSyncs.length} Offline Transaction(s) Failed to Sync</p>
+              <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-error)' }}>{failedSyncs.length} offline {failedSyncs.length === 1 ? 'transaction' : 'transactions'} failed to sync</p>
               <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>These transactions encountered errors when uploading to the cloud and require manual review to resolve.</p>
             </div>
           </div>
@@ -1690,7 +1690,7 @@ export default function OwnerStats({ isActive }) {
 
                     {activeModal === 'dead-stock' && deadStockItems.length === 0 && (
                       <div className="h-48 flex items-center justify-center text-sm font-semibold text-[var(--color-success)] text-center px-4">
-                        Great job! All your stock is active and moving.
+                        No dead stock. Every item in stock has sold in the last year.
                       </div>
                     )}
                     {activeModal === 'dead-stock' && deadStockItems.length > 0 && filteredDeadStock.length === 0 && (
@@ -1715,7 +1715,7 @@ export default function OwnerStats({ isActive }) {
                             <span className="font-bold text-[var(--color-warning)] tabular-nums">{item.totalQty}</span>
                           </div>
                           <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
-                            <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">Capital Tied Up</span>
+                            <span className="text-2xs text-[var(--color-error)] block font-semibold">Capital Tied Up</span>
                             <span className="font-bold text-[var(--color-error)] tabular-nums">₹{formatINR(item.deadValue, 2)}</span>
                           </div>
                         </div>
@@ -1815,7 +1815,7 @@ export default function OwnerStats({ isActive }) {
                       {activeModal === 'dead-stock' && deadStockItems.length === 0 && (
                         <tr style={{ border: 'none', borderBottom: 'none' }} className="border-none hover:bg-transparent">
                           <td colSpan="4" className="h-64 align-middle text-center text-sm font-semibold border-none" style={{ color: 'var(--color-success)', border: 'none' }}>
-                            Great job! All your stock is active and moving.
+                            No dead stock. Every item in stock has sold in the last year.
                           </td>
                         </tr>
                       )}

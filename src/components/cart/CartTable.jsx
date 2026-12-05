@@ -71,7 +71,7 @@ const CartTable = React.memo(function CartTable({
     }
     return (
       <div className="h-full flex flex-col items-center justify-center min-h-[300px]">
-        <p className="text-sm font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--text-tertiary)' }}>Ready</p>
+        <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-tertiary)' }}>Cart is empty</p>
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Scan items anytime or type the barcode above</p>
       </div>
     );
@@ -148,7 +148,7 @@ const CartTable = React.memo(function CartTable({
                 <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
                   <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{item.name}</p>
                   {item.pieceLength && (
-                    <p className="text-2xs uppercase font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
+                    <p className="text-2xs font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
                   )}
                   {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
                     <div className="flex justify-center gap-2 mt-1">

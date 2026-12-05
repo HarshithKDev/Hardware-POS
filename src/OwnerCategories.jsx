@@ -262,7 +262,7 @@ export default function OwnerCategories() {
         >
           <div className="p-3 flex flex-col gap-2.5 border-b border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Categories</h2>
+              <h2 className="text-xs font-semibold text-[var(--text-secondary)]">Categories</h2>
               <span className="text-xs font-semibold tabular-nums text-[var(--text-tertiary)]">{listState === 'ready' ? categories.length : ''}</span>
             </div>
             <form onSubmit={handleAddCategory} className="flex gap-2">

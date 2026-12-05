@@ -22,7 +22,7 @@ export function BatchStockList({ item, field }) {
   if (rows.length < 2) return null;
   return (
     <div className="pt-2 border-t border-[var(--border-medium)]">
-      <span className="text-2xs text-[var(--text-secondary)] uppercase block mb-1">Stock by batch</span>
+      <span className="text-2xs text-[var(--text-secondary)] block mb-1">Stock by batch</span>
       <BatchRows rows={rows} unit={item.unit || 'PCS'} />
     </div>
   );

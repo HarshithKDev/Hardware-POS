@@ -247,10 +247,10 @@ export default function OwnerStaff() {
         >
           {showAddForm ? 'Close' : '+ Add New Cashier'}
         </button>
-        <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold uppercase tracking-wider mb-4`} style={{ color: 'var(--text-secondary)' }}>Add New Cashier</h2>
+        <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold mb-4`} style={{ color: 'var(--text-secondary)' }}>Add New Cashier</h2>
         <form onSubmit={handleAddStaff} className={`${showAddForm ? '' : 'max-md:hidden'} flex flex-col md:flex-row gap-4 items-start md:items-end`}>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold uppercase mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-name">Full Name</label>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-name">Full Name</label>
             <input
               id="staff-name"
               type="text"
@@ -262,7 +262,7 @@ export default function OwnerStaff() {
             />
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold uppercase mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-pwd">Login Password</label>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-pwd">Login Password</label>
             <div className="relative">
               <input
                 id="staff-pwd"
@@ -288,7 +288,7 @@ export default function OwnerStaff() {
             </div>
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold uppercase mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-type">Account Type</label>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-tertiary)' }} htmlFor="staff-type">Account Type</label>
             <div className="relative">
               <select
                 id="staff-type"

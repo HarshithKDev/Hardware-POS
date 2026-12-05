@@ -64,7 +64,7 @@ export default function PrintBatchModal({ isOpen, onClose, item, selectedBatch }
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1 uppercase tracking-wider">Number of Labels</label>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1 ">Number of Labels</label>
               <input 
                 type="number" inputMode="decimal" 
                 value={qty} 

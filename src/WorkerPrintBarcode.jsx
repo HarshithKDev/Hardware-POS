@@ -326,7 +326,7 @@ export default function WorkerPrintBarcode() {
               {/* Multiple Batches Selector (only if 2 or more batches exist) */}
               {activeBatches.length > 1 && (
                 <div className="pb-3 border-b border-[var(--border-light)]">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-2">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-2">
                     Choose Batch
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -355,7 +355,7 @@ export default function WorkerPrintBarcode() {
 
               {/* Number of Labels: Uniform height (h-8), aligned controls */}
               <div className="pb-3 border-b border-[var(--border-light)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <label className="text-xs font-semibold text-[var(--text-secondary)]">
                   Number of Labels
                 </label>
 
@@ -414,7 +414,7 @@ export default function WorkerPrintBarcode() {
 
               {/* Thermal Label Visual Preview (Clean sticker, no outer dark box) */}
               <div className="flex flex-col items-center justify-center py-6 flex-1 min-h-[220px]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
+                <span className="text-xs font-semibold text-[var(--text-secondary)] mb-3">
                   Thermal Label Preview (50mm &times; 25mm)
                 </span>
                 <div

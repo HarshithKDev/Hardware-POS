@@ -83,7 +83,7 @@ export default function ShowroomDetailsView({
 
         {/* Showroom Dispatched Value */}
         <div className="md:text-right shrink-0">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">
+          <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-0.5">
             Total Dispatched Value
           </span>
           <span className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums">

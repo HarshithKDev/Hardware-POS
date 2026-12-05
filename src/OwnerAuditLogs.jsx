@@ -455,7 +455,7 @@ export default function OwnerAuditLogs() {
         <div className="w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6" style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-medium)' }}>
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-1">
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>Action Type</label>
+              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Action Type</label>
               <div>
                 <select value={activeFilter} onChange={e => setActiveFilter(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All Actions' : (ACTION_LABELS[f] || f)}</option>)}
@@ -464,7 +464,7 @@ export default function OwnerAuditLogs() {
             </div>
             
             <div className="flex-1">
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>Performed By</label>
+              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Performed By</label>
               <div>
                 <select value={selectedUser} onChange={e => setSelectedUser(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   <option value="ALL">All Users</option>
@@ -474,7 +474,7 @@ export default function OwnerAuditLogs() {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>Sort Order</label>
+              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Sort Order</label>
               <div>
                 <select value={sortOrder} onChange={e => setSortOrder(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   <option value="newest">Newest First</option>

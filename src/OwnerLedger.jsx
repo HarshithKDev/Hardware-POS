@@ -661,7 +661,7 @@ export default function OwnerLedger({ isActive }) {
               <div
                 className="absolute top-full left-0 right-0 mt-1 rounded-lg shadow-xl z-50 overflow-hidden border border-[var(--border-medium)] bg-[var(--bg-secondary)] py-1 max-h-64 overflow-y-auto"
               >
-                <div className="px-3.5 py-1.5 text-2xs font-bold uppercase tracking-wider text-[var(--text-tertiary)] border-b border-[var(--border-light)]">
+                <div className="px-3.5 py-1.5 text-2xs font-bold text-[var(--text-tertiary)] border-b border-[var(--border-light)]">
                   Customer Suggestions (Phone / Name)
                 </div>
                 {filteredSuggestions.map((cust, idx) => (
@@ -1082,7 +1082,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
       footer={(
         <div className="w-full flex flex-col gap-3">
           <div className="flex justify-between items-center">
-            <span className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Total Refund Amount:</span>
+            <span className="text-sm font-semibold text-[var(--text-secondary)]">Total Refund Amount:</span>
             <span className="text-2xl font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>₹{formatINR(refundAmount, 2)}</span>
           </div>
           <div className="flex justify-end gap-2">

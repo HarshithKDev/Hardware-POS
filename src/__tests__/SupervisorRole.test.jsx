@@ -105,14 +105,14 @@ describe('supervisor screens', () => {
 
   it.each(['checkout', 'receive', 'transfer', 'sales', 'expenses', 'screw-boxes', 'scanner', 'lookup'])('blocks the %s page', async (tab) => {
     renderAt(`/terminal/${tab}`);
-    expect(await screen.findByText('Access Denied')).toBeInTheDocument();
+    expect(await screen.findByText("This page isn't available for your account")).toBeInTheDocument();
   });
 
   it('remembers a supervisor offline (no billing while the account type cannot be loaded)', async () => {
     localStorage.setItem('pos_worker_role_shop-1_Suresh', 'supervisor');
     workerTag = null; // the type could not be read from the server
     renderAt('/terminal/checkout');
-    expect(await screen.findByText('Access Denied')).toBeInTheDocument();
+    expect(await screen.findByText("This page isn't available for your account")).toBeInTheDocument();
   });
 });
 

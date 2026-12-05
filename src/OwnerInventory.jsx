@@ -223,7 +223,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
           console.error("Local IDB restore failed", e);
         }
         queryClient.invalidateQueries({ queryKey: ['inventory'] });
-        showAlert(`${itemToRestore?.name || barcode} restored successfully!`, "Item Restored");
+        showAlert(`${itemToRestore?.name || barcode} restored.`, "Item Restored");
       }
     }, 'Restore Item', 'Restore', 'Cancel', false);
   };
@@ -477,7 +477,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
         queryClient.invalidateQueries({ queryKey: ['inventory'] });
         setSelectedBarcodes([]);
         setIsGlobalEditMode(false);
-        showAlert(`Successfully ${isRecycle ? 'restored' : 'removed'} ${selectedBarcodes.length} items!`, "Success");
+        showAlert(`${selectedBarcodes.length} ${selectedBarcodes.length === 1 ? 'item' : 'items'} ${isRecycle ? 'restored' : 'removed'}.`, "Success");
       }
     }, title, confirmLabel, 'Cancel', !isRecycle);
   };

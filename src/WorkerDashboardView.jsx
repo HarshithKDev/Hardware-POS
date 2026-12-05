@@ -658,7 +658,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           <button onClick={() => openLowStock('warehouse')}
             className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
             <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: whseAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-            <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
+            <p className="text-2xs md:text-xs font-semibold mb-1 ml-3" style={{ color: 'var(--text-secondary)' }}>Low Warehouse Stock</p>
             <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: whseAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{whseAlerts} {whseAlerts === 1 ? 'Item' : 'Items'}</p>
           </button>
         )}
@@ -677,7 +677,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               debouncedSetSearch(e.target.value);
             }}
             className="w-full h-10 px-2.5 sm:px-3 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg leading-normal"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)', colorScheme: 'dark' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           />
         </div>
 
@@ -687,7 +687,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             onChange={(e) => handleCategoryChange(e.target.value)}
             aria-label="Filter by category"
             className="w-full h-10 pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)', colorScheme: 'dark' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           >
             <option value="ALL" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>All Categories</option>
             {categories.map((catName) => (
@@ -705,7 +705,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             aria-label="Filter by sub-category"
             disabled={availableSubcategories.length === 0}
             className="w-full h-10 pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate disabled:opacity-50"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)', colorScheme: 'dark' }}
+            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           >
             <option value="ALL" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
               {availableSubcategories.length === 0 && selectedCategory !== 'ALL' ? (isPhone ? 'No Sub Cat' : 'No Sub-Categories') : (isPhone ? 'All Sub Cat' : 'All Sub-Categories')}

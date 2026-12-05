@@ -122,7 +122,7 @@ export default function OwnerDashboard() {
         <div className="md:hidden flex items-center justify-between px-4 pb-3 mb-2 border-b border-[var(--border-light)] shrink-0">
           <div className="flex items-center gap-2">
             <LayoutDashboard size={18} className="text-[var(--color-accent)]" />
-            <span className="font-bold text-sm tracking-wider uppercase" style={{ color: 'var(--text-primary)' }}>
+            <span className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
               Navigation
             </span>
           </div>

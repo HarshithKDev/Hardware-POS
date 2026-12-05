@@ -55,7 +55,7 @@ const CartMobileView = React.memo(function CartMobileView({
       );
     }
     return (
-      <div className="p-10 h-full min-h-full flex items-center justify-center text-center text-sm font-semibold uppercase tracking-widest" style={{ color: 'var(--text-tertiary)' }}>Cart Empty</div>
+      <div className="p-10 h-full min-h-full flex items-center justify-center text-center text-sm font-semibold" style={{ color: 'var(--text-tertiary)' }}>Cart is empty</div>
     );
   }
 
@@ -83,7 +83,7 @@ const CartMobileView = React.memo(function CartMobileView({
         </div>
         
         <div className="flex justify-between items-center mt-2 pt-4" style={{ borderTop: '2px dashed var(--border-light)' }}>
-          <span className="text-base font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
+          <span className="text-base font-semibold" style={{ color: 'var(--text-secondary)' }}>Quantity</span>
           <div className="flex items-center gap-2">
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onUpdateQuantity(item.id, Number(item.quantity) - 1)} className="w-14 h-14 flex items-center justify-center rounded-md bg-[var(--bg-tertiary)] active:bg-[var(--bg-hover)] text-[var(--text-primary)] border-2 border-[var(--border-medium)] font-bold text-3xl leading-none transition-all">-</button>
             <input
@@ -134,7 +134,7 @@ const CartMobileView = React.memo(function CartMobileView({
               </button>
             </div>
             {item.pieceLength && (
-              <p className="text-2xs uppercase font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
+              <p className="text-2xs font-bold mt-1" style={{ color: 'var(--text-tertiary)' }}>Length per piece: {item.pieceLength} {item.unit}</p>
             )}
             <p className="text-xs mt-1 mb-1" style={{ color: 'var(--color-accent)' }}>#{item.scanned_barcode || item.barcode}</p>
             {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (

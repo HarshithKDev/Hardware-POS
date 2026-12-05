@@ -167,7 +167,7 @@ export function PrintPreviewModal({
       const result = await printDirectEscPos(lastReceipt, shopSettings, { openDrawer, cutPaper: true });
       if (result && result.success) {
         setThermalStatus(getThermalPrinterStatus());
-        setThermalMessage({ type: 'success', text: 'Printed to thermal printer!' });
+        setThermalMessage({ type: 'success', text: 'Sent to the printer.' });
         setTimeout(() => {
           onClose();
         }, 700);

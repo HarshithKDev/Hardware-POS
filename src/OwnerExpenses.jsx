@@ -534,7 +534,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             <div className="flex flex-col gap-4">
               {/* Description */}
               <div>
-                <label htmlFor="expense-description" className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">
+                <label htmlFor="expense-description" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                   Description <span className="text-[var(--color-error)]">*</span>
                 </label>
                 <input
@@ -551,7 +551,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
               {/* Amount Input */}
               <div>
-                <label htmlFor="expense-amount" className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">
+                <label htmlFor="expense-amount" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                   Amount (₹) <span className="text-[var(--color-error)]">*</span>
                 </label>
                 <div className="flex items-center rounded-md bg-[var(--bg-input)] border border-[var(--border-input)] focus-within:border-[var(--color-accent)] transition-colors px-3 h-11 md:h-10">
@@ -573,7 +573,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
               {/* Optional Staff / Category */}
               <div>
-                <label htmlFor="expense-paid-to" className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">
+                <label htmlFor="expense-paid-to" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                   Staff / Paid To (Optional)
                 </label>
                 <select
@@ -594,7 +594,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               {/* Category & payment mode */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="expense-category" className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">Category</label>
+                  <label htmlFor="expense-category" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Category</label>
                   <select
                   id="expense-category"
                     value={category}
@@ -606,7 +606,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="expense-paid-by" className="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-[var(--text-secondary)]">Paid By</label>
+                  <label htmlFor="expense-paid-by" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Paid By</label>
                   <select
                   id="expense-paid-by"
                     value={paymentMode}

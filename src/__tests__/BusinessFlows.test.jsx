@@ -195,7 +195,7 @@ describe('Counter business flows (end to end)', () => {
     await scan('2001');
     fireEvent.change(await screen.findByLabelText(/Total ft to sell/i, {}, { timeout: 5000 }), { target: { value: '150' } });
     // (exact number can be lower if a previous test's cart is still saved on this test machine)
-    expect(screen.getByText(/Insufficient stock! Only \d+ ft available/i)).toBeInTheDocument();
+    expect(screen.getByText(/Not enough stock\. Only \d+ ft available/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
   });
 
