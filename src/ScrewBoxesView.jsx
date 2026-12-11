@@ -6,19 +6,22 @@ import { openScrewBox, storeBoxCount } from './services/screwBox';
 import { PageLoader } from './SharedUI';
 import { Button } from './components/ui';
 import PageTitleReset from './components/PageTitleReset';
+import OpenBoxBatchModal from './components/terminal/OpenBoxBatchModal';
 
 /**
- * Billable staff: list of screw boxes with store stock. "Open 1 Box" removes one box from
- * store stock so its screws can be sold loose at the counter (not a sale).
+ * Billable staff: list of screw boxes with store stock. "Open 1 Box" asks which batch the
+ * box comes from, then removes one box from that batch's store stock so its screws can be
+ * sold loose at the counter (not a sale).
  */
 export default function ScrewBoxesView() {
-  const { showAlert, showConfirm, isWarehouseDisabled, shopSettings } = useApp();
+  const { showAlert, isWarehouseDisabled, shopSettings } = useApp();
   const queryClient = useQueryClient();
   const shopId = shopSettings?.id || localStorage.getItem('shop_id');
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [openingBarcode, setOpeningBarcode] = useState(null);
+  const [pickingItem, setPickingItem] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -48,26 +51,26 @@ export default function ScrewBoxesView() {
       showAlert(`No boxes of ${item.name} left in store stock.`, 'No Boxes in Store');
       return;
     }
-    showConfirm(
-      `Open 1 box of ${item.name} for loose sale?\n\nIt is removed from store stock. This is not a sale.`,
-      async () => {
-        setOpeningBarcode(item.barcode);
-        try {
-          await openScrewBox({ item, shopId, isWarehouseDisabled });
-          queryClient.invalidateQueries({ queryKey: ['inventory'] });
-          queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
-          await load();
-          showAlert(`1 box of ${item.name} opened for loose sale.`, 'Box Opened');
-        } catch (err) {
-          showAlert(err.message || 'Could not open the box.', "Couldn't open box");
-        } finally {
-          setOpeningBarcode(null);
-        }
-      },
-      'Open Screw Box',
-      'Open 1 Box',
-      'Cancel'
-    );
+    setPickingItem(item);
+  };
+
+  const handleConfirmBatch = async (batch) => {
+    const item = pickingItem;
+    if (!item) return;
+    setOpeningBarcode(item.barcode);
+    try {
+      await openScrewBox({ item, batch, shopId, isWarehouseDisabled });
+      queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
+      setPickingItem(null);
+      await load();
+      showAlert(`1 box of ${item.name} (Batch ${item.barcode}-${String(batch.batch_number || 1).padStart(2, '0')}) opened for loose sale.`, 'Box Opened');
+    } catch (err) {
+      showAlert(err.message || 'Could not open the box.', "Couldn't open box");
+      await load();
+    } finally {
+      setOpeningBarcode(null);
+    }
   };
 
   return (
@@ -121,6 +124,16 @@ export default function ScrewBoxesView() {
           </div>
         )}
       </div>
+      {pickingItem && (
+        <OpenBoxBatchModal
+          key={pickingItem.barcode}
+          item={items.find(i => i.barcode === pickingItem.barcode) || pickingItem}
+          isWarehouseDisabled={isWarehouseDisabled}
+          isOpening={openingBarcode === pickingItem.barcode}
+          onClose={() => setPickingItem(null)}
+          onConfirm={handleConfirmBatch}
+        />
+      )}
     </div>
   );
 }
