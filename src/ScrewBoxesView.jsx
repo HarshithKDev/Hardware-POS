@@ -75,7 +75,7 @@ export default function ScrewBoxesView() {
 
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto p-3 md:p-4 animate-fade-in">
-      <div className="max-w-3xl w-full flex flex-col gap-4">
+      <div className="w-full flex flex-col gap-4">
         <PageTitleReset
           title="Screw Boxes"
           subtitle="Opening a box for loose sale removes 1 box from store stock. It is not a sale."
@@ -87,7 +87,7 @@ export default function ScrewBoxesView() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search screw box name or barcode…"
           aria-label="Search screw boxes"
-          className="w-full h-10 px-3 text-sm rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
+          className="w-full md:max-w-md h-10 px-3 text-sm rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
         />
 
         {isLoading ? (
@@ -97,7 +97,7 @@ export default function ScrewBoxesView() {
             {items.length === 0 ? 'No Screw Box products yet. The owner can add them in Add Items (type: Screw Box).' : 'No screw boxes match your search.'}
           </p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {filtered.map(item => {
               const count = storeBoxCount(item, isWarehouseDisabled);
               const isOpening = openingBarcode === item.barcode;
