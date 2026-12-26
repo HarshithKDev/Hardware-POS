@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Barcode from 'react-barcode';
-import { Search, Printer, X, Check } from 'lucide-react';
+import { ChevronLeft, Search, Printer, X, Check } from 'lucide-react';
 import { getInventoryByQuery } from './services/db';
 import { useApp } from './AppContext';
 import { debounce, formatINR } from './utils';
@@ -169,9 +169,9 @@ export default function WorkerPrintBarcode() {
       <PageTitleReset title="Print Barcodes" className="mb-4 shrink-0" />
 
       {/* TWO-COLUMN WORKSPACE */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-3 min-h-0 overflow-y-auto lg:overflow-hidden">
         {/* LEFT PANEL: PRODUCT SEARCH & DIRECTORY */}
-        <div className="lg:col-span-5 flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden">
+        <div className={`lg:col-span-5 flex flex-col min-h-0 max-lg:flex-1 ${selectedProduct ? 'max-lg:hidden' : ''} rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden`}>
           {/* Search Bar */}
           <div className="p-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0">
             <div className="relative flex items-center">
@@ -250,7 +250,7 @@ export default function WorkerPrintBarcode() {
                         <span className="font-mono text-xs font-semibold text-[var(--color-accent)] bg-[var(--color-accent-solid)]/10 px-1.5 py-0.5 rounded-md border border-[var(--color-accent)]/20">
                           #{prod.barcode}
                         </span>
-                        <span title={String(prod.name ?? '')} className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] truncate">
+                        <span title={String(prod.name ?? '')} className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] line-clamp-2 break-words">
                           {prod.name}
                         </span>
                       </div>
@@ -281,7 +281,7 @@ export default function WorkerPrintBarcode() {
         </div>
 
         {/* RIGHT PANEL: BATCH SELECTION, QUANTITY, PREVIEW & PRINT */}
-        <div className={`lg:col-span-7 flex flex-col min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-y-auto p-4 sm:p-5 ${selectedProduct ? '' : 'max-lg:hidden'}`}>
+        <div className={`lg:col-span-7 flex flex-col lg:min-h-0 max-lg:flex-[1_0_auto] rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] lg:overflow-y-auto p-4 sm:p-5 ${selectedProduct ? '' : 'max-lg:hidden'}`}>
           {!selectedProduct ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[var(--text-tertiary)]">
               <Printer className="w-10 h-10 mb-2.5 opacity-30 text-[var(--color-accent)]" />
@@ -292,6 +292,11 @@ export default function WorkerPrintBarcode() {
             </div>
           ) : (
             <div className="flex flex-col gap-4 h-full">
+              {/* Phones show one step at a time: pick the item, then the labels */}
+              <button type="button" onClick={() => { setSelectedProduct(null); setSelectedBatch(null); }} className={buttonClass({ variant: 'secondary', size: 'md', className: 'lg:hidden self-start' })}>
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                <span>Change item</span>
+              </button>
               {/* Product Header */}
               <div className="pb-3 border-b border-[var(--border-light)] flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -308,7 +313,7 @@ export default function WorkerPrintBarcode() {
                       </span>
                     )}
                   </div>
-                  <h2 title={String(selectedProduct.name ?? '')} className="text-base font-semibold text-[var(--text-primary)] truncate mt-1">
+                  <h2 title={String(selectedProduct.name ?? '')} className="text-base font-semibold text-[var(--text-primary)] line-clamp-2 break-words mt-1">
                     {selectedProduct.name}
                   </h2>
                 </div>
@@ -354,19 +359,20 @@ export default function WorkerPrintBarcode() {
               )}
 
               {/* Number of Labels: Uniform height (h-8), aligned controls */}
-              <div className="pb-3 border-b border-[var(--border-light)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="pb-3 border-b border-[var(--border-light)] flex flex-col short:flex-row short:items-center md:flex-row md:items-center justify-between gap-2.5 md:gap-3">
                 <label className="text-xs font-semibold text-[var(--text-secondary)]">
                   Number of Labels
                 </label>
 
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1">
+                <div className="flex flex-col short:flex-row short:flex-1 md:flex-row md:items-center gap-2.5 md:gap-2">
+                  {/* Phones: quick amounts share one line; the exact number gets a full line below */}
+                  <div className="flex items-center gap-1.5 short:flex-1 md:gap-1">
                     {presetCounts.map((count) => (
                       <button
                         key={count}
                         type="button"
                         onClick={() => setLabelQty(count)}
-                        className={`h-8 px-2.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                        className={`max-md:flex-1 h-11 md:h-8 px-1 md:px-2.5 rounded-lg text-sm md:text-xs font-medium border transition-colors cursor-pointer ${
                           labelQty === count
                             ? 'bg-[var(--color-accent-solid)] text-white border-[var(--color-accent)]'
                             : 'bg-[var(--bg-tertiary)] border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
@@ -377,12 +383,12 @@ export default function WorkerPrintBarcode() {
                     ))}
                   </div>
 
-                  <div className="inline-flex items-center h-8 border border-[var(--border-medium)] rounded-lg bg-[var(--bg-tertiary)] overflow-hidden shadow-xs">
+                  <div className="flex short:w-44 md:inline-flex items-center h-11 md:h-8 border border-[var(--border-medium)] rounded-lg bg-[var(--bg-tertiary)] overflow-hidden shadow-xs">
                     <button
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => setLabelQty(q => Math.max(1, q - 1))}
-                      className="w-8 h-full flex items-center justify-center text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:bg-[var(--bg-secondary)] transition-colors border-r border-[var(--border-medium)] select-none cursor-pointer"
+                      className="w-16 short:w-11 md:w-8 shrink-0 h-full flex items-center justify-center text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:bg-[var(--bg-secondary)] transition-colors border-r border-[var(--border-medium)] select-none cursor-pointer"
                       style={{ borderRadius: 0 }}
                       aria-label="Decrease quantity" title="Decrease quantity"
                     >
@@ -394,7 +400,7 @@ export default function WorkerPrintBarcode() {
                       max={MAX_LABELS_PER_PRINT}
                       value={labelQty}
                       onChange={(e) => setLabelQty(clampLabelQty(e.target.value))}
-                      className="compact-field w-12 h-full text-center text-xs font-bold bg-transparent text-[var(--text-primary)] rounded-none !border-none !shadow-none !outline-none focus:!outline-none focus:!border-none focus:!shadow-none focus:bg-[var(--bg-secondary)] transition-colors p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="compact-field flex-1 min-w-0 md:flex-none md:w-12 h-full text-center text-base md:text-xs font-bold bg-transparent text-[var(--text-primary)] rounded-none !border-none !shadow-none !outline-none focus:!outline-none focus:!border-none focus:!shadow-none focus:bg-[var(--bg-secondary)] transition-colors p-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       style={{ borderRadius: 0, border: 'none', boxShadow: 'none', outline: 'none' }}
                       aria-label="Quantity of labels"
                     />
@@ -402,7 +408,7 @@ export default function WorkerPrintBarcode() {
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => setLabelQty(q => clampLabelQty(q + 1))}
-                      className="w-8 h-full flex items-center justify-center text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:bg-[var(--bg-secondary)] transition-colors border-l border-[var(--border-medium)] select-none cursor-pointer"
+                      className="w-16 short:w-11 md:w-8 shrink-0 h-full flex items-center justify-center text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:bg-[var(--bg-secondary)] transition-colors border-l border-[var(--border-medium)] select-none cursor-pointer"
                       style={{ borderRadius: 0 }}
                       aria-label="Increase quantity" title="Increase quantity"
                     >
@@ -443,12 +449,12 @@ export default function WorkerPrintBarcode() {
               </div>
 
               {/* Print Action Button */}
-              <div className="mt-auto pt-3 border-t border-[var(--border-light)]">
+              <div className="mt-auto pt-3 max-lg:pb-3 max-lg:-mb-4 max-lg:sticky short:static! max-lg:bottom-0 bg-[var(--bg-secondary)] border-t border-[var(--border-light)]">
                 <button
                   type="button"
                   onClick={handlePrint}
                   disabled={isPrinting}
-                  className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full' })}
+                  className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full max-md:h-11' })}
                 >
                   <Printer className="w-4 h-4" />
                   <span>

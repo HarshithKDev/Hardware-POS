@@ -12,7 +12,8 @@ import { getInventoryItemByBarcode, saveInventoryBatch } from './services/db';
 import PrintBatchModal from './PrintBatchModal';
 import CreateBatchModal from './CreateBatchModal';
 import { ConfirmDialog } from './Dialog';
-import { buttonClass } from './components/ui';
+import { Modal, buttonClass } from './components/ui';
+import { usePhoneLayout } from './hooks/useMediaQuery';
 import { useSessionState } from './hooks/useSessionState';
 import { 
   ArrowLeft,
@@ -26,11 +27,29 @@ import {
   PackageCheck,
   X,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  MoreVertical,
+  PackageOpen,
+  AlignLeft,
+  Bell
 } from 'lucide-react';
 
 // Same colours as the Inventory list: red when there is none left, otherwise plain text
 const stockColor = (qty) => (Number(qty || 0) <= 0 ? 'var(--color-error)' : 'var(--text-primary)');
+
+/** Batches with the code shown on their label (barcode-01, -02…), even if two share a number. */
+function withCodes(item, batches) {
+  const seen = new Set();
+  return batches.map((batch, idx) => {
+    let num = batch.batch_number;
+    if (!num || seen.has(num)) {
+      num = idx + 1;
+      while (seen.has(num)) num++;
+    }
+    seen.add(num);
+    return { batch, code: `${item.barcode}-${String(num).padStart(2, '0')}`, stock: Number(batch.stock_store || 0) + Number(batch.stock_warehouse || 0) };
+  });
+}
 
 export default function BatchDetailsView({
   barcode,
@@ -42,6 +61,8 @@ export default function BatchDetailsView({
 }) {
   const { showAlert, showConfirm, isWarehouseDisabled } = useApp();
   const queryClient = useQueryClient();
+  const isPhone = usePhoneLayout();
+  const [menuOpen, setMenuOpen] = useState(false); // phones: every edit action behind one ⋮ button
 
   // Modals inside this view
   const [printBatchModal, setPrintBatchModal] = useState({ isOpen: false, batch: null });
@@ -753,22 +774,83 @@ export default function BatchDetailsView({
 
   const displayUnit = (item.unit?.toLowerCase() === 'kg' || item.unit?.toLowerCase() === 'grams') ? 'kg' : item.unit?.toLowerCase() === 'meter' ? 'm' : item.unit?.toLowerCase() === 'sqft' ? 'sqft' : (item.unit || 'PCS');
 
+  const openBox = () => {
+    const inStore = Number(activeBatch.stock_store || 0) + (isWarehouseDisabled ? Number(activeBatch.stock_warehouse || 0) : 0);
+    if (inStore < 1) {
+      showAlert('There are no boxes of this batch in store stock to open.', 'No Boxes in Store');
+      return;
+    }
+    showConfirm(
+      `Open 1 box of ${item.name} (Batch ${String(activeBatch.batch_number || 1).padStart(2, '0')}) for loose sale?\n\nIt is removed from store stock and inventory value. This is not a sale.`,
+      async () => {
+        try {
+          await openScrewBox({ item, batch: activeBatch, shopId, isWarehouseDisabled });
+          queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
+          queryClient.invalidateQueries({ queryKey: ['inventory'] });
+          queryClient.invalidateQueries({ queryKey: ['unifiedAuditLogs'] });
+          showAlert(`1 box of ${item.name} opened for loose sale.`, 'Box Opened');
+        } catch (err) {
+          showAlert(err.message || 'Could not open the box.', "Couldn't open box");
+        }
+      },
+      'Open Screw Box',
+      'Open 1 Box',
+      'Cancel'
+    );
+  };
+
+  // Phones: what the pencils and buttons do on a laptop, as one list
+  const canEdit = viewType !== 'recycle';
+  const menuGroups = [
+    activeBatch && {
+      title: `This batch (${item.barcode}-${String(activeBatch.batch_number || 1).padStart(2, '0')})`,
+      actions: [
+        canEdit && { label: 'Edit prices and wholesaler', icon: Edit3, run: () => setIsEditingBatch(true) },
+        { label: 'Print labels', icon: Printer, run: () => setPrintBatchModal({ isOpen: true, batch: activeBatch }) },
+        canEdit && isScrewBox(item) && { label: 'Open 1 box for loose sale', icon: PackageOpen, run: openBox },
+        canEdit && item.is_cuttable && { label: 'Scrap offcuts', icon: Scissors, run: () => setScrapBatch(activeBatch) },
+        canEdit && { label: 'Delete batch', icon: Trash2, danger: true, run: () => setBatchToDelete(activeBatch.batch_id) },
+      ].filter(Boolean),
+    },
+    canEdit && {
+      title: 'This item',
+      actions: [
+        { label: 'Edit name', icon: Edit3, run: () => { setNameEditValue(item.name || ''); setIsEditingName(true); } },
+        { label: item.description ? 'Edit description' : 'Add description', icon: AlignLeft, run: () => { setDescriptionEditValue(item.description || ''); setIsEditingDescription(true); } },
+        { label: 'Change low-stock alert', icon: Bell, run: () => setIsEditingMinQty(true) },
+      ],
+    },
+  ].filter(Boolean);
+
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 animate-fade-in">
+    <div className="flex-1 flex flex-col h-full min-h-0 max-md:overflow-y-auto animate-fade-in">
       {/* ROW 1: TOP NAVIGATION WITH BACK BUTTON (a pop-up closes with its X instead) */}
-      {!inModal && <div className="flex items-center pb-3 mb-2 shrink-0">
-        <button
+      {(!inModal || isPhone) && <div className={`flex items-center gap-2 pb-3 md:mb-2 shrink-0 ${inModal ? 'pr-10' : ''}`}>
+        {!inModal && <button
           onClick={onBack}
           className={buttonClass({ variant: 'secondary', size: 'sm' })}
           title={isWarehouseDisabled ? "Back to Items" : "Back to Warehouse Items"}
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
-        </button>
+        </button>}
+        {isPhone && (
+          <div className="ml-auto flex items-center gap-2">
+            {canEdit && batches.length > 0 && (
+              <button type="button" onClick={() => setCreateBatchModalOpen(true)} className={buttonClass({ variant: 'primary', size: 'md' })}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Add Batch</span>
+              </button>
+            )}
+            <button type="button" onClick={() => setMenuOpen(true)} aria-label="More actions" className={buttonClass({ variant: 'secondary', size: 'md', className: 'w-11 px-0!' })}>
+              <MoreVertical className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>}
 
       {/* ROW 2: ITEM NAME, BARCODE, CATEGORY & MIN QUANTITY THRESHOLDS */}
-      <div className={`flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 mb-4 border-b border-[var(--border-light)] shrink-0 ${inModal ? 'pr-10' : ''}`}>
+      <div className={`flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 mb-3 md:pb-4 md:mb-4 md:border-b border-[var(--border-light)] shrink-0 ${inModal ? 'md:pr-10' : ''}`}>
         <div className="flex flex-col gap-1 min-w-0">
           {isEditingName ? (
             <div className="flex flex-wrap items-center gap-2 animate-fade-in w-full max-w-xl">
@@ -816,7 +898,7 @@ export default function BatchDetailsView({
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] truncate" title={item.name}>
+              <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] max-md:break-words max-md:leading-snug md:truncate" title={item.name}>
                 {item.name}
               </h1>
 
@@ -827,7 +909,7 @@ export default function BatchDetailsView({
                     setNameEditValue(item.name || '');
                     setIsEditingName(true);
                   }}
-                  className="p-1.5 rounded-md border border-[var(--border-medium)] hover:border-[var(--color-accent)] text-[var(--text-secondary)] hover:text-[var(--color-accent)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+                  className="max-md:hidden p-1.5 rounded-md border border-[var(--border-medium)] hover:border-[var(--color-accent)] text-[var(--text-secondary)] hover:text-[var(--color-accent)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                   title="Edit Product Name"
                   aria-label="Edit product name"
                 >
@@ -900,7 +982,7 @@ export default function BatchDetailsView({
                     setDescriptionEditValue(item?.description || '');
                     setIsEditingDescription(true);
                   }}
-                  className="p-1.5 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--color-accent)] cursor-pointer shrink-0 transition-colors"
+                  className="max-md:hidden p-1.5 rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--color-accent)] cursor-pointer shrink-0 transition-colors"
                   title="Edit Description"
                   aria-label="Edit description"
                 >
@@ -916,7 +998,7 @@ export default function BatchDetailsView({
                   setDescriptionEditValue('');
                   setIsEditingDescription(true);
                 }}
-                className="mt-1.5 inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)] hover:text-[var(--color-accent)] cursor-pointer transition-colors"
+                className="max-md:hidden mt-1.5 inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)] hover:text-[var(--color-accent)] cursor-pointer transition-colors"
                 title="Add product description"
               >
                 <Plus className="w-3 h-3" />
@@ -927,9 +1009,9 @@ export default function BatchDetailsView({
         </div>
 
         {/* MIN QUANTITY (STORE & WHSE) THRESHOLDS & ADD BATCH */}
-        <div className="shrink-0 self-start sm:self-center flex flex-wrap items-center gap-2.5">
+        <div className={`${isEditingMinQty ? '' : 'max-md:hidden'} shrink-0 self-start sm:self-center flex flex-wrap items-center gap-2.5`}>
           {isEditingMinQty ? (
-            <div className="flex items-center gap-2 bg-[var(--bg-secondary)] px-3 py-1.5 rounded-lg border border-[var(--border-medium)] text-xs shadow-sm animate-fade-in">
+            <div className="flex flex-wrap items-center gap-2 bg-[var(--bg-secondary)] px-3 py-1.5 rounded-lg border border-[var(--border-medium)] text-xs shadow-sm animate-fade-in">
               <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                 Min Alert:
               </span>
@@ -1023,7 +1105,7 @@ export default function BatchDetailsView({
           {viewType !== 'recycle' && batches.length > 0 && (
             <button
               onClick={() => setCreateBatchModalOpen(true)}
-              className={buttonClass({ variant: 'primary', size: 'md' })}
+              className={buttonClass({ variant: 'primary', size: 'md', className: 'max-md:hidden' })}
               title="Create New Batch for this item"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -1033,8 +1115,24 @@ export default function BatchDetailsView({
         </div>
       </div>
 
+      {/* Phones: batches in a dropdown, because tabs get cut off */}
+      {isPhone && batches.length > 1 && (
+        <label className="block shrink-0 mb-3 text-xs font-semibold text-[var(--text-secondary)]">
+          <span className="block mb-1.5">Batch ({batches.length})</span>
+          <select
+            value={activeBatch?.batch_id || ''}
+            onChange={(e) => setActiveBatchId(batches.find(b => String(b.batch_id) === e.target.value)?.batch_id)}
+            className="w-full h-11 pl-3 pr-8 text-sm font-semibold rounded-md border border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-input)]"
+          >
+            {withCodes(item, batches).map(({ batch, code, stock }) => (
+              <option key={batch.batch_id} value={batch.batch_id}>{code} · {stock} {displayUnit} in stock</option>
+            ))}
+          </select>
+        </label>
+      )}
+
       {/* BROWSER-STYLE TAB BAR */}
-      <div className="relative flex items-stretch border-b border-[var(--border-light)] shrink-0">
+      <div className="max-md:hidden relative flex items-stretch border-b border-[var(--border-light)] shrink-0">
         {/* Left scroll arrow */}
         {canScrollLeft && (
           <button
@@ -1061,22 +1159,9 @@ export default function BatchDetailsView({
             <div className="px-4 py-2 text-xs font-medium text-[var(--text-tertiary)] italic">
               No batches available
             </div>
-          ) : (() => {
-            const seenBatchNums = new Set();
-            return batches.map((batch, idx) => {
+          ) : withCodes(item, batches).map(({ batch, code: batchCode, stock }) => {
               const isActive = activeBatch?.batch_id === batch.batch_id;
-              let batchNum = batch.batch_number;
-              if (!batchNum || seenBatchNums.has(batchNum)) {
-                batchNum = idx + 1;
-                while (seenBatchNums.has(batchNum)) batchNum++;
-              }
-              seenBatchNums.add(batchNum);
-              const batchCode = `${item.barcode}-${String(batchNum).padStart(2, '0')}`;
-
-              const totalBatchStock = isWarehouseDisabled
-                ? (Number(batch.stock_store || 0) + Number(batch.stock_warehouse || 0))
-                : (Number(batch.stock_store || 0) + Number(batch.stock_warehouse || 0));
-              const tabCountLabel = `${totalBatchStock} ${displayUnit}`;
+              const tabCountLabel = `${stock} ${displayUnit}`;
 
               return (
                 <button
@@ -1111,8 +1196,7 @@ export default function BatchDetailsView({
                   </span>
                 </button>
               );
-            });
-          })()}
+            })}
         </div>
 
         {/* Right scroll arrow */}
@@ -1129,7 +1213,7 @@ export default function BatchDetailsView({
 
       {/* MAIN DETAILS AREA */}
       <div 
-        className="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-6 rounded-b-lg border border-t-0 border-[var(--border-light)] bg-[var(--bg-tertiary)]"
+        className="flex-1 max-md:flex-none md:overflow-y-auto md:p-6 flex flex-col gap-3 md:gap-6 md:rounded-b-lg md:border md:border-t-0 border-[var(--border-light)] md:bg-[var(--bg-tertiary)]"
       >
         {!activeBatch ? (
           <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[var(--border-medium)] rounded-lg my-auto">
@@ -1149,9 +1233,10 @@ export default function BatchDetailsView({
         ) : (
           <>
             {/* BATCH TOP BAR */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-light)]">
-              <div className="flex flex-wrap items-center gap-3">
-                  <div>
+            <div className={`${isPhone && batches.length > 1 && !isEditingBatch && !activeBatch.supplier ? 'hidden' : 'flex'} flex-wrap items-center justify-between gap-3 md:pb-4 md:border-b border-[var(--border-light)]`}>
+              <div className="flex flex-wrap items-center gap-3 max-md:w-full">
+                  {/* On phones the dropdown above already says which batch this is */}
+                  <div className={batches.length > 1 ? 'max-md:hidden' : ''}>
                     <span className="text-2xs font-semibold text-[var(--text-tertiary)] block">
                       Batch Number
                     </span>
@@ -1159,14 +1244,14 @@ export default function BatchDetailsView({
                       {item.barcode}-{String(activeBatch.batch_number || 1).padStart(2, '0')}
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold uppercase tracking-wider text-[var(--color-success)] bg-[var(--color-success-bg)] border border-[var(--color-success)]/30">
+                  <span className="max-md:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold uppercase tracking-wider text-[var(--color-success)] bg-[var(--color-success-bg)] border border-[var(--color-success)]/30">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)]"></span>
                     Active
                   </span>
 
                   {/* Wholesaler / Supplier Display or Edit Input */}
                   {isEditingBatch ? (
-                    <div className="flex items-center gap-1.5 bg-[var(--bg-secondary)] px-2.5 py-1 rounded-lg border border-[var(--border-medium)]">
+                    <div className="max-md:w-full flex items-center gap-1.5 bg-[var(--bg-secondary)] px-2.5 py-1 rounded-lg border border-[var(--border-medium)]">
                       <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] shrink-0">
                         Wholesaler:
                       </span>
@@ -1175,7 +1260,7 @@ export default function BatchDetailsView({
                         value={batchEditForm.wholesaler || ''}
                         onChange={e => setBatchEditForm(prev => ({ ...prev, wholesaler: e.target.value }))}
                         placeholder="Wholesaler / Supplier"
-                        className="h-6 px-2 text-xs font-semibold rounded-md bg-[var(--bg-input)] border border-[var(--color-accent)] text-[var(--text-primary)] focus:outline-none w-36 sm:w-44"
+                        className="h-6 px-2 text-xs font-semibold rounded-md bg-[var(--bg-input)] border border-[var(--color-accent)] text-[var(--text-primary)] focus:outline-none max-md:flex-1 max-md:min-w-0 md:w-44"
                       />
                     </div>
                   ) : activeBatch.supplier ? (
@@ -1186,8 +1271,8 @@ export default function BatchDetailsView({
                   ) : null}
                 </div>
 
-                    {/* Batch Action Buttons */}
-                    <div className="flex items-center gap-2">
+                    {/* Batch Action Buttons (on phones these are in the ⋮ list; Save and Cancel stay here) */}
+                    <div className={`${isEditingBatch ? '' : 'max-md:hidden'} flex items-center gap-2`}>
                       {isEditingBatch ? (
                         <>
                           <button
@@ -1269,30 +1354,7 @@ export default function BatchDetailsView({
                             <>
                             {isScrewBox(item) && (
                               <button
-                                onClick={() => {
-                                  const inStore = Number(activeBatch.stock_store || 0) + (isWarehouseDisabled ? Number(activeBatch.stock_warehouse || 0) : 0);
-                                  if (inStore < 1) {
-                                    showAlert('There are no boxes of this batch in store stock to open.', 'No Boxes in Store');
-                                    return;
-                                  }
-                                  showConfirm(
-                                    `Open 1 box of ${item.name} (Batch ${String(activeBatch.batch_number || 1).padStart(2, '0')}) for loose sale?\n\nIt is removed from store stock and inventory value. This is not a sale.`,
-                                    async () => {
-                                      try {
-                                        await openScrewBox({ item, batch: activeBatch, shopId, isWarehouseDisabled });
-                                        queryClient.invalidateQueries({ queryKey: ['inventory_item'] });
-                                        queryClient.invalidateQueries({ queryKey: ['inventory'] });
-                                        queryClient.invalidateQueries({ queryKey: ['unifiedAuditLogs'] });
-                                        showAlert(`1 box of ${item.name} opened for loose sale.`, 'Box Opened');
-                                      } catch (err) {
-                                        showAlert(err.message || 'Could not open the box.', "Couldn't open box");
-                                      }
-                                    },
-                                    'Open Screw Box',
-                                    'Open 1 Box',
-                                    'Cancel'
-                                  );
-                                }}
+                                onClick={openBox}
                                 className={buttonClass({ variant: 'secondary', size: 'sm' })}
                                 title="Remove 1 box from store stock to sell its screws loose (not a sale)"
                               >
@@ -1413,7 +1475,7 @@ export default function BatchDetailsView({
                 )}
 
                 {/* Store Stock */}
-                <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+                <div className="max-sm:last:odd:col-span-2 p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     {isWarehouseDisabled ? 'Current Stock' : 'Store Stock'}
                   </span>
@@ -1425,6 +1487,14 @@ export default function BatchDetailsView({
                   </span>
                 </div>
               </div>
+
+            {isPhone && !isEditingMinQty && (
+              <p className="text-sm text-[var(--text-secondary)]">
+                Low-stock alert below{' '}
+                <strong className="font-semibold text-[var(--text-primary)]">{isWarehouseDisabled ? '' : 'Store '}{item.min_quantity_store ?? 0} {displayUnit}</strong>
+                {!isWarehouseDisabled && <> · <strong className="font-semibold text-[var(--text-primary)]">Warehouse {item.min_quantity_warehouse ?? 0} {displayUnit}</strong></>}
+              </p>
+            )}
 
             {/* CUTTABLE ITEM SPECIFICATION CARD */}
             {item.is_cuttable && (
@@ -1520,6 +1590,28 @@ export default function BatchDetailsView({
           showAlert(`Scrapped ${qty} ${item.unit || ''} of ${item.name}.`, 'Stock Updated');
         }}
       />
+
+      {/* restoreFocus off: an edit action puts the cursor in its field, which must keep it */}
+      <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={item.name} titleId="batch-menu-title" zIndex={60} closeOnBackdrop restoreFocus={false} bodyClassName="px-3 py-2">
+        <div className="tablet:grid tablet:grid-cols-2 tablet:gap-x-4">
+          {menuGroups.map(group => (
+            <div key={group.title} className="py-1.5">
+              <p className="px-2 pb-1 text-xs font-semibold text-[var(--text-tertiary)]">{group.title}</p>
+              {group.actions.map(({ label, icon: Icon, run, danger }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => { setMenuOpen(false); run(); }}
+                  className={`w-full h-12 short:h-11 px-2 flex items-center gap-3 rounded-md text-sm font-semibold text-left hover:bg-[var(--bg-hover)] ${danger ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'}`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Modal>
 
       {/* CREATE BATCH MODAL */}
       {createBatchModalOpen && (

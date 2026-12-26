@@ -97,14 +97,14 @@ export default function ScrewBoxesView() {
             {items.length === 0 ? 'No Screw Box products yet. The owner can add them in Add Items (type: Screw Box).' : 'No screw boxes match your search.'}
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 tablet:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {filtered.map(item => {
               const count = storeBoxCount(item, isWarehouseDisabled);
               const isOpening = openingBarcode === item.barcode;
               return (
                 <div key={item.barcode} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)]">
                   <div className="min-w-0">
-                    <p title={String(item.name ?? '')} className="font-semibold text-sm text-[var(--text-primary)] truncate">{item.name}</p>
+                    <p title={String(item.name ?? '')} className="font-semibold text-sm text-[var(--text-primary)] leading-snug line-clamp-2 break-words">{item.name}</p>
                     <p className="text-xs text-[var(--text-secondary)]">
                       <span className="font-mono">#{item.barcode}</span> · <span className={count < 1 ? 'text-[var(--color-error)] font-semibold' : ''}>{count} {count === 1 ? 'box' : 'boxes'} in store</span>
                     </p>

@@ -672,20 +672,20 @@ function App() {
 
       {/* NAVBAR */}
       <nav
-        className="w-full md:w-auto shadow-sm h-[46px] md:h-[58px] flex-shrink-0 relative z-(--z-header) print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)] bg-[var(--bg-secondary)]"
+        className="w-full md:w-auto shadow-sm h-[46px] short:h-9 md:h-[58px] flex-shrink-0 relative z-(--z-header) print:hidden md:mx-3 md:my-2 lg:mx-4 lg:my-3 md:rounded-lg border-b md:border border-[var(--border-medium)] md:border-[var(--border-light)] bg-[var(--bg-secondary)]"
         role="navigation"
         aria-label="Main navigation"
       >
         <div className="w-full flex items-center justify-between h-full">
           <div className="h-full flex items-center gap-2.5 flex-shrink-0 max-md:flex-1 max-md:shrink min-w-0 px-3 md:px-4 w-auto md:w-56 lg:w-auto">
             {shopSettings?.logo_url ? (
-              <img src={shopSettings.logo_url} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover shrink-0 border border-[var(--border-light)]" />
+              <img src={shopSettings.logo_url} alt="" className="w-7 h-7 short:w-6 short:h-6 md:w-8 md:h-8 rounded-md object-cover shrink-0 border border-[var(--border-light)]" />
             ) : (
-              <span aria-hidden="true" className="w-7 h-7 md:w-8 md:h-8 rounded-md shrink-0 flex items-center justify-center text-sm font-semibold text-white bg-[var(--color-accent-solid)]">
+              <span aria-hidden="true" className="w-7 h-7 short:w-6 short:h-6 md:w-8 md:h-8 rounded-md shrink-0 flex items-center justify-center text-sm font-semibold text-white bg-[var(--color-accent-solid)]">
                 {(shopSettings?.shop_name || 'H').trim().charAt(0).toUpperCase()}
               </span>
             )}
-            <div className="min-w-0 leading-tight">
+            <div className="min-w-0 leading-tight short:flex short:items-baseline short:gap-2">
               <p className="text-sm font-semibold truncate md:max-w-[260px] text-[var(--text-primary)]" title={shopSettings?.shop_name || ''}>
                 {shopSettings?.shop_name || 'Hardware POS'}
               </p>
@@ -707,7 +707,7 @@ function App() {
             )}
             <span
               role="status"
-              className="inline-flex items-center justify-center max-md:flex-col max-md:gap-0.5 md:gap-2 h-10 w-12 md:h-9 md:w-28 px-0 rounded-md text-2xs md:text-xs font-semibold leading-none whitespace-nowrap shrink-0 border"
+              className="inline-flex items-center justify-center max-md:flex-col max-md:gap-0.5 short:h-7! short:w-auto! short:px-2! short:flex-row! short:gap-1.5! md:gap-2 h-10 w-12 md:h-9 md:w-28 px-0 rounded-md text-2xs md:text-xs font-semibold leading-none whitespace-nowrap shrink-0 border"
               style={!isOnline
                 ? { color: 'var(--color-warning)', backgroundColor: 'var(--color-warning-bg)', borderColor: 'var(--color-warning-border)' }
                 : isSyncing
@@ -724,7 +724,7 @@ function App() {
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
+              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 short:h-7! short:px-2! short:flex-row! short:gap-1.5! max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
               aria-label={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}
               title={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}
             >
@@ -733,7 +733,7 @@ function App() {
             </button>
             <button
               onClick={() => setShowLogoutConfirm(true)}
-              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
+              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 short:h-7! short:px-2! short:flex-row! short:gap-1.5! max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
               aria-label="Sign Out"
               title="Sign Out"
             >

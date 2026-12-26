@@ -6,7 +6,7 @@ import { debounce, formatDateTime, formatDayHeader, escapeIlike, useSessionState
 import { useApp } from './AppContext';
 import { X, Calendar, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
-import { buttonClass, DateField, TableSkeleton } from './components/ui';
+import { Button, buttonClass, DateField, FilterToggle, Modal, TableSkeleton } from './components/ui';
 import { groupTransactionLogs } from './services/auditGrouping';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import AuditLogDetailsModal from './components/audit/AuditLogDetailsModal';
@@ -126,6 +126,52 @@ export function describeLogChange(actionType, rawChanges, unit) {
   return { summary: raw, details: [] };
 }
 
+const sheetSelect = 'w-full h-11 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer border border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-input)]';
+
+/** Phones: the filters slide up from the bottom, so the list stays where it is. Nothing changes until Apply. */
+function AuditFilterSheet({ values, filters, users, onApply, onClose }) {
+  const [draft, setDraft] = useState(values);
+  const set = (key) => (e) => setDraft(d => ({ ...d, [key]: e.target.value }));
+  return (
+    <Modal
+      onClose={onClose}
+      title="Filter audit logs"
+      titleId="audit-filter-title"
+      size="lg"
+      closeOnBackdrop
+      footer={(
+        <>
+          <Button size="lg" className="flex-1" onClick={() => setDraft({ action: 'ALL', user: 'ALL', order: 'newest' })}>Clear</Button>
+          <Button size="lg" variant="primary" className="flex-1" onClick={() => onApply(draft)}>Apply</Button>
+        </>
+      )}
+    >
+      <div className="grid gap-4 short:grid-cols-3">
+        <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+          <span className="block mb-1.5">Action</span>
+          <select value={draft.action} onChange={set('action')} className={sheetSelect}>
+            {filters.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All actions' : (ACTION_LABELS[f] || f)}</option>)}
+          </select>
+        </label>
+        <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+          <span className="block mb-1.5">Done by</span>
+          <select value={draft.user} onChange={set('user')} className={sheetSelect}>
+            <option value="ALL">Everyone</option>
+            {users.map(u => <option key={u} value={u}>{u}</option>)}
+          </select>
+        </label>
+        <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+          <span className="block mb-1.5">Order</span>
+          <select value={draft.order} onChange={set('order')} className={sheetSelect}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+      </div>
+    </Modal>
+  );
+}
+
 export default function OwnerAuditLogs() {
   const { shopSettings } = useApp();
   const ownerName = shopSettings?.owner_name || 'Owner';
@@ -137,6 +183,7 @@ export default function OwnerAuditLogs() {
   const [selectedUser, setSelectedUser] = useSessionState(`pos_audit_user_${shopId}`, 'ALL');
   const [sortOrder, setSortOrder] = useSessionState(`pos_audit_sort_${shopId}`, 'newest');
   const [showAdvanced, setShowAdvanced] = useSessionState(`pos_audit_adv_${shopId}`, false);
+  const [sheetOpen, setSheetOpen] = useState(false); // phones: filters in a sheet from the bottom
   // Rows whose full details are open
   // the row whose full details are open in the popup
   const [selectedLog, setSelectedLog] = useState(null);
@@ -344,23 +391,24 @@ export default function OwnerAuditLogs() {
   };
 
   // every action type: the known ones plus any other found in the loaded logs
+  const activeFilterCount = (activeFilter !== 'ALL' ? 1 : 0) + (selectedUser !== 'ALL' ? 1 : 0) + (sortOrder !== 'newest' ? 1 : 0);
   const FILTERS = ['ALL', ...Object.keys(ACTION_LABELS), ...[...new Set(rawLogs.map(l => l.action_type))].filter(a => a && !ACTION_LABELS[a])];
 
   return (
     <div className="flex flex-col h-full animate-fade-in w-full max-md:overflow-y-auto">
-      <div className="flex flex-col gap-4 mb-6">
+      <div className="flex flex-col gap-3 md:gap-4 mb-3 md:mb-6">
         <PageTitleReset
           title="Audit Logs"
           onReset={handleResetAuditLogs}
           tooltip="Reset audit log filters, user selection, and date to default"
         />
         
-        <div className="flex flex-col md:flex-row gap-3 w-full items-start md:items-center">
+        <div className="flex flex-col md:flex-row gap-2 md:gap-3 w-full items-start md:items-center">
 
-          {/* Advanced Filter Toggle */}
+          {/* Laptops: opens the filters above the list */}
           <button
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="tap-area relative h-10 px-4 text-sm font-semibold rounded-md flex items-center gap-2 transition-colors shrink-0 cursor-pointer" aria-pressed={showAdvanced}
+            className="max-md:hidden tap-area relative h-10 px-4 text-sm font-semibold rounded-md flex items-center gap-2 transition-colors shrink-0 cursor-pointer" aria-pressed={showAdvanced}
             style={{
               backgroundColor: showAdvanced ? 'var(--color-accent-solid)' : 'var(--bg-input)',
               border: showAdvanced ? '1px solid var(--color-accent-solid)' : '1px solid var(--border-medium)',
@@ -371,8 +419,9 @@ export default function OwnerAuditLogs() {
             Filters
           </button>
 
+          <div className="flex gap-2 w-full md:w-80 shrink-0">
           {/* Quick Search across all data */}
-          <div className="relative w-full md:w-80 shrink-0">
+          <div className="relative flex-1 min-w-0">
             <input
               type="text"
               placeholder="Search barcode, item, or user…"
@@ -403,11 +452,13 @@ export default function OwnerAuditLogs() {
               </button>
             )}
           </div>
+          <FilterToggle open={sheetOpen} onToggle={() => setSheetOpen(true)} count={activeFilterCount} />
+          </div>
 
           {/* Day Navigation & Date Picker */}
           {!isSearching ? (
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Date:</span>
+              <span className="max-md:hidden text-xs font-semibold uppercase text-[var(--text-secondary)]">Date:</span>
               <DateField
                 value={currentDay}
                 max={new Date().toLocaleDateString('en-CA')}
@@ -447,8 +498,18 @@ export default function OwnerAuditLogs() {
         </div>
       </div>
 
+      {sheetOpen && (
+        <AuditFilterSheet
+          values={{ action: activeFilter, user: selectedUser, order: sortOrder }}
+          filters={FILTERS}
+          users={uniqueUsers}
+          onClose={() => setSheetOpen(false)}
+          onApply={({ action, user, order }) => { setActiveFilter(action); setSelectedUser(user); setSortOrder(order); setSheetOpen(false); }}
+        />
+      )}
+
       {showAdvanced && (
-        <div className="w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6 bg-[var(--bg-secondary)] border border-[var(--border-medium)]">
+        <div className="max-md:hidden w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6 bg-[var(--bg-secondary)] border border-[var(--border-medium)]">
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-1">
               <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Action Type</label>
@@ -508,7 +569,7 @@ export default function OwnerAuditLogs() {
               <th className="p-3 w-24 text-center">User</th>
             </tr>
           </thead>
-          <tbody className="block md:table-row-group p-2 md:p-0">
+          <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group p-2 md:p-0">
             {filteredLogs.map(log => {
               const styles = getActionStyles(log.action_type);
               const openDetails = () => setSelectedLog(log);
@@ -519,7 +580,7 @@ export default function OwnerAuditLogs() {
                   onClick={openDetails}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetails(); } }}
                   aria-label={`Open details: ${ACTION_TITLE[log.action_type] || log.action_type}, ${log.item_name || ''}, ${log.date}`}
-                  className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] transition-colors hover:bg-[var(--bg-hover)] group block md:table-row bg-[var(--bg-secondary)] md:bg-transparent rounded-lg md:rounded-none mb-3 md:mb-0 border border-[var(--border-medium)] md:border-b md:border-t-0 md:border-l-0 md:border-r-0 md:border-[var(--border-medium)] relative md:static" style={{ borderBottom: '1px solid var(--border-medium)' }}>
+                  className="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] transition-colors hover:bg-[var(--bg-hover)] group block md:table-row bg-[var(--bg-secondary)] md:bg-transparent rounded-lg md:rounded-none mb-3 tablet:mb-0 md:mb-0 border border-[var(--border-medium)] md:border-b md:border-t-0 md:border-l-0 md:border-r-0 md:border-[var(--border-medium)] relative md:static" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                   <td className="md:hidden block p-4 border-none w-full">
                     <div className="flex justify-between items-start mb-2 gap-2">
                       <div className="flex-1 min-w-0">

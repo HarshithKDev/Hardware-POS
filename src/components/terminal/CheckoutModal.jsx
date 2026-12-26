@@ -58,7 +58,7 @@ export default function CheckoutModal({
       closeOnEsc={false}
       focusFirst={false}
       restoreFocus={false}
-      bodyClassName="p-4 sm:p-5"
+      bodyClassName="p-4 sm:p-5 short:p-3!"
       footer={(
         <div className="w-full flex flex-col gap-2">
           {checkoutModal.error && (
@@ -85,10 +85,12 @@ export default function CheckoutModal({
         </div>
       )}
     >
-        <div>
-          <div className="flex justify-between items-end mb-4 pb-3 border-b border-b-[var(--border-light)]">
+        {/* Phone held sideways: amount and customer on the left, how it is paid on the right */}
+        <div className="short:grid short:grid-cols-2 short:gap-x-5 short:items-start">
+          <div className="short:col-start-1">
+          <div className="flex justify-between items-end mb-4 pb-3 short:mb-2 short:pb-2 border-b border-b-[var(--border-light)]">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Total Due</span>
-            <span className="text-3xl sm:text-4xl font-semibold tabular-nums text-[var(--color-accent)]" aria-live="polite">₹{formatINR(activeTotal, 2)}</span>
+            <span className="text-3xl sm:text-4xl short:text-2xl! font-semibold tabular-nums text-[var(--color-accent)]" aria-live="polite">₹{formatINR(activeTotal, 2)}</span>
           </div>
           
           {/* Showroom dispatch is a stock movement, not a sale: no negotiated amount / MSP rules */}
@@ -152,10 +154,11 @@ export default function CheckoutModal({
             )}
           </div>
           )}
+          </div>
 
-          <div className="mb-3.5">
+          <div className="mb-3.5 short:col-start-2 short:row-start-1 short:row-span-2">
             <label className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Payment Method</label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 short:grid-cols-2! gap-2 mb-2">
               {[
                 { key: 'CASH', label: 'Cash', shortcut: '1' },
                 { key: 'UPI', label: 'UPI', shortcut: '2' },
@@ -249,7 +252,7 @@ export default function CheckoutModal({
                         <button
                           type="button"
                           onClick={() => setCheckoutModal(prev => ({ ...prev, cashGiven: '', error: '' }))}
-                          className="h-8 px-2.5 rounded-md text-xs font-semibold text-[var(--color-error)] hover:bg-[var(--color-error-bg)] transition-colors cursor-pointer border border-transparent"
+                          className="h-11 md:h-8 px-2.5 rounded-md text-xs font-semibold text-[var(--color-error)] hover:bg-[var(--color-error-bg)] transition-colors cursor-pointer border border-transparent"
                         >
                           Clear
                         </button>
@@ -334,7 +337,7 @@ export default function CheckoutModal({
           </div>
 
           {/* Optional, so it comes after what every sale needs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3.5 border-t border-t-[var(--border-light)]">
+          <div className="short:col-start-1 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3.5 border-t border-t-[var(--border-light)]">
             <div>
               <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                 Customer Name (Optional)

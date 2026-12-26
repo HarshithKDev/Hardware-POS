@@ -443,7 +443,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               defaultLabel="Newest first"
             />
             {/* Mobile Card List */}
-            <div className="md:hidden flex-1 overflow-y-auto space-y-3">
+            <div className="md:hidden flex-1 overflow-y-auto grid tablet:grid-cols-2 gap-3 content-start">
               {visibleExpenses.length === 0 && <p className="py-10 text-center text-sm text-[var(--text-tertiary)]">No expenses for these dates</p>}
               {sortedExpenses.map((exp) => {
                 const totalAmt = Number(exp.amount) || 0;
@@ -454,7 +454,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                     className="rounded-lg border border-[var(--border-light)] p-3.5 flex flex-col gap-2 shadow-sm bg-[var(--bg-tertiary)]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span title={exp.reason || 'Expense'} className="font-semibold text-sm truncate text-[var(--text-primary)]">
+                      <span title={exp.reason || 'Expense'} className="min-w-0 font-semibold text-sm leading-snug line-clamp-2 break-words text-[var(--text-primary)]">
                         {exp.reason || 'Expense'}
                       </span>
                       <span className="text-base font-bold tabular-nums text-[var(--color-accent)]">

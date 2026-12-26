@@ -528,7 +528,7 @@ export default function OwnerSettings() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="text-xs text-[var(--color-accent)] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-11 md:min-h-0 text-xs text-[var(--color-accent)] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Upload size={12} />
                         <span>Upload Logo</span>
