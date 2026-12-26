@@ -14,7 +14,7 @@ import { buildTransactionItems } from './services/transactionPayload';
 import { processSaleAtomic, saleArgsFromPayload, atomicSaleKnownAvailable } from './services/posRpc';
 import { isNetworkishError } from './services/roleGuard';
 import { useApp } from './AppContext';
-import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo } from './utils';
+import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo, maxFinalAmount } from './utils';
 import { SCAN_TIMEOUT_MS } from './constants';
 
 import { ScanLine, Check, Plus, Trash2, WifiOff, X } from 'lucide-react';
@@ -36,6 +36,16 @@ import { logActivity } from './services/auditLog';
 // The phone camera scanner (a large barcode library) loads only when the camera is opened,
 // so a counter that never uses the camera never downloads it
 const CheckoutCameraScanner = lazy(() => import('./components/scanner/CheckoutCameraScanner'));
+
+// With no internet behind the Wi-Fi a request can hang for minutes: stop waiting and bill offline
+const STOCK_CHECK_TIMEOUT_MS = 8000;
+const withTimeout = (request, ms) => {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve({ data: null, error: { message: 'Request timed out' } }), ms);
+  });
+  return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+};
 
 // Dynamic smart denomination suggestions for rapid cash checkout
 // Screws popup state for (re)opening it on the screws line already in the cart (or a fresh one).
@@ -1258,6 +1268,11 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       const activeTotal = Number(checkoutModal.negotiatedTotal);
       const activeTotalCents = Math.round(activeTotal * 100);
 
+      if (activeTotal > maxFinalAmount(calculateTotal())) {
+        setCheckoutModal(prev => ({ ...prev, error: `₹${formatINR(activeTotal, 2)} is more than the system total of ₹${formatINR(calculateTotal(), 2)}. Check the amount. To charge more, raise the item's price in the cart.` }));
+        return;
+      }
+
       if (checkoutModal.paymentMethod === 'CASH') {
         if (checkoutModal.cashGiven !== '') {
           const cashGivenCents = Math.round(Number(checkoutModal.cashGiven) * 100);
@@ -1352,6 +1367,9 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
     checkoutInFlightRef.current = true;
     const endCriticalWork = beginCriticalWork(); // holds back app auto-update reloads
     setIsCheckingOut(true);
+    // Set when the check before the sale could not reach the database (Wi-Fi up, internet down).
+    // Nothing has been sent at that point, so the sale is simply kept on this device.
+    let serverUnreachable = false;
     try {
       if ((activeTab === 'checkout' || activeTab === 'transfer') && navigator.onLine) {
         // Untracked screws have no inventory batch or stock records; exclude from stock check
@@ -1361,19 +1379,21 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         const currentShopId = shopSettings?.id || localStorage.getItem('shop_id');
         
         if (barcodes.length > 0) {
-          const { data: liveBatches, error: stockError } = await readRows('inventory_batches', (q) => {
+          const { data: liveBatches, error: stockError } = await withTimeout(readRows('inventory_batches', (q) => {
             let batchQuery = q
               .select('barcode, batch_id, stock_store, stock_warehouse, selling_price, msp')
               .in('barcode', barcodes)
               .eq('is_active', true);
             if (currentShopId) batchQuery = batchQuery.eq('shop_id', currentShopId);
             return batchQuery;
-          }, { owner: userRole === 'owner' });
+          }, { owner: userRole === 'owner' }), STOCK_CHECK_TIMEOUT_MS);
 
           if (stockError) {
-            if (stockError.message !== 'Failed to fetch' && stockError.code !== '503') {
+            // The library reports a lost connection as "TypeError: Failed to fetch"
+            if (!isNetworkishError(stockError) && stockError.code !== '503') {
               throw stockError;
             }
+            serverUnreachable = true;
           } else if (liveBatches) {
             // Sum stock per barcode across all active batches
             const stockByBarcode = {};
@@ -1551,7 +1571,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       // true when the one-call database function saved everything (stock, bill, payment,
       // customer, screws, showroom status, receipt location) in a single transaction
       let usedAtomicSale = false;
-      if (navigator.onLine) {
+      if (navigator.onLine && !serverUnreachable) {
         try {
           const atomic = await processSaleAtomic(saleArgsFromPayload(payload));
           let data;

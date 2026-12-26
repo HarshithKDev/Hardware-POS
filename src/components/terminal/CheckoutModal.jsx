@@ -1,4 +1,4 @@
-import { formatINR } from '../../utils';
+import { formatINR, maxFinalAmount } from '../../utils';
 import { Modal, Button } from '../ui';
 
 import { Info } from 'lucide-react';
@@ -24,6 +24,7 @@ export default function CheckoutModal({
   );
 
   const isShowroom = checkoutModal.paymentMethod === 'SHOWROOM';
+  const isAboveSystemTotal = !isShowroom && checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) > maxFinalAmount(cartTotal);
   const inputBase = 'w-full px-3 rounded-md bg-[var(--bg-input)] text-[var(--text-input)] placeholder:text-[var(--text-tertiary)] border focus:outline-none focus:border-[var(--color-accent)]';
 
   return (
@@ -52,9 +53,9 @@ export default function CheckoutModal({
               variant={isShowroom ? 'warning' : 'primary'}
               size="lg"
               onClick={onCompleteTransaction}
-              disabled={isInvalidNegotiatedTotal}
+              disabled={isInvalidNegotiatedTotal || isAboveSystemTotal}
               loading={isCheckingOut}
-              title={isInvalidNegotiatedTotal ? `Cannot complete sale: Negotiated amount is below minimum allowed total (₹${formatINR(minPossibleTotal, 2)})` : 'Enter'}
+              title={isInvalidNegotiatedTotal ? `Cannot complete sale: Negotiated amount is below minimum allowed total (₹${formatINR(minPossibleTotal, 2)})` : isAboveSystemTotal ? 'Cannot complete sale: the final amount is more than the system total' : 'Enter'}
               className="flex-1 sm:flex-none min-w-[180px]"
             >
               <span>{isShowroom ? 'Send to Showroom' : 'Complete Sale'}</span>
@@ -144,6 +145,11 @@ export default function CheckoutModal({
                 <span>Screws: FREE (₹{formatINR(freeScrewValue, 2)})</span>
                 <span className="text-xs font-normal">Not added to the total</span>
               </div>
+            )}
+            {isAboveSystemTotal && (
+              <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
+                This is more than the system total (₹{formatINR(cartTotal, 2)}). Check the amount. To charge more, raise the item's price in the cart.
+              </p>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < screwPrice && (
               <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">

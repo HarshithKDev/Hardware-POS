@@ -21,6 +21,7 @@ import { routeReceivedStockToStore } from './atomicStock';
 import { processSaleAtomic, saleArgsFromPayload } from './posRpc';
 import { POS_EVENT } from './posEvents';
 import { readStoredSession } from './authSession';
+import { fetchAllRows } from './fetchAll';
 
 /**
  * Nothing to sync without a signed-in login on this device. A copy of the app left open after
@@ -638,10 +639,14 @@ export const reconcileDeletedItems = async (userRole = 'owner') => {
   try {
     const currentShopId = localStorage.getItem('shop_id');
     const tableName = 'product_master_public';
-    let bcQuery = supabase.from(tableName).select('barcode');
-    if (currentShopId) bcQuery = bcQuery.eq('shop_id', currentShopId);
-    if (userRole !== 'owner') bcQuery = bcQuery.eq('is_active', true);
-    const { data: remoteRows, error: bcErr } = await bcQuery;
+    // Everything missing from this list is deleted from the device, so it must be the COMPLETE
+    // list: one request returns at most 1,000 products, and a failed page means "don't delete".
+    const { data: remoteRows, error: bcErr } = await fetchAllRows(() => {
+      let bcQuery = supabase.from(tableName).select('barcode');
+      if (currentShopId) bcQuery = bcQuery.eq('shop_id', currentShopId);
+      if (userRole !== 'owner') bcQuery = bcQuery.eq('is_active', true);
+      return bcQuery.order('barcode');
+    });
     if (!bcErr && remoteRows && remoteRows.length > 0) {
       const remoteBarcodeSet = new Set(remoteRows.map(r => String(r.barcode)));
       await deleteOrphanedInventory(remoteBarcodeSet);

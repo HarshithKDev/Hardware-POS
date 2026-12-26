@@ -211,3 +211,13 @@ export function billLabel(bill) {
   if (bill.bill_no !== undefined && bill.bill_no !== null && bill.bill_no !== '') return String(bill.bill_no);
   return String(bill.id || '').split('-')[0];
 }
+
+/**
+ * Highest final amount accepted for a bill: the system total rounded up to the next ₹10
+ * (498.50 can be charged as 500). Anything above that is taken as a typing mistake such as
+ * 5000 for 500; to really charge more, the item's price is raised in the cart.
+ */
+export function maxFinalAmount(systemTotal) {
+  const cents = Math.round((Number(systemTotal) || 0) * 100);
+  return Math.ceil(cents / 1000) * 10;
+}
