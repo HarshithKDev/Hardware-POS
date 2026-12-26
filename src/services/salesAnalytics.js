@@ -133,6 +133,27 @@ export function resolveSelection(timeframe, customDate, startDate, endDate, now 
   };
 }
 
+/** The day before a date (yyyy-mm-dd). */
+export const previousDay = (isoDate) => iso(addDays(atMidnight(isoDate), -1));
+
+/**
+ * Revenue and profit of the chosen day beside the day before it. Today is still running, so it is
+ * compared with yesterday up to the same time of day (otherwise every morning would look bad).
+ * Null for a date range. `points` must include the day before.
+ */
+export function compareWithPreviousDay(points, sel, now = new Date()) {
+  if (!sel || sel.kind !== 'day') return null;
+  const start = atMidnight(sel.day);
+  const prevStart = addDays(start, -1);
+  const prevEnd = sel.isToday ? addDays(now, -1) : start;
+  const sum = (from, to, key) => points.reduce((s, p) => (p.t >= from && p.t < to ? s + Math.round(p[key] * 100) : s), 0) / 100;
+  const both = (key) => ({
+    current: sum(start.getTime(), addDays(start, 1).getTime(), key),
+    previous: sum(prevStart.getTime(), prevEnd.getTime(), key),
+  });
+  return { rev: both('rev'), profit: both('profit'), isToday: sel.isToday };
+}
+
 /**
  * One bar per hour. Shows 8 AM–9 PM by default and widens to any hour that has a sale,
  * so a sale at 7 AM or 10:30 PM is never hidden or counted under another hour.

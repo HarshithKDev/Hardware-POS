@@ -19,7 +19,7 @@ import { SCAN_TIMEOUT_MS } from './constants';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 
 import { ScanLine, Check, Plus, Trash2, WifiOff, X } from 'lucide-react';
-import CartTable from './components/cart/CartTable';
+import CartTable, { formatUnitBadge } from './components/cart/CartTable';
 import CartMobileView from './components/cart/CartMobileView';
 import { playScanSuccessSound, playScanErrorSound, playPaymentSuccessSound } from './services/audio';
 import {
@@ -32,6 +32,8 @@ import {
 import { broadcastStockUpdate, subscribeToStockUpdates } from './services/realtimeStock';
 import { buttonClass } from './components/ui';
 import { readRows } from './services/secureRead';
+import { productSummary } from './services/productSummary';
+import SaleSummary from './components/terminal/SaleSummary';
 import { logActivity } from './services/auditLog';
 
 // The phone camera scanner (a large barcode library) loads only when the camera is opened,
@@ -103,6 +105,31 @@ function getQuickTenderOptions(total) {
 // ---------------------------------------------------------------
 // Main WorkerTerminal component (orchestrator)
 // ---------------------------------------------------------------
+/** One row of the search list: name and barcode, with the price and the stock left. */
+function SuggestionInfo({ item, activeTab, isWarehouseDisabled }) {
+  const { minPrice, maxPrice, stock, place, inWarehouse } = productSummary(item, { activeTab, isWarehouseDisabled });
+  const unit = formatUnitBadge(item.unit);
+  const price = (n) => `₹${formatINR(n, Number.isInteger(n) ? 0 : 2)}`;
+  return (
+    <>
+      <span className="min-w-0 pr-3">
+        <span title={String(item.name ?? '')} className="block line-clamp-2 break-words font-medium text-[var(--text-primary)]">{item.name}</span>
+        <span className="font-mono text-xs text-[var(--color-accent)]">#{item.barcode}</span>
+      </span>
+      <span className="shrink-0 text-right tabular-nums">
+        {minPrice !== null && (
+          <span className="block font-semibold text-[var(--text-primary)]">
+            {price(minPrice)}{maxPrice > minPrice ? ` – ${price(maxPrice)}` : ''}
+          </span>
+        )}
+        <span className={`block text-xs ${stock > 0 ? 'text-[var(--text-secondary)]' : 'text-[var(--color-error)]'}`}>
+          {stock > 0 ? `${stock} ${unit} in ${place}` : inWarehouse > 0 ? `0 in store · ${inWarehouse} in warehouse` : 'Out of stock'}
+        </span>
+      </span>
+    </>
+  );
+}
+
 export default function WorkerTerminal({ activeTab, shopSettings, cashierName }) {
   const { showAlert, showConfirm, alertConfig, confirmConfig, userRole, isWarehouseDisabled, showToast } = useApp();
   const navigate = useNavigate();
@@ -1812,6 +1839,11 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         upiAmount: upiAmount,
         customerName: checkoutModal.customerName || null,
         customerPhone: checkoutModal.customerPhone || null,
+        changeDue: paymentMethod === 'CASH' && checkoutModal.cashGiven !== ''
+          ? Math.max(0, Math.round((Number(checkoutModal.cashGiven) - finalTotalAmount) * 100) / 100)
+          : paymentMethod === 'SPLIT'
+            ? Math.max(0, Math.round((Number(checkoutModal.splitCash || 0) - cashAmount) * 100) / 100)
+            : 0,
       });
 
       if (activeCartTab.startsWith('held_')) {
@@ -1925,6 +1957,8 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               e.target.blur();
             }
 
+            // Scanning the next item starts the next sale
+            if (printPreviewOpen) setPrintPreviewOpen(false);
             processScan(burst);
             return;
           }
@@ -2440,8 +2474,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                           processScan(targetBarcode);
                         }}
                       >
-                        <span title={String(item.name ?? '')} className="line-clamp-2 break-words pr-3 font-medium text-[var(--text-primary)]">{item.name}</span>
-                        <span className="font-mono text-xs  whitespace-nowrap self-center px-1.5 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--color-accent)]">#{item.barcode}</span>
+                        <SuggestionInfo item={item} activeTab={activeTab} isWarehouseDisabled={isWarehouseDisabled} />
                       </li>
                     ))}
                   </ul>
@@ -2648,9 +2681,12 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         isOpen={printPreviewOpen}
         onClose={() => setPrintPreviewOpen(false)}
         type="receipt"
-        title="Receipt Preview"
+        title="Receipt"
         lastReceipt={lastReceipt}
         shopSettings={shopSettings}
+        summary={<SaleSummary receipt={lastReceipt} />}
+        doneLabel="New Sale"
+        stayAfterPrint={Number(lastReceipt?.changeDue || 0) > 0}
       >
         <ReceiptTemplate lastReceipt={lastReceipt} shopSettings={shopSettings} formatDateTime={formatDateTime} isPreview={true} />
       </PrintPreviewModal>
