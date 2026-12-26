@@ -8,7 +8,7 @@ import { buttonClass, TableSkeleton, PaymentBadge } from './components/ui';
 import { useApp } from './AppContext';
 import { PrintPreviewModal } from './AppModals';
 import ReceiptTemplate from './ReceiptTemplate';
-import { billToReceipt } from './services/billReceipt';
+import { billToReceipt, findLooseBarcodes, weighedBarcodes } from './services/billReceipt';
 import {
   ArrowLeft,
   Phone,
@@ -64,7 +64,16 @@ export default function BillDetailsView({
     [itemsUnknown, loadedItems, cachedItems, currentBill],
   );
 
-  const receipt = React.useMemo(() => (isPrintOpen ? billToReceipt(currentBill, items) : null), [isPrintOpen, currentBill, items]);
+  // Loose items are printed in grams, like on the first receipt. Read before Print can be pressed.
+  const weighed = React.useMemo(() => weighedBarcodes(items), [items]);
+  const { data: looseBarcodes, isLoading: isLoadingLoose } = useQuery({
+    queryKey: ['loose_barcodes', shopId, weighed],
+    queryFn: () => findLooseBarcodes(weighed),
+    enabled: weighed.length > 0,
+    networkMode: 'always', // the items are kept on this device, so this also works offline
+    staleTime: 1000 * 60,
+  });
+  const receipt = React.useMemo(() => (isPrintOpen ? billToReceipt(currentBill, items, looseBarcodes) : null), [isPrintOpen, currentBill, items, looseBarcodes]);
 
   const totalItemsCount = items.reduce((acc, it) => acc + Number(it.billable_quantity || it.quantity || 1), 0);
   const totalProfit = items.reduce((acc, it) => acc + Number(it.profit || 0), 0);
@@ -98,7 +107,7 @@ export default function BillDetailsView({
             <button
               type="button"
               onClick={() => setIsPrintOpen(true)}
-              disabled={itemsUnknown || items.length === 0}
+              disabled={itemsUnknown || items.length === 0 || isLoadingLoose}
               className={buttonClass({ variant: 'secondary', size: 'sm' })}
               title="Print this bill again"
             >

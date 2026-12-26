@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { LOOSE_KG_UNITS } from './services/billReceipt';
 import { formatDateTime as defaultFormatDateTime, formatINR } from './utils';
 
 const formatGramRate = (ratePerKg) => {
@@ -19,8 +20,6 @@ const receiptQty = (q) => {
   const v = Math.round(Number(q || 0) * 1000) / 1000;
   return String(v);
 };
-
-const LOOSE_KG_UNITS = ['KG', 'KGS', 'GRAMS', 'GRAM', 'G', 'GM'];
 
 export default function ReceiptTemplate({ lastReceipt, shopSettings, formatDateTime, isPreview = false }) {
   if (!lastReceipt || lastReceipt.type !== 'checkout') return null;
