@@ -2,11 +2,8 @@
 // so an old bill can be printed again.
 import { billLabel } from '../utils';
 import { getInventoryItemByBarcode } from './db';
+import { isWeighed } from './looseItems';
 import { isScrewLine } from './legacyScrews';
-
-/** Units a loose item is weighed in; receipts show these in grams. */
-export const LOOSE_KG_UNITS = ['KG', 'KGS', 'GRAMS', 'GRAM', 'G', 'GM'];
-const isWeighed = (line) => LOOSE_KG_UNITS.includes(String(line?.unit || '').toUpperCase());
 
 /** Barcodes on a bill that may be loose items (only the item itself says so, not the bill). */
 export const weighedBarcodes = (lines = []) =>
