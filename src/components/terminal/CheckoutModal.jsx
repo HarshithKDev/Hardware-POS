@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatINR, maxFinalAmount } from '../../utils';
 import { Modal, Button } from '../ui';
+import { useLatest } from '../../hooks/useLatest';
+import { findCustomerName, phoneKey } from '../../services/customers';
 
 import { Info } from 'lucide-react';
 /** The lowest total the cashier may accept. Hidden until pressed or hovered: the customer can see this screen. */
@@ -23,6 +25,37 @@ function LowestPrice({ amount }) {
   );
 }
 
+/**
+ * Fills in a regular customer's name from their last bill once the phone number is complete.
+ * A name the cashier typed is never replaced, and changing the number takes the filled name away
+ * again so it can't end up on somebody else's bill. Returns the name that was filled in.
+ */
+function useRememberedName({ isOpen, phone, name, setCheckoutModal }) {
+  const [filledName, setFilledName] = useState(null);
+  const filled = useRef(null); // { key, name }
+  const nameRef = useLatest(name);
+  const setModalRef = useLatest(setCheckoutModal);
+  const key = isOpen ? phoneKey(phone) : '';
+  useEffect(() => {
+    const before = filled.current;
+    if (before && before.key !== key) {
+      filled.current = null;
+      if (isOpen) setModalRef.current(prev => (prev.customerName === before.name ? { ...prev, customerName: '' } : prev));
+    }
+    if (!key) return undefined;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const found = await findCustomerName(key);
+      if (!current || !found || String(nameRef.current || '').trim()) return;
+      filled.current = { key, name: found };
+      setFilledName(found);
+      setModalRef.current(prev => ({ ...prev, customerName: found }));
+    }, 200);
+    return () => { current = false; clearTimeout(timer); };
+  }, [isOpen, key, nameRef, setModalRef]);
+  return filledName;
+}
+
 export default function CheckoutModal({
   isOpen,
   onClose,
@@ -37,6 +70,7 @@ export default function CheckoutModal({
   onCompleteTransaction,
   getQuickTenderOptions
 }) {
+  const filledName = useRememberedName({ isOpen, phone: checkoutModal?.customerPhone, name: checkoutModal?.customerName, setCheckoutModal });
   if (!isOpen) return null;
 
   const isInvalidNegotiatedTotal = checkoutModal.paymentMethod !== 'SHOWROOM' && checkoutModal.negotiatedTotal !== '' && (
@@ -339,20 +373,6 @@ export default function CheckoutModal({
           {/* Optional, so it comes after what every sale needs */}
           <div className="short:col-start-1 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3.5 border-t border-t-[var(--border-light)]">
             <div>
-              <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
-                Customer Name (Optional)
-              </label>
-              <input 
-                id="customer-name" 
-                type="text" 
-                value={checkoutModal.customerName || ''} 
-                onChange={(e) => setCheckoutModal({ ...checkoutModal, customerName: e.target.value })} 
-                placeholder="e.g. Ramesh Kumar" 
-                className={`${inputBase} h-10 text-sm`} 
-                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
-              />
-            </div>
-            <div>
               <label htmlFor="customer-phone" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                 Customer Phone (Optional)
               </label>
@@ -367,6 +387,23 @@ export default function CheckoutModal({
                 className={`${inputBase} h-10 text-sm`} 
                 style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
               />
+            </div>
+            <div>
+              <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
+                Customer Name (Optional)
+              </label>
+              <input 
+                id="customer-name" 
+                type="text" 
+                value={checkoutModal.customerName || ''} 
+                onChange={(e) => setCheckoutModal({ ...checkoutModal, customerName: e.target.value })} 
+                placeholder="e.g. Ramesh Kumar" 
+                className={`${inputBase} h-10 text-sm`} 
+                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
+              />
+              {filledName && filledName === checkoutModal.customerName && (
+                <p className="mt-1 text-xs text-[var(--text-secondary)]" role="status">Filled in from the last bill</p>
+              )}
             </div>
           </div>
         </div>

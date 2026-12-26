@@ -132,18 +132,29 @@ export function PrintPreviewModal({
   iframeHtml, 
   printHtml,
   lastReceipt = null,
-  shopSettings = null
+  shopSettings = null,
+  // Right after a sale: shown above the receipt, which then stays folded until asked for
+  summary = null,
+  doneLabel = null,
+  // Keep the window open after printing (the cashier still has to read the change)
+  stayAfterPrint = false,
+  // Printing an old bill again must not open the cash drawer
+  openDrawer = true
 }) {
   const visibleIframeRef = useRef(null);
   const printIframeRef = useRef(null);
   const [thermalStatus, setThermalStatus] = useState(() => getThermalPrinterStatus());
   const [isThermalPrinting, setIsThermalPrinting] = useState(false);
   const [thermalMessage, setThermalMessage] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [printed, setPrinted] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setThermalStatus(getThermalPrinterStatus());
       setThermalMessage(null);
+      setShowPreview(false);
+      setPrinted(false);
     }
   }, [isOpen]);
 
@@ -164,14 +175,12 @@ export function PrintPreviewModal({
     setIsThermalPrinting(true);
     setThermalMessage(null);
     try {
-      const openDrawer = lastReceipt.paymentMethod === 'CASH';
-      const result = await printDirectEscPos(lastReceipt, shopSettings, { openDrawer, cutPaper: true });
+      const result = await printDirectEscPos(lastReceipt, shopSettings, { openDrawer: openDrawer && lastReceipt.paymentMethod === 'CASH', cutPaper: true });
       if (result && result.success) {
         setThermalStatus(getThermalPrinterStatus());
         setThermalMessage({ type: 'success', text: 'Sent to the printer.' });
-        setTimeout(() => {
-          onClose();
-        }, 700);
+        setPrinted(true);
+        if (!stayAfterPrint) setTimeout(() => onClose(), 700);
         return;
       }
     } catch (err) {
@@ -184,14 +193,20 @@ export function PrintPreviewModal({
     handlePrint();
   };
 
-  const printRef = useLatest(handleUnifiedPrint);
+  // Enter prints; once printed it moves on to the next sale
+  const printRef = useLatest(() => (printed ? onClose() : isThermalPrinting ? undefined : handleUnifiedPrint()));
   useEffect(() => {
     if (!isOpen) return;
+    let lastCharAt = 0;
     const handleKeyDown = (e) => {
+      if (e.key.length === 1) lastCharAt = Date.now();
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
       } else if (e.key === 'Enter') {
+        // The Enter a barcode scanner sends right after the code is not a request to print
+        if (Date.now() - lastCharAt < 75) return;
+        if (e.target?.closest?.('[role="dialog"] button')) return; // a button reached with Tab does its own job
         e.preventDefault();
         printRef.current();
       }
@@ -226,15 +241,20 @@ export function PrintPreviewModal({
         <div className="w-full flex flex-col md:flex-row justify-between items-center gap-3">
           <p className="text-xs text-[var(--text-secondary)]">
             {type === 'receipt'
-              ? 'Press Enter or click Print to print receipt.'
+              ? (printed && doneLabel ? 'Printed. Press Enter for a new sale.' : 'Press Enter or click Print to print receipt.')
               : 'Press Enter or click Print to print barcode labels.'}
           </p>
-          <div className="flex gap-2 flex-wrap justify-end">
+          <div className={`flex gap-2 ${doneLabel ? 'max-md:w-full max-md:[&>button]:flex-1' : 'flex-wrap justify-end'}`}>
+            {doneLabel && (
+              <button type="button" onClick={onClose} className={buttonClass({ variant: printed ? 'primary' : 'secondary', size: 'md' })}>
+                {doneLabel}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleUnifiedPrint}
               disabled={isThermalPrinting}
-              className={buttonClass({ variant: 'primary', size: 'md' })}
+              className={buttonClass({ variant: printed && doneLabel ? 'secondary' : 'primary', size: 'md' })}
               title={type === 'receipt' ? 'Print receipt directly to thermal printer (with browser print fallback)' : 'Print labels'}
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
@@ -245,7 +265,22 @@ export function PrintPreviewModal({
         </div>
       )}
     >
-        <div className="p-4 md:p-6 flex justify-center items-center overflow-auto" style={{ backgroundColor: 'var(--bg-primary)', minHeight: '300px', maxHeight: '60vh' }}>
+        {summary}
+        {summary && (
+          <div className="px-5 pb-4 text-center">
+            <button
+              type="button"
+              // Keeps the focus where it was, so Enter still prints
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setShowPreview(v => !v)}
+              aria-expanded={showPreview}
+              className={buttonClass({ variant: 'ghost', size: 'sm' })}
+            >
+              {showPreview ? 'Hide receipt' : 'View receipt'}
+            </button>
+          </div>
+        )}
+        {(!summary || showPreview) && <div className="p-4 md:p-6 flex justify-center items-center overflow-auto" style={{ backgroundColor: 'var(--bg-primary)', minHeight: '300px', maxHeight: '60vh' }}>
           {type === 'receipt' ? (
             <div className="w-full max-w-[350px] text-black">
               {children}
@@ -271,7 +306,7 @@ export function PrintPreviewModal({
               )}
             </>
           )}
-        </div>
+        </div>}
 
         {thermalMessage && (
           <div className={`px-4 py-1.5 text-xs text-center font-semibold animate-fade-in ${thermalMessage.type === 'error' ? 'bg-[var(--color-error-bg)] text-[var(--color-error)]' : 'bg-[var(--color-success-bg)] text-[var(--color-success)]'}`}>

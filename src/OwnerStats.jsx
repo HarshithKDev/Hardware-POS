@@ -12,10 +12,9 @@ import { getFailedTransactions, getInventoryByQuery } from './services/db';
 import {
   STORE_LOW_STOCK_THRESHOLD,
   WAREHOUSE_LOW_STOCK_THRESHOLD,
-  DEAD_STOCK_ALARM_VALUE,
   STALE_TIME_5MIN,
 } from './constants';
-import { AlertTriangle, Calendar, ArrowUpRight, RotateCcw, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AlertTriangle, Calendar, ArrowUpRight, TrendingDown, TrendingUp, RotateCcw, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSessionState } from './hooks/useSessionState';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
@@ -24,7 +23,7 @@ import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
 import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButton } from './components/ui';
 import { isMissingFunctionError } from './services/posRpc';
 import {
-  billPoints, lineFigures, isScrewItem, resolveSelection, hourlyBuckets, dailyBuckets, compactINR,
+  billPoints, lineFigures, isScrewItem, resolveSelection, previousDay, compareWithPreviousDay, hourlyBuckets, dailyBuckets, compactINR,
 } from './services/salesAnalytics';
 
 const PROFIT_SORT = {
@@ -130,7 +129,28 @@ function AnimatedNumber({ valueStr, duration = 250 }) {
 }
 
 /** Reusable stat card */
-function StatCard({ title, value, accentColor, onClick, clickLabel, children, className = '', sizeFor }) {
+/** "▲ 12% from yesterday" under a figure. */
+function DayChange({ figure, isToday }) {
+  if (!figure) return null;
+  const { current, previous } = figure;
+  const than = isToday ? 'yesterday by this time' : 'the day before';
+  const amount = `${previous < 0 ? '-' : ''}₹${formatINR(Math.abs(previous), 0)}`;
+  const pct = previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
+  const Icon = current > previous ? TrendingUp : TrendingDown;
+  return (
+    <p className="text-xs mt-1 text-[var(--text-secondary)] tabular-nums">
+      {pct !== null && pct !== 0 && (
+        <span className={`font-semibold ${pct > 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'}`}>
+          <Icon className="inline w-3.5 h-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />
+          {pct > 0 ? 'Up' : 'Down'} {Math.abs(pct) > 999 ? 'over 999' : Math.abs(pct)}%{' · '}
+        </span>
+      )}
+      {previous === 0 ? `Nothing ${than}` : `${amount} ${than}`}
+    </p>
+  );
+}
+
+function StatCard({ title, value, accentColor, onClick, clickLabel, children, className = '', sizeFor, hero = false }) {
   const Tag = onClick ? 'button' : 'div';
   const strVal = String(value ?? '');
   // Cards in one row are sized by the row's longest amount (sizeFor), so a big Revenue doesn't
@@ -138,7 +158,9 @@ function StatCard({ title, value, accentColor, onClick, clickLabel, children, cl
   const valLen = Math.max(strVal.length, Number(sizeFor) || 0);
 
   // Responsive scalable font sizing based on character length so numbers scale cleanly without dots
-  const fontSizeClass = valLen > 12
+  const fontSizeClass = hero
+    ? 'text-2xl md:text-3xl xl:text-4xl'
+    : valLen > 12
     ? 'text-base sm:text-lg xl:text-xl'
     : valLen > 9
       ? 'text-lg sm:text-xl xl:text-2xl'
@@ -910,7 +932,10 @@ export default function OwnerStats({ isActive }) {
   // 1. Sales for the chosen day / range (plus the rest of that week, for the "By day" chart)
   const fetchSalesStats = useCallback(async () => {
     const sel = resolveSelection(globalTimeframe, customDate, startDate, endDate);
-    const { bills: billsData, items: rawItemsData } = await loadSalesData(shopId, sel.loadStart, sel.loadEnd);
+    // The day before is needed for the "up / down from yesterday" line (on a Monday it is not in the week)
+    const dayBefore = sel.kind === 'day' ? previousDay(sel.day) : null;
+    const loadStart = dayBefore && dayBefore < sel.loadStart ? dayBefore : sel.loadStart;
+    const { bills: billsData, items: rawItemsData } = await loadSalesData(shopId, loadStart, sel.loadEnd);
     const points = billPoints(billsData, rawItemsData);
 
     // Bills of the chosen period (the loaded window can be wider: the whole week of the day)
@@ -996,6 +1021,7 @@ export default function OwnerStats({ isActive }) {
       topProducts,
       points,
       selection: sel,
+      comparison: compareWithPreviousDay(points, sel),
     };
   }, [shopId, globalTimeframe, customDate, startDate, endDate]);
 
@@ -1278,10 +1304,9 @@ export default function OwnerStats({ isActive }) {
   const warehouseCapital = invData?.warehouseCapital ?? 0;
   const storeCapital = invData?.storeCapital ?? 0;
   const failedSyncs = invData?.failedSyncs ?? [];
-  // One type size per row of cards (see StatCard)
-  // (money cards that sit side by side; the full-width Dead Stock card and the Low Stock count keep their own size)
-  const topRowSize = Math.max(...[tfTrueRevenue, tfGrossProfit, tfTotalDiscount || 0].map(v => `₹${formatINR(v, 2)}`.length));
-  const bottomRowSize = Math.max(...[tfCash, tfUpi, totalInventoryValue, warehouseCapital, storeCapital].map(v => `₹${formatINR(v, 2)}`.length));
+  const comparison = salesData?.comparison;
+  // One type size for the amounts that sit side by side (see StatCard)
+  const stockRowSize = Math.max(...[deadStockValue, totalInventoryValue].map(v => `₹${formatINR(v, 2)}`.length));
 
   return (
     <div className="flex flex-col relative lg:flex-1 lg:min-h-0">
@@ -1320,9 +1345,10 @@ export default function OwnerStats({ isActive }) {
         </div>
       )}
 
-      {/* ROW 1: TODAY'S VITALS */}
-      <div className={`grid grid-cols-2 md:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-5' : 'lg:grid-cols-6'} gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0`}>
-        <StatCard title="Revenue" sizeFor={topRowSize} value={`₹${formatINR(tfTrueRevenue, 2)}`} borderColor="var(--color-success)">
+      {/* ROW 1: how the day is going, biggest first, then how the money came in */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0">
+        <StatCard hero title="Revenue" value={`₹${formatINR(tfTrueRevenue, 2)}`}>
+          <DayChange figure={comparison?.rev} isToday={comparison?.isToday} />
           {tfScrews > 0 && (
             <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)] tabular-nums" title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
               + ₹{formatINR(tfScrews, 0)} screws
@@ -1330,24 +1356,31 @@ export default function OwnerStats({ isActive }) {
           )}
         </StatCard>
         <StatCard
+          hero
           title="Profit"
-          sizeFor={topRowSize}
           value={`₹${formatINR(tfGrossProfit, 2)}`}
           accentColor="var(--color-success)"
-          borderColor="var(--color-success)"
           onClick={() => setActiveModal('profit')}
           clickLabel="View profit details"
-        />
-        <StatCard
-          title="Discount Given"
-          sizeFor={topRowSize}
-          value={`₹${formatINR((tfTotalDiscount || 0), 2)}`}
-          borderColor="var(--color-warning)"
-        />
+        >
+          <DayChange figure={comparison?.profit} isToday={comparison?.isToday} />
+        </StatCard>
+        <dl className="col-span-2 lg:col-span-1 px-3 sm:px-4 py-1.5 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] flex flex-col justify-center divide-y divide-[var(--border-light)]">
+          {[['Cash received', tfCash], ['UPI received', tfUpi], ['Discount given', tfTotalDiscount || 0]].map(([label, amount]) => (
+            <div key={label} className="py-2 lg:py-1.5 flex items-baseline justify-between gap-3">
+              <dt className="text-sm text-[var(--text-secondary)]">{label}</dt>
+              <dd className="text-base font-semibold tabular-nums whitespace-nowrap text-[var(--text-primary)]">₹{formatINR(amount, 2)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {/* ROW 2: stock. Phones show it before the chart, so low stock is seen without much scrolling */}
+      <section aria-label="Stock" className="mb-3 lg:mb-0 lg:order-1 shrink-0">
+      <div className={`grid grid-cols-2 ${isWarehouseDisabled ? 'md:grid-cols-3' : 'lg:grid-cols-[1fr_1fr_1.1fr_1.7fr]'} gap-3 lg:gap-4`}>
         <StatCard
           title={isWarehouseDisabled ? "Low Stock" : "Store Low Stock"}
           value={lowStoreItems.length}
-          borderColor={lowStoreItems.length > 0 ? 'var(--color-error)' : 'var(--color-accent)'}
           onClick={() => openStockList('low-store')}
           clickLabel="View low stock items"
         />
@@ -1355,22 +1388,36 @@ export default function OwnerStats({ isActive }) {
           <StatCard
             title="Warehouse Low Stock"
             value={lowWarehouseItems.length}
-            borderColor={lowWarehouseItems.length > 0 ? 'var(--color-error)' : 'var(--color-accent)'}
             onClick={() => openStockList('low-warehouse')}
             clickLabel="View warehouse low stock"
           />
         )}
         <StatCard
-          className={isWarehouseDisabled ? 'col-span-2 md:col-span-1' : ''}
           title="Dead Stock Value"
+          sizeFor={stockRowSize}
           value={`₹${formatINR(deadStockValue, 2)}`}
-          borderColor={deadStockValue > DEAD_STOCK_ALARM_VALUE ? 'var(--color-error)' : 'var(--color-warning)'}
           onClick={() => openStockList('dead-stock')}
           clickLabel="View dead stock items"
         />
+        {isWarehouseDisabled ? (
+          // Without a warehouse, all stock is in the store, so asset value and stock capital are the same figure
+          <StatCard className="max-md:col-span-2" title="Stock Capital" sizeFor={stockRowSize} value={`₹${formatINR(totalInventoryValue, 2)}`} />
+        ) : (
+          <StatCard title="Total Asset Value" sizeFor={stockRowSize} value={`₹${formatINR(totalInventoryValue, 2)}`}>
+            <dl className="mt-1.5 text-xs tabular-nums flex flex-wrap gap-x-4 gap-y-0.5 text-[var(--text-secondary)]">
+              {[['Warehouse', warehouseCapital], ['Store', storeCapital]].map(([label, amount]) => (
+                <div key={label} className="flex gap-1.5">
+                  <dt>{label}</dt>
+                  <dd className="font-semibold text-[var(--text-primary)]">₹{formatINR(amount, 0)}</dd>
+                </div>
+              ))}
+            </dl>
+          </StatCard>
+        )}
       </div>
+      </section>
 
-      {/* ROW 2: TRENDS & LEADERBOARD */}
+      {/* ROW 3: TRENDS & LEADERBOARD */}
       <div className="grid grid-cols-1 lg:grid-cols-3 lg:grid-rows-1 gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0 lg:shrink lg:flex-1 lg:min-h-[210px] min-w-0">
         <SalesTrendChart
           buckets={chart.buckets}
@@ -1384,31 +1431,6 @@ export default function OwnerStats({ isActive }) {
         />
         <TopProductsList products={topProducts} />
       </div>
-
-      {/* ROW 2b: WHEN CUSTOMERS COME (last 4 full weeks) */}
-
-      {/* ROW 3: MONEY RECEIVED (for the chosen period) + CAPITAL */}
-      {isWarehouseDisabled ? (
-        // Without a warehouse, all stock is in the store, so asset value and stock capital are the same figure
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 lg:gap-4 shrink-0">
-          <StatCard title="Cash Received" sizeFor={bottomRowSize} value={`₹${formatINR(tfCash, 2)}`} borderColor="var(--color-success)" />
-          <StatCard title="UPI Received" sizeFor={bottomRowSize} value={`₹${formatINR(tfUpi, 2)}`} borderColor="var(--color-accent)" />
-          <div className="col-span-2 md:col-span-1">
-            <StatCard title="Stock Capital" sizeFor={bottomRowSize} value={`₹${formatINR(totalInventoryValue, 2)}`} borderColor="var(--text-tertiary)" />
-          </div>
-        </div>
-      ) : (
-        // Phones: Cash/UPI side by side, then the capital cards; laptops/desktops: all five in one row
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 shrink-0">
-          <StatCard title="Cash Received" sizeFor={bottomRowSize} value={`₹${formatINR(tfCash, 2)}`} borderColor="var(--color-success)" />
-          <StatCard title="UPI Received" sizeFor={bottomRowSize} value={`₹${formatINR(tfUpi, 2)}`} borderColor="var(--color-accent)" />
-          <StatCard title="Total Asset Value" sizeFor={bottomRowSize} value={`₹${formatINR(totalInventoryValue, 2)}`} borderColor="var(--text-tertiary)" />
-          <StatCard title="Warehouse Capital" sizeFor={bottomRowSize} value={`₹${formatINR(warehouseCapital, 2)}`} borderColor="var(--color-accent)" />
-          <div className="col-span-2 md:col-span-2 lg:col-span-1">
-            <StatCard title="Store Capital" sizeFor={bottomRowSize} value={`₹${formatINR(storeCapital, 2)}`} borderColor="var(--color-accent)" />
-          </div>
-        </div>
-      )}
 
       {/* MODALS */}
       {activeModal && batchHover && <BatchHoverCard {...batchHover} />}

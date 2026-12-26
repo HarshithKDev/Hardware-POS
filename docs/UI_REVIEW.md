@@ -224,3 +224,13 @@ per popup (each keeps its existing stacking order).
   first, batches in a dropdown, every edit action behind the "⋮" button.
 - Filters: stock pop-ups are full screen with one Filter button; audit filters open in a sheet with Apply.
 - Touch targets are about 44px on upright phones; item names wrap to two lines instead of being cut.
+
+**Counter speed (after the third review):**
+- Search list at the counter shows price and stock (`services/productSummary.js`). The cart's editable price
+  column is called "Price", not "MRP".
+- Payment window: phone number first; a known number fills in the customer's name (`services/customers.js`).
+  A typed name is never replaced.
+- After a sale the window shows "Sale complete" and the change to return; the receipt is behind "View receipt".
+  Enter still prints. With change due the window stays open after printing; scanning the next item closes it.
+- Every bill in Sales has Print (`services/billReceipt.js`); it does not open the cash drawer.
+- Overview: Revenue and Profit are the big cards, compared with yesterday up to the same time of day.

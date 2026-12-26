@@ -67,9 +67,10 @@ describe('Overview (OwnerStats)', () => {
 
     // 1,500 bills x ₹100. Cash: 500 cash bills x 100 + 500 split x 30. UPI: 500 x 100 + 500 x 70.
     const card = (title) => screen.getByText(title, { selector: 'h3, p, span, div' }).closest('div').parentElement;
+    const amountOf = (label) => screen.getByText(label, { selector: 'dt' }).parentElement;
     await waitFor(() => expect(card('Revenue')).toHaveTextContent('₹1,50,000.00'), { timeout: 5000 });
-    await waitFor(() => expect(card('Cash Received')).toHaveTextContent('₹65,000.00'));
-    expect(card('UPI Received')).toHaveTextContent('₹85,000.00');
+    await waitFor(() => expect(amountOf('Cash received')).toHaveTextContent('₹65,000.00'));
+    expect(amountOf('UPI received')).toHaveTextContent('₹85,000.00');
     // "Recent Seller" sold in the 1,500th bill, so only "Never Sold" (4 x ₹25) is dead stock
     await waitFor(() => expect(card('Dead Stock Value')).toHaveTextContent('₹100'));
   });

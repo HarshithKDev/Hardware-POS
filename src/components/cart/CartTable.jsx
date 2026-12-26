@@ -93,7 +93,7 @@ const CartTable = React.memo(function CartTable({
           <th className="p-3 text-center w-48 lg:w-64" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
           {activeTab === 'checkout' && (
             <>
-              <th className="py-4 px-3 text-center w-28 lg:w-36 min-w-[120px] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
+              <th className="py-4 px-3 text-center w-28 lg:w-36 min-w-[120px] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>Price (₹)</th>
               <th className="py-4 px-3 text-center w-40 min-w-[150px]" style={{ borderRight: '1px solid var(--border-medium)' }}>Total</th>
             </>
           )}

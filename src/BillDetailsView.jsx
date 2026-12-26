@@ -6,9 +6,13 @@ import { withLegacyScrews } from './services/legacyScrews';
 import { LoadFailed } from './SharedUI';
 import { buttonClass, TableSkeleton, PaymentBadge } from './components/ui';
 import { useApp } from './AppContext';
+import { PrintPreviewModal } from './AppModals';
+import ReceiptTemplate from './ReceiptTemplate';
+import { billToReceipt } from './services/billReceipt';
 import {
   ArrowLeft,
   Phone,
+  Printer,
   Undo2
 } from 'lucide-react';
 
@@ -23,7 +27,9 @@ export default function BillDetailsView({
   cachedItems,
   showProfit: showProfitProp
 }) {
-  const { userRole } = useApp();
+  const { userRole, shopSettings } = useApp();
+  const [isPrintOpen, setIsPrintOpen] = useState(false);
+  const closePrint = React.useCallback(() => setIsPrintOpen(false), []);
   const showProfit = showProfitProp !== undefined ? showProfitProp : (userRole === 'owner');
   const [currentBill, setCurrentBill] = useState(bill);
 
@@ -58,6 +64,8 @@ export default function BillDetailsView({
     [itemsUnknown, loadedItems, cachedItems, currentBill],
   );
 
+  const receipt = React.useMemo(() => (isPrintOpen ? billToReceipt(currentBill, items) : null), [isPrintOpen, currentBill, items]);
+
   const totalItemsCount = items.reduce((acc, it) => acc + Number(it.billable_quantity || it.quantity || 1), 0);
   const totalProfit = items.reduce((acc, it) => acc + Number(it.profit || 0), 0);
   const totalOriginalAmount = items.reduce((acc, it) => {
@@ -85,18 +93,45 @@ export default function BillDetailsView({
           <span>Back</span>
         </button>
 
-        {!isVoided && onProcessReturn && (
-          <button
-            type="button"
-            onClick={() => onProcessReturn(currentBill)}
-            className={buttonClass({ variant: 'secondary', size: 'sm' })}
-            title="Process Return for this Bill"
-          >
-            <Undo2 className="w-4 h-4" />
-            <span>Return</span>
-          </button>
+        {!isVoided && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPrintOpen(true)}
+              disabled={itemsUnknown || items.length === 0}
+              className={buttonClass({ variant: 'secondary', size: 'sm' })}
+              title="Print this bill again"
+            >
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              <span>Print</span>
+            </button>
+            {onProcessReturn && (
+              <button
+                type="button"
+                onClick={() => onProcessReturn(currentBill)}
+                className={buttonClass({ variant: 'secondary', size: 'sm' })}
+                title="Process Return for this Bill"
+              >
+                <Undo2 className="w-4 h-4" />
+                <span>Return</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
+
+      {isPrintOpen && <ReceiptTemplate lastReceipt={receipt} shopSettings={shopSettings} formatDateTime={formatDateTime} />}
+      <PrintPreviewModal
+        isOpen={isPrintOpen}
+        onClose={closePrint}
+        type="receipt"
+        title={`Print bill #${billLabel(currentBill)}`}
+        lastReceipt={receipt}
+        shopSettings={shopSettings}
+        openDrawer={false}
+      >
+        <ReceiptTemplate lastReceipt={receipt} shopSettings={shopSettings} formatDateTime={formatDateTime} isPreview={true} />
+      </PrintPreviewModal>
 
       {/* ROW 2: HERO BANNER HEADER CARD (MATCHING SHOWROOM DESIGN PATTERN) */}
       <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shrink-0">
