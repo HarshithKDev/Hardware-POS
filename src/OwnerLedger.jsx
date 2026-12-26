@@ -616,7 +616,7 @@ export default function OwnerLedger({ isActive }) {
       )}
 
       <div className="flex flex-col flex-1 min-h-0">
-        <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 mb-4 pb-3 border-b border-b-[var(--border-light)]">
+        <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-2 md:gap-3 mb-3 md:mb-4 md:pb-3 md:border-b border-b-[var(--border-light)]">
           {/* Customer Search Bar with Phone prioritized */}
           <div className="relative w-full lg:w-96" ref={searchContainerRef}>
             <div className="relative flex items-center">
@@ -697,8 +697,9 @@ export default function OwnerLedger({ isActive }) {
           <div className="flex flex-wrap items-center gap-2">
             {!isSearching ? (
               <>
-                <span className="text-xs font-semibold uppercase whitespace-nowrap text-[var(--text-secondary)]">Date:</span>
+                <span className="max-md:hidden text-xs font-semibold uppercase whitespace-nowrap text-[var(--text-secondary)]">Date:</span>
                 <DateField
+                  className="max-md:flex-1"
                   value={currentDay}
                   max={new Date().toLocaleDateString('en-CA')}
                   onChange={(e) => {
@@ -734,19 +735,18 @@ export default function OwnerLedger({ isActive }) {
                 <span>Searching all dates across all history</span>
               </div>
             )}
+            {/* Phones: no column headers to tap, so the order is picked here, beside the date */}
+            {bills.length > 1 && (
+              <SortControl
+                className="md:hidden flex-1 basis-[9.5rem]"
+                options={LEDGER_SORT_OPTIONS}
+                sort={billSort}
+                onChange={setBillSort}
+                defaultLabel="Newest first"
+              />
+            )}
           </div>
         </div>
-
-        {/* Mobile: no column headers to tap, so the order is picked here */}
-        {bills.length > 1 && (
-          <SortControl
-            className="md:hidden mb-3"
-            options={LEDGER_SORT_OPTIONS}
-            sort={billSort}
-            onChange={setBillSort}
-            defaultLabel="Newest first"
-          />
-        )}
 
         {/* Ledger Table */}
         <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg border border-[var(--border-light)] mb-4 bg-transparent">
@@ -770,7 +770,7 @@ export default function OwnerLedger({ isActive }) {
                 <th className="h-10 px-3 w-[14%] text-center">Action</th>
               </tr>
             </thead>
-            <tbody className="block md:table-row-group p-2 md:p-0">
+            <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group p-2 md:p-0">
               {isLoadingBills && bills.length === 0 ? (
                 <tr className="block md:table-row border-none" style={{ borderBottom: 'none' }}><td colSpan="6" className="block md:table-cell p-0 border-none" style={{ borderBottom: 'none' }}><TableSkeleton rows={8} cols={6} label="Loading sales…" /></td></tr>
               ) : billsFailed && bills.length === 0 ? (
@@ -782,7 +782,7 @@ export default function OwnerLedger({ isActive }) {
                   key={bill.id}
                   onClick={() => setSelectedBill(bill)}
                   {...activatableRow(() => setSelectedBill(bill), `Open bill ${billLabel(bill)}, ${formatDateTime(bill.created_at).full}`)}
-                  className="cursor-pointer premium-hover block md:table-row bg-[var(--bg-secondary)] md:bg-transparent rounded-lg md:rounded-none border md:border-b md:border-t-0 md:border-l-0 md:border-r-0 border-[var(--border-medium)] md:border-[var(--border-medium)] mb-3 md:mb-0 relative md:static transition-colors"
+                  className="cursor-pointer premium-hover block md:table-row bg-[var(--bg-secondary)] md:bg-transparent rounded-lg md:rounded-none border md:border-b md:border-t-0 md:border-l-0 md:border-r-0 border-[var(--border-medium)] md:border-[var(--border-medium)] mb-3 tablet:mb-0 md:mb-0 relative md:static transition-colors"
                   style={{
                     borderBottom: '1px solid var(--border-medium)',
                   }}

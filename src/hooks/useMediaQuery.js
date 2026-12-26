@@ -21,3 +21,13 @@ export function useMediaQuery(query) {
 
 /** Phone or tablet layout (below the md breakpoint, which this app sets at 1024px). */
 export const usePhoneLayout = () => useMediaQuery('(max-width: 1023px)');
+
+/** Phone layout wide enough for two columns of cards (same condition as the tablet: class variant). */
+export const useTwoColumnCards = () => useMediaQuery('(min-width: 700px) and (max-width: 1023px)');
+
+/** [a, b, c] -> [[a, b], [c]]: rows of two for a scrolling list that shows cards side by side. */
+export const inPairs = (list) => {
+  const rows = [];
+  for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2));
+  return rows;
+};

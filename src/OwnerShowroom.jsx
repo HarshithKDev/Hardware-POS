@@ -123,7 +123,7 @@ export default function OwnerShowroom() {
                   <th className="py-3.5 px-6 text-center md:w-[18%]">Total Value</th>
                 </tr>
               </thead>
-              <tbody className="block md:table-row-group">
+              <tbody className="block tablet:grid tablet:grid-cols-2 md:table-row-group">
                 {bills.map(bill => (
                   <Fragment key={bill.id}>
                     {/* Mobile layout */}

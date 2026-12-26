@@ -25,6 +25,14 @@
   --text-2xs: 0.6875rem;
 }
 
+/* Phone screens by shape (used as short:, squat: and tablet: in class names):
+     short:  a phone held sideways. min-width keeps an upright phone with its keyboard open out of it.
+     squat:  any other very low window (keyboard open, small desktop window).
+     tablet: phone layout, but wide enough for two columns of cards. */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape) and (min-width: 560px) and (max-width: 1023px));
+@custom-variant squat (@media ((max-height: 500px) and (max-width: 559px)) or ((max-height: 500px) and (min-width: 1024px)));
+@custom-variant tablet (@media (min-width: 700px) and (max-width: 1023px));
+
 @layer utilities {
   .rounded { border-radius: 6px; }
 }
@@ -1010,13 +1018,29 @@ input[type="radio"]:focus-visible,
   box-shadow: var(--focus-ring) !important;
 }
 
-/* Phones held sideways (short screens): the bottom bar shows icons only and is shorter, so more
-   of the page fits. The buttons keep their names for screen readers (aria-label). */
-@media (max-height: 500px) and (orientation: landscape) and (max-width: 1023px) {
-  .bottom-nav { height: calc(2.75rem + env(safe-area-inset-bottom, 0px)) !important; }
-  .bottom-nav-label { display: none !important; }
-  .has-bottom-nav { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)) !important; }
-  .has-staff-bottom-nav { padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px)) !important; }
+/* Phones held sideways (same condition as the short: variant): height is precious and width is
+   not, so the bottom bar becomes a narrow bar on the left. */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 560px) and (max-width: 1023px) {
+  .bottom-nav {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 4rem !important;
+    height: auto !important;
+    flex-direction: column !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-top-width: 0 !important;
+    border-right-width: 1px !important;
+  }
+  .bottom-nav > button { width: 100%; }
+  .bottom-nav-label { font-size: 11px !important; }
+  .has-bottom-nav {
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px)) 4.75rem !important;
+  }
+  .has-staff-bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px) !important; padding-left: 4rem !important; }
 }
 
 /* Rows that open something (Sales, Showroom): box-shadow is not drawn on table rows in every

@@ -30,7 +30,7 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
 
   return (
     <div className="md:hidden px-3 pt-3 shrink-0 border-b border-[var(--border-medium)] bg-[var(--bg-tertiary)]">
-      <div className="relative rounded-lg overflow-hidden border border-[var(--border-medium)] bg-black" style={{ height: 210 }}>
+      <div className="relative rounded-lg overflow-hidden border border-[var(--border-medium)] bg-black h-[210px] short:h-[120px]">
         {error ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center bg-[var(--bg-secondary)]">
             <CameraOff className="w-8 h-8 text-[var(--text-tertiary)]" aria-hidden="true" />

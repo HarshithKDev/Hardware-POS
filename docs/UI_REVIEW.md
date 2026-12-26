@@ -213,3 +213,14 @@ per popup (each keeps its existing stacking order).
 - Words: "Billing Staff" / "Stock Staff" (saved account tags unchanged), "Sub-category" everywhere,
   "Login Password", "Cart total", "No separate warehouse".
 - Expenses: date filter (the total follows it) and Delete in its own column.
+
+**Phone layout (after the phone-screen check):**
+- Class variants in `index.css`: `short:` (phone held sideways), `squat:` (other very low windows, e.g.
+  keyboard open), `tablet:` (phone layout with room for two columns of cards). In JS: `usePhoneLayout()`,
+  `useTwoColumnCards()`.
+- Sideways: slim top bar, bottom bar becomes a bar on the left; Checkout keeps the total and Complete on
+  screen; the payment window has two columns.
+- Inventory: tapping the card opens the item (long press still selects). Batch page: prices and stock
+  first, batches in a dropdown, every edit action behind the "⋮" button.
+- Filters: stock pop-ups are full screen with one Filter button; audit filters open in a sheet with Apply.
+- Touch targets are about 44px on upright phones; item names wrap to two lines instead of being cut.

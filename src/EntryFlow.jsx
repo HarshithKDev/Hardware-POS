@@ -443,17 +443,17 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
   return (
     <div className="min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-[var(--bg-primary)]">
-      <div className="w-full max-w-md p-8 md:p-10 rounded-lg overflow-hidden border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)]">
-        <div className="text-center mb-8 pb-4 border-b border-b-[var(--border-medium)]">
+      <div className="w-full max-w-md p-8 short:p-4 md:p-10 rounded-lg overflow-hidden border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)]">
+        <div className="text-center mb-8 pb-4 short:mb-3 short:pb-3 border-b border-b-[var(--border-medium)]">
           {shopSettings?.logo_url ? (
             <img
               src={shopSettings.logo_url}
               alt={shopSettings.shop_name || "Shop Logo"}
-              className="mx-auto mb-4 object-cover h-24 w-24 rounded-full border border-[var(--border-light)] shadow-sm"
+              className="mx-auto mb-4 short:hidden object-cover h-24 w-24 rounded-full border border-[var(--border-light)] shadow-sm"
             />
           ) : (
             <div
-              className="mx-auto mb-4 flex items-center justify-center h-24 w-24 rounded-full border border-[var(--border-light)] shadow-sm font-bold text-3xl uppercase tracking-wider bg-[var(--bg-tertiary)] text-[var(--color-accent)]"
+              className="mx-auto mb-4 short:hidden! flex items-center justify-center h-24 w-24 rounded-full border border-[var(--border-light)] shadow-sm font-bold text-3xl uppercase tracking-wider bg-[var(--bg-tertiary)] text-[var(--color-accent)]"
             >
               {(shopSettings?.shop_name || 'H').trim().charAt(0).toUpperCase()}
             </div>
@@ -472,7 +472,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
         )}
 
         {step === 1 && (
-          <div className="mb-2 min-h-[150px] flex flex-col justify-center">
+          <div className="mb-2 min-h-[150px] short:min-h-0 flex flex-col justify-center">
             <div className="space-y-3">
               <button
                 onClick={() => handleRoleSelect('worker')}
@@ -494,7 +494,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                 localStorage.removeItem('cached_shop_settings');
                 window.location.reload();
               }}
-              className="mt-6 text-xs text-center mx-auto hover:underline opacity-70 transition-opacity hover:opacity-100 w-full text-[var(--text-secondary)]"
+              className="mt-3 short:mt-1 min-h-11 text-xs text-center mx-auto hover:underline opacity-70 transition-opacity hover:opacity-100 w-full text-[var(--text-secondary)]"
             >
               Not your shop? Change or Register
             </button>

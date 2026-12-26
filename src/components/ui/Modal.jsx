@@ -117,7 +117,7 @@ export default function Modal({
 
   const overlay = (
     <div
-      className="fixed inset-0 flex items-end sm:items-center justify-center sm:p-4 bg-[var(--overlay-bg)] print:hidden animate-fade-in"
+      className="fixed inset-0 flex items-end sm:items-center justify-center sm:p-4 short:p-2! bg-[var(--overlay-bg)] print:hidden animate-fade-in"
       style={{ zIndex: `calc(var(--z-modal) + ${Number(zIndex) || 0})` }}
       role="presentation"
       onMouseDown={(e) => { if (closeOnBackdrop && e.target === e.currentTarget) onClose?.(); }}
@@ -128,10 +128,10 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         onSubmit={onSubmit}
-        className={`w-full ${WIDTHS[size] || WIDTHS.md} max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] animate-scale-in`}
+        className={`w-full ${WIDTHS[size] || WIDTHS.md} max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] short:max-h-full! flex flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] animate-scale-in`}
       >
         {(title || showClose) && (
-          <div className="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-[var(--border-light)] shrink-0">
+          <div className="flex items-start justify-between gap-3 px-5 py-3.5 short:py-2 border-b border-[var(--border-light)] shrink-0">
             <div className="min-w-0">
               {title && <h3 id={titleId} className="text-base font-semibold text-[var(--text-primary)] break-words">{title}</h3>}
               {subtitle && <p className="mt-0.5 text-xs text-[var(--text-secondary)] break-words">{subtitle}</p>}
@@ -142,7 +142,7 @@ export default function Modal({
         <div className={`flex-1 overflow-y-auto ${bodyClassName}`}>{children}</div>
         {footer && (
           <div
-            className="px-5 py-3 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0"
+            className="px-5 pt-3 short:pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0"
             style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
           >
             {footer}

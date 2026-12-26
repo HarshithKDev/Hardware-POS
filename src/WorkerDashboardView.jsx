@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from './AppContext';
 import { PageLoader, EmptyState, LoadFailed } from './SharedUI';
 import { TableVirtuoso, Virtuoso } from 'react-virtuoso';
-import { usePhoneLayout } from './hooks/useMediaQuery';
+import { usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
 import { escapeIlike, debounce, useSessionState, formatINR } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE, STALE_TIME_5MIN } from './constants';
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
@@ -510,8 +510,11 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   }, [queryClient]);
 
   const isPhone = usePhoneLayout();
+  const twoColumns = useTwoColumnCards();
+  const cardRows = useMemo(() => (twoColumns ? inPairs(expandedRows) : expandedRows.map(r => [r])), [expandedRows, twoColumns]);
   // Phones: the dropdown filters and sorting open with the Filter button next to the search box
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [lowFiltersOpen, setLowFiltersOpen] = useState(false);
   const storeAlerts = lowStockCounts?.store || 0;
   const whseAlerts = lowStockCounts?.warehouse || 0;
 
@@ -737,14 +740,17 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         ) : isPhone ? (
           // Phones: one card per item/batch instead of a squeezed 5-column table
           <Virtuoso
-            data={expandedRows}
-            computeItemKey={(index, row) => `${row.item.id}-${row.batch?.batch_number ?? row.batchIndex ?? 'single'}`}
+            key={twoColumns ? 'pairs' : 'single'} // start fresh when the phone is turned: the rows are different
+            data={cardRows}
+            computeItemKey={(index, [row]) => `${row.item.id}-${row.batch?.batch_number ?? row.batchIndex ?? 'single'}`}
             style={{ height: '100%', width: '100%' }}
             defaultItemHeight={76}
             increaseViewportBy={{ top: 300, bottom: 300 }}
             endReached={() => { if (hasNextPage && !isFetchingNextPage) fetchNextPage(); }}
             components={{ Footer: () => (isFetchingNextPage ? <div className="py-3 text-center text-xs font-semibold text-[var(--text-tertiary)]">Loading more…</div> : null) }}
-            itemContent={(index, { item, batch, batchIndex }) => {
+            itemContent={(index, row) => (
+              <div className={twoColumns ? 'grid grid-cols-2 [&>*:first-child]:border-r [&>*:first-child]:border-r-[var(--border-medium)]' : ''}>
+              {row.map(({ item, batch, batchIndex }) => {
               const batchNum = batch ? String(batch.batch_number || batchIndex + 1).padStart(2, '0') : null;
               const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
               const stockStore = batch ? Number(batch.stock_store ?? 0) : Number(item.stock_store ?? 0);
@@ -753,7 +759,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               const lowStore = isLowStore(item);
               const lowWarehouse = isLowWarehouse(item);
               return (
-                <div className="flex items-start justify-between gap-3 px-3.5 py-3 border-b border-b-[var(--border-medium)]">
+                <div key={`${item.id}-${batchNum ?? 'single'}`} className="flex items-start justify-between gap-3 px-3.5 py-3 border-b border-b-[var(--border-medium)]">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-snug break-words text-[var(--text-primary)]">{item.name}</p>
                     <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
@@ -771,7 +777,9 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   </div>
                 </div>
               );
-            }}
+              })}
+              </div>
+            )}
           />
         ) : (
           <TableVirtuoso
@@ -823,7 +831,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
       {lowStockModal.isOpen && createPortal(
         <div
-          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] animate-fade-in"
+          className="fixed inset-0 flex items-center justify-center z-(--z-panel) p-0 md:p-8 bg-[var(--overlay-bg)] animate-fade-in"
           onClick={() => setLowStockModal({ isOpen: false, type: null })}
           role="presentation"
         >
@@ -833,10 +841,10 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             role="dialog"
             aria-modal="true"
             aria-labelledby="low-stock-modal-title"
-            className="outline-none w-full max-w-3xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto bg-[var(--bg-secondary)]"
+            className="outline-none w-full max-w-3xl flex flex-col max-md:max-w-none max-md:h-full max-md:border-0 md:h-[70vh] md:supports-[height:100dvh]:h-[70dvh] md:max-h-[620px] md:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto bg-[var(--bg-secondary)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
+            <div className="flex items-start justify-between gap-3 px-5 py-3.5 short:py-2 max-md:pt-[max(0.875rem,env(safe-area-inset-top))] shrink-0 border-b border-[var(--border-light)]">
               <h3 id="low-stock-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
                 {isWarehouseDisabled ? 'Low Stock Items' : (lowStockModal.type === 'store' ? 'Store Low Stock Items' : 'Warehouse Low Stock Items')}
               </h3>
@@ -844,11 +852,11 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             </div>
             
             {!isModalLoading && (modalItems?.length || 0) > 0 && (
-              <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 md:flex md:items-center gap-2 border-b border-[var(--border-light)]">
+              <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 items-center md:flex md:items-center gap-2 border-b border-[var(--border-light)]">
                 <select
                   value={activeLowCat}
                   onChange={(e) => { setLowCat(e.target.value); setLowSub(''); }}
-                  className="max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
+                  className={`${lowFiltersOpen ? '' : 'max-md:hidden'} max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate`}
                   style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   aria-label="Filter low stock by category"
                 >
@@ -861,7 +869,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   value={activeLowSub}
                   onChange={(e) => setLowSub(e.target.value)}
                   disabled={lowSubOptions.length === 0}
-                  className="max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
+                  className={`${lowFiltersOpen ? '' : 'max-md:hidden'} max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50`}
                   style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   aria-label="Filter low stock by sub-category"
                 >
@@ -877,15 +885,16 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   ]}
                   sort={lowSort.key ? lowSort : { key: 'qty', dir: 'asc' }}
                   onChange={setLowSort}
-                  className="col-span-2 w-full md:w-72"
+                  className={`${lowFiltersOpen ? '' : 'max-md:hidden'} col-span-2 w-full md:w-72`}
                 />
-                <span className="col-span-2 md:ml-auto text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                <span className="max-md:order-first md:ml-auto text-sm md:text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                   {filteredLowItems.length} {filteredLowItems.length === 1 ? 'item' : 'items'}
                 </span>
+                <FilterToggle className="max-md:order-first justify-self-end" open={lowFiltersOpen} onToggle={() => setLowFiltersOpen(v => !v)} count={(activeLowCat ? 1 : 0) + (activeLowSub ? 1 : 0)} />
               </div>
             )}
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3 modal-scroll">
+            <div className="flex-1 min-h-0 overflow-y-auto p-2.5 md:p-4 flex flex-col gap-3 modal-scroll">
               {isModalLoading ? (
                 <div className="flex justify-center items-center py-10"><PageLoader text="Loading…" /></div>
               ) : !modalItems?.length ? (
@@ -893,9 +902,9 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               ) : filteredLowItems.length === 0 ? (
                 <p className="text-center py-10 text-sm text-[var(--text-tertiary)]">No low stock in this category</p>
               ) : (
-                <div className="flex flex-col gap-3">
+                <div className="grid gap-2 md:gap-3 tablet:grid-cols-2">
                   {filteredLowItems.map(item => (
-                    <div key={item.id} className="p-3 border rounded-lg flex justify-between items-center shadow-sm border-[var(--border-light)] bg-[var(--bg-primary)]">
+                    <div key={item.id} className="p-3 border rounded-lg flex max-[379px]:flex-col max-[379px]:items-stretch justify-between items-center gap-3 shadow-sm border-[var(--border-light)] bg-[var(--bg-primary)]">
                       <div className="flex flex-col gap-1">
                         <span className="font-semibold text-sm leading-tight text-[var(--text-primary)]">{item.name}</span>
                         <span className="font-mono  text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start text-[var(--color-accent)]">#{item.barcode}</span>
@@ -903,7 +912,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                           <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-4 md:gap-6">
+                      <div className="flex items-center justify-around gap-3 md:gap-6">
                         <div className="flex flex-col items-center">
                           <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'Stock' : 'Store'}</span>
                           <span className={`text-lg font-bold ${lowStockModal.type === 'store' ? 'text-[var(--color-error)]' : 'text-[var(--text-primary)]'} tabular-nums`}>

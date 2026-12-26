@@ -2318,7 +2318,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         isUpdate={cart.some(i => i.is_screw || i.barcode === 'SCREWS')}
       />
 
-        <div className="flex flex-col flex-1 h-full min-h-0 shadow-sm print:hidden relative overflow-hidden [@media(max-height:500px)]:overflow-y-auto md:rounded-lg md:border border-[var(--border-light)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
+        <div className="flex flex-col flex-1 h-full min-h-0 shadow-sm print:hidden relative overflow-hidden squat:overflow-y-auto md:rounded-lg md:border border-[var(--border-light)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
           
           {/* Offline Banner */}
           {!isOnline && (
@@ -2330,11 +2330,11 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
           {/* Header Block */}
           {activeTab === 'checkout' && (pendingCarts.length > 0 || heldCarts.length > 0) && (
-          <div className="flex gap-1.5 p-2 bg-[var(--bg-tertiary)] border-b border-[var(--border-medium)] overflow-x-hidden md:overflow-x-auto whitespace-nowrap scrollbar-hide items-center">
+          <div className="flex gap-1.5 p-2 bg-[var(--bg-tertiary)] border-b border-[var(--border-medium)] overflow-x-auto shrink-0 whitespace-nowrap scrollbar-hide items-center">
             <button 
               type="button"
               onClick={() => handleRestoreCart('local')}
-              className="px-3 py-1.5 text-xs font-bold rounded-md transition-colors shrink-0"
+              className="px-3 py-1.5 max-md:h-11 short:h-9! text-xs font-bold rounded-md transition-colors shrink-0"
               style={{
                 backgroundColor: activeCartTab === 'local' ? 'var(--color-accent-solid)' : 'var(--bg-primary)',
                 color: activeCartTab === 'local' ? 'var(--text-on-solid)' : 'var(--text-secondary)',
@@ -2358,7 +2358,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   <button 
                     type="button"
                     onClick={() => handleRestoreCart(hc.id)}
-                    className="px-3 py-1.5 flex gap-2 items-center hover:opacity-90 focus:outline-none"
+                    className="px-3 py-1.5 max-md:h-11 short:h-9! flex gap-2 items-center hover:opacity-90 focus:outline-none"
                     title={`Switch to ${hc.name}`}
                   >
                     <span>{hc.name}</span>
@@ -2382,7 +2382,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   <button 
                     type="button"
                     onClick={() => handleRestoreCart(pc.id, pc.items)}
-                    className="px-3 py-1.5 flex gap-2 items-center hover:opacity-90 focus:outline-none"
+                    className="px-3 py-1.5 max-md:h-11 short:h-9! flex gap-2 items-center hover:opacity-90 focus:outline-none"
                     title={`Switch to ${pc.worker_name}'s Cart`}
                   >
                     <span>{pc.worker_name}'s Cart</span>
@@ -2394,14 +2394,14 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           </div>
         )}
 
-        <div className="p-3 md:p-4 shrink-0 flex flex-col md:flex-row justify-between gap-3 md:gap-4 border-b border-b-[var(--border-medium)] bg-[var(--bg-tertiary)]">
-          <div className="flex flex-col w-full md:w-auto flex-1 md:flex-none">
-            <h2 className="text-base md:text-2xl font-semibold leading-tight text-[var(--text-primary)]">
+        <div className="p-3 short:p-2 md:p-4 shrink-0 flex flex-col short:flex-row short:items-center md:flex-row justify-between gap-3 md:gap-4 border-b border-b-[var(--border-medium)] bg-[var(--bg-tertiary)]">
+          <div className="flex flex-col w-full min-w-0 md:w-auto flex-1 md:flex-none">
+            <h2 className="short:sr-only text-base md:text-2xl font-semibold leading-tight text-[var(--text-primary)]">
               {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move to Store' : 'Checkout'}
             </h2>
             
-            <div className="mt-2 md:mt-3 flex flex-wrap items-center gap-2.5">
-              <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full md:w-auto flex items-center gap-2 md:block">
+            <div className="mt-2 short:mt-0 md:mt-3 flex flex-wrap short:flex-nowrap items-center gap-2.5">
+              <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full short:flex-1 min-w-0 md:w-auto flex items-center gap-2 md:block">
                 <div className="flex items-center w-full md:w-80 lg:w-[26rem] h-11 md:h-10 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
                   <label htmlFor="manual-barcode" className="sr-only">Barcode</label>
                   <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full px-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
@@ -2423,7 +2423,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   </button>
                 )}
                 {showSuggestions && suggestions.length > 0 && (
-                  <ul className="absolute top-[100%] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--border-medium)] z-50 max-h-72 overflow-y-auto shadow-lg mt-1 rounded-md">
+                  <ul className="absolute top-[100%] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--border-medium)] z-50 max-h-72 short:max-h-52 overflow-y-auto shadow-lg mt-1 rounded-md">
                     {suggestions.map((item) => (
                       <li
                         key={item.barcode}
@@ -2450,7 +2450,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
               {/* Screws quick add beside search bar */}
               {activeTab === 'checkout' && (
-                <div className="flex items-center">
+                <div className="flex items-center shrink-0">
                   {cart.some(i => i.is_screw || i.barcode === 'SCREWS') ? (
                     <div 
                       className="flex items-center h-10 md:h-9 px-3 rounded-md border text-xs font-semibold uppercase tracking-wider gap-2 shadow-sm animate-fade-in bg-[var(--bg-input)] border-[var(--color-accent)] text-[var(--color-accent)]"
@@ -2496,9 +2496,9 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               )}
             </div>
           </div>
-          <div className="text-left md:text-right flex flex-row flex-wrap md:flex-col items-baseline md:items-stretch gap-x-3 md:gap-x-0 justify-end pt-2 md:pt-0 border-t border-[var(--border-light)] md:border-t-0 shrink-0">
-            <span className="text-xs uppercase font-semibold tracking-wider block md:mb-1 text-[var(--text-secondary)]">{activeTab === 'checkout' ? 'Total Price' : 'Total Units'}</span>
-            <span className="text-3xl md:text-5xl font-bold tabular-nums leading-none text-[var(--color-accent)]" aria-live="polite">
+          <div className="text-left md:text-right flex flex-row flex-wrap md:flex-col items-baseline md:items-stretch gap-x-3 md:gap-x-0 short:flex-col short:items-end justify-end pt-2 short:pt-0 md:pt-0 border-t short:border-t-0 border-[var(--border-light)] md:border-t-0 shrink-0">
+            <span className="text-xs uppercase font-semibold tracking-wider block short:sr-only md:mb-1 text-[var(--text-secondary)]">{activeTab === 'checkout' ? 'Total Price' : 'Total Units'}</span>
+            <span className="text-3xl short:text-2xl md:text-5xl font-bold tabular-nums leading-none text-[var(--color-accent)]" aria-live="polite">
               {activeTab === 'checkout' ? `₹${formatINR(cartTotal, 2)}` : cartUnits}
             </span>
             {activeTab === 'checkout' && cart.length > 0 && (
@@ -2553,7 +2553,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         {/* Mobile View for Checkout */}
         <div
           ref={mobileCartScrollRef}
-          className="md:hidden flex-1 min-h-0 overflow-y-auto [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible"
+          className="md:hidden flex-1 min-h-0 overflow-y-auto squat:flex-none squat:overflow-visible"
           style={{
             backgroundColor: 'var(--bg-secondary)',
             borderBottom: '1px solid var(--border-medium)',
@@ -2580,14 +2580,14 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         {/* Always reachable. Only on phones, and only while something is being typed, does it make
             room for the keyboard and the suggestions. */}
         {cart.length > 0 && !(isPhone && isInputFocused && manualBarcode.trim() !== '') && (
-          <div className="p-3 md:p-4 flex flex-row flex-wrap justify-between items-stretch sm:items-center gap-2 md:gap-3 shrink-0 bg-[var(--bg-tertiary)]">
+          <div className="p-3 short:p-1.5 md:p-4 squat:sticky squat:bottom-0 squat:z-10 squat:border-t squat:border-[var(--border-medium)] flex flex-row flex-wrap justify-between items-stretch sm:items-center gap-2 md:gap-3 shrink-0 bg-[var(--bg-tertiary)]">
             <div className="flex flex-none gap-2 md:gap-3">
               {activeCartTab.startsWith('held_') ? (
                 <button
                   type="button"
                   data-testid="bottom-cancel-held-cart"
                   onClick={() => handleCancelHeldCart(activeCartTab)}
-                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
+                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 short:h-10! sm:flex-none max-md:px-3' })}
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                   <span>Cancel Held Cart</span>
@@ -2603,7 +2603,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                     'Keep Cart',
                     true
                   )}
-                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
+                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 short:h-10! sm:flex-none max-md:px-3' })}
                 >
                   <span>Discard Cart</span>
                 </button>
@@ -2611,7 +2611,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                 <button
                   type="button"
                   onClick={() => showConfirm("Clear all items?", handleCancelSale, activeTab === 'checkout' ? 'Cancel Sale' : 'Clear Items', 'Clear', 'Cancel', true)}
-                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
+                  className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 short:h-10! sm:flex-none max-md:px-3' })}
                   title="Shortcut: F8"
                 >
                   <span className="max-[379px]:hidden">{activeTab === 'checkout' ? 'Cancel Sale' : 'Clear Items'}</span>
@@ -2621,7 +2621,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               {activeTab === 'checkout' && activeCartTab === 'local' && (
                 <button
                   onClick={handleHoldCart}
-                  className={buttonClass({ variant: 'secondary', size: 'lg', className: 'flex-1 sm:flex-none max-md:px-3' })}
+                  className={buttonClass({ variant: 'secondary', size: 'lg', className: 'flex-1 short:h-10! sm:flex-none max-md:px-3' })}
                   title="Shortcut: F7"
                 >
                   <span className="max-[379px]:hidden">Hold Cart</span>
@@ -2631,7 +2631,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             </div>
             <button
               onClick={() => activeTab === 'checkout' ? handleOpenCheckoutModal() : handleCompleteTransaction()}
-              className={buttonClass({ variant: 'primary', size: 'lg', className: 'flex-1 min-w-[7rem] max-[379px]:min-w-0 sm:flex-none sm:w-auto sm:min-w-[200px] text-lg max-md:px-3' })}
+              className={buttonClass({ variant: 'primary', size: 'lg', className: 'short:h-10! flex-1 min-w-[7rem] max-[379px]:min-w-0 sm:flex-none sm:w-auto sm:min-w-[200px] text-lg max-md:px-3' })}
               title={activeTab === 'checkout' ? 'Shortcut: F4 or Space' : 'Shortcut: F4'}
             >
               <span>{isCheckingOut ? 'Saving…' : 'Complete'}</span>

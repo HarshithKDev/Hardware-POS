@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from './AppContext';
 import { buttonClass } from './components/ui';
 
-import { Plus, SquarePen, Undo2 } from 'lucide-react';
+import { ChevronRight, Plus, SquarePen, Undo2 } from 'lucide-react';
 export default function InventoryRow({ 
   item, 
   viewType, 
@@ -19,7 +19,9 @@ export default function InventoryRow({
   onRestore, 
   isSelectionMode, 
   onOpenBatchDetails,
-  onLongPress 
+  onLongPress,
+  // Two cards side by side in one list row: each card draws its own frame and handles its own taps
+  asCard = false
 }) {
   const { isWarehouseDisabled } = useApp();
 
@@ -483,7 +485,7 @@ export default function InventoryRow({
     <>
         {/* MOBILE COMPACT CARD LAYOUT */}
         <td 
-          className={`md:hidden block p-2.5 sm:p-3 text-left w-full border-none select-none transition-all duration-150 ${
+          className={`md:hidden block p-3 text-left w-full select-none cursor-pointer transition-all duration-150 ${asCard ? 'min-w-0 rounded-lg border border-[var(--border-medium)] bg-[var(--bg-secondary)]' : 'border-none'} ${
             isSelected 
               ? 'bg-[var(--color-accent-solid)]/15 ring-2 ring-[var(--color-accent)] rounded-lg' 
               : isPressing 
@@ -521,6 +523,11 @@ export default function InventoryRow({
               didLongPressRef.current = false;
             }
           }}
+          onClick={() => {
+            // While selecting, a tap ticks the item (a single-column row does that itself)
+            if (!isSelectionMode) onOpenBatchDetails?.(item);
+            else if (asCard) onSelect(item.barcode);
+          }}
         >
           {/* Row 1: Barcode, Name, Category & Stock */}
           <div className="flex items-start justify-between gap-2">
@@ -535,20 +542,20 @@ export default function InventoryRow({
                   </span>
                 )}
               </div>
-              <div className="text-sm font-semibold text-[var(--text-primary)] leading-tight truncate mt-0.5" title={item.name}>
+              {/* The whole card opens the item; this button is what a keyboard or screen reader uses */}
+              <button type="button" className="block text-left text-sm font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words mt-0.5" title={item.name}>
                 {item.name}
+              </button>
+              <div className="text-xs text-[var(--text-tertiary)] mt-0.5">
+                {[item.category, item.sub_category].filter(Boolean).join(' › ')}{(item.category || item.sub_category) ? ' · ' : ''}
+                <span className="whitespace-nowrap">{activeBatches.length} {activeBatches.length === 1 ? 'batch' : 'batches'}</span>
               </div>
-              {(item.category || item.sub_category) && (
-                <div className="text-xs text-[var(--text-tertiary)] truncate mt-0.5">
-                  {item.category}{item.sub_category ? ` › ${item.sub_category}` : ''}
-                </div>
-              )}
             </div>
 
             {/* Right side: Stock KPI & Selection Checkbox */}
             <div className="flex items-center gap-2 shrink-0">
               <div className="text-right">
-                <div className="text-xs font-bold tabular-nums leading-none" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
+                <div className="text-base font-bold tabular-nums leading-none" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
                   {totalStore}
                   <span className="text-2xs font-normal text-[var(--text-secondary)] uppercase ml-0.5">
                     {displayUnit}
@@ -567,66 +574,24 @@ export default function InventoryRow({
                   onChange={() => onSelect(item.barcode)} 
                   onClick={e => e.stopPropagation()} 
                   aria-label={`Select ${item.name || item.barcode}`}
-                  className="w-4 h-4 rounded-md text-accent focus:ring-accent cursor-pointer" 
+                  className="w-5 h-5 rounded-md text-accent focus:ring-accent cursor-pointer" 
                 />
               )}
+              {!isSelectionMode && viewType === 'recycle' && (
+                <button
+                  type="button"
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={(e) => { e.stopPropagation(); onRestore?.(item.barcode); }}
+                  className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1' })}
+                  aria-label={`Restore ${item.name || item.barcode}`}
+                >
+                  <Undo2 className="w-3 h-3" aria-hidden="true" />
+                  <span>Restore</span>
+                </button>
+              )}
+              {!isSelectionMode && viewType !== 'recycle' && <ChevronRight className="w-4 h-4 text-[var(--text-tertiary)]" aria-hidden="true" />}
             </div>
-          </div>
-
-          {/* Row 2: Compact Action Buttons Bar */}
-          <div className="flex items-center justify-between gap-1.5 mt-2 pt-2 border-t border-[var(--border-light)]">
-            <button
-              type="button"
-              onTouchStart={(e) => e.stopPropagation()}
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsHovered(false);
-                onOpenBatchDetails && onOpenBatchDetails(item);
-              }}
-              className="tap-area relative flex-1 py-1 px-2.5 text-2xs font-bold rounded-md cursor-pointer transition-all flex items-center justify-center gap-1.5 hover:brightness-110"
-              style={{
-                backgroundColor: 'var(--bg-tertiary)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-medium)'
-              }}
-            >
-              <span>{activeBatches.length} {activeBatches.length === 1 ? 'Batch' : 'Batches'}</span>
-              <SquarePen className="w-3 h-3" aria-hidden="true" />
-            </button>
-
-            {viewType === 'recycle' ? (
-              <button 
-                type="button"
-                onTouchStart={(e) => e.stopPropagation()}
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRestore && onRestore(item.barcode);
-                }}
-                className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1' })}
-                title="Restore Item"
-              >
-                <Undo2 className="w-3 h-3" aria-hidden="true" />
-                <span>Restore</span>
-              </button>
-            ) : (
-              <button 
-                type="button"
-                onTouchStart={(e) => e.stopPropagation()}
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  window.dispatchEvent(new CustomEvent('openCreateBatchModal', { detail: item }));
-                }}
-                className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1' })}
-                title="Create New Batch"
-                aria-label={`Add batch for ${item.name || item.barcode}`}
-              >
-                <Plus className="w-3.5 h-3.5 text-[var(--color-accent)]" aria-hidden="true" />
-                <span>Batch</span>
-              </button>
-            )}
           </div>
         </td>
 

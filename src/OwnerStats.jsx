@@ -21,7 +21,7 @@ import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
 import { billPaymentSplit } from './services/dayClosing';
 import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
-import { buttonClass, useSort, SortTh, SortControl, ModalCloseButton } from './components/ui';
+import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButton } from './components/ui';
 import { isMissingFunctionError } from './services/posRpc';
 import {
   billPoints, lineFigures, isScrewItem, resolveSelection, hourlyBuckets, dailyBuckets, compactINR,
@@ -352,7 +352,7 @@ function TopProductsList({ products }) {
           <li key={p.name} className="py-1.5 sm:py-2 flex justify-between items-center hover:bg-[var(--bg-hover)] px-1 rounded-md transition-colors">
             <div className="flex items-center gap-2.5 overflow-hidden pr-2 min-w-0">
               <span className="text-xs font-semibold w-5 shrink-0 text-right text-[var(--text-tertiary)]">{idx + 1}.</span>
-              <span className="text-xs sm:text-sm font-medium truncate text-[var(--text-primary)]" title={p.name}>{p.name}</span>
+              <span className="text-xs sm:text-sm font-medium max-md:line-clamp-2 md:truncate text-[var(--text-primary)]" title={p.name}>{p.name}</span>
             </div>
             <span className="text-xs sm:text-sm font-bold shrink-0 tabular-nums ml-2 text-[var(--color-success)]">
               <AnimatedNumber valueStr={`₹${formatINR(p.profit, 0)}`} duration={250} />
@@ -620,7 +620,7 @@ function DashboardDateFilter({
                 role="tab"
                 aria-selected={activeTab === t.key}
                 onClick={() => setActiveTab(t.key)}
-                className="tap-area relative py-1.5 px-2 rounded-md transition-all cursor-pointer text-center"
+                className="tap-area relative py-1.5 max-md:h-10 px-2 rounded-md transition-all cursor-pointer text-center"
                 style={{
                   backgroundColor: activeTab === t.key ? 'var(--color-accent-solid)' : 'transparent',
                   color: activeTab === t.key ? 'var(--text-on-solid)' : 'var(--text-secondary)',
@@ -642,7 +642,7 @@ function DashboardDateFilter({
                   <button
                     type="button"
                     onClick={prevMonth}
-                    className="p-1 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="p-1 max-md:w-11 max-md:h-11 flex items-center justify-center rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     title="Previous month"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -651,7 +651,7 @@ function DashboardDateFilter({
                     type="button"
                     onClick={nextMonth}
                     disabled={isCurrentOrFutureMonth}
-                    className={`p-1 rounded-md transition-colors ${
+                    className={`p-1 max-md:w-11 max-md:h-11 flex items-center justify-center rounded-md transition-colors ${
                       isCurrentOrFutureMonth
                         ? 'opacity-20 cursor-not-allowed text-[var(--text-tertiary)]'
                         : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'
@@ -673,7 +673,7 @@ function DashboardDateFilter({
               </div>
 
               {/* Calendar Days Grid */}
-              <div className="grid grid-cols-7 gap-y-1">
+              <div className="grid grid-cols-7 md:gap-y-1">
                 {calendarDays.map((item, idx) => {
                   const { day, dateIso, isCurrentMonth } = item;
                   const isToday = dateIso === todayIso;
@@ -720,7 +720,7 @@ function DashboardDateFilter({
                       type="button"
                       disabled={isFuture}
                       onClick={() => !isFuture && handleDayClick(dateIso)}
-                      className={`h-7 sm:h-8 text-xs font-semibold flex items-center justify-center transition-colors relative ${borderRadius} ${
+                      className={`h-11 short:h-9 md:h-8 text-sm md:text-xs font-semibold flex items-center justify-center transition-colors relative ${borderRadius} ${
                         isFuture
                           ? 'cursor-not-allowed opacity-20 select-none'
                           : `cursor-pointer ${!isSelected && !isInRange ? 'hover:bg-[var(--bg-tertiary)]' : ''}`
@@ -1215,6 +1215,7 @@ export default function OwnerStats({ isActive }) {
 
   // Stock lists (low stock, dead stock): narrow down by category / sub-category
   const [stockCat, setStockCat] = useState('');
+  const [stockFiltersOpen, setStockFiltersOpen] = useState(false); // phones only: laptops always show them
   const [stockSub, setStockSub] = useState('');
   const stockListItems = isLowModal ? lowSource : invData?.deadStockItems;
   const stockCategories = useMemo(() => {
@@ -1413,7 +1414,7 @@ export default function OwnerStats({ isActive }) {
       {activeModal && batchHover && <BatchHoverCard {...batchHover} />}
       {activeModal && createPortal(
         <div
-          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] animate-fade-in"
+          className="fixed inset-0 flex items-center justify-center z-(--z-panel) p-0 md:p-8 bg-[var(--overlay-bg)] animate-fade-in"
           onClick={() => setActiveModal(null)}
           role="presentation"
         >
@@ -1423,10 +1424,10 @@ export default function OwnerStats({ isActive }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="stats-modal-title"
-            className="outline-none w-full max-w-4xl flex flex-col h-[85vh] supports-[height:100dvh]:h-[85dvh] sm:h-[70vh] sm:supports-[height:100dvh]:h-[70dvh] sm:max-h-[620px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto bg-[var(--bg-secondary)]"
+            className="outline-none w-full max-w-4xl flex flex-col max-md:max-w-none max-md:h-full max-md:border-0 md:h-[70vh] md:supports-[height:100dvh]:h-[70dvh] md:max-h-[620px] md:rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-light)] animate-scale-in sm:my-auto bg-[var(--bg-secondary)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
+            <div className="flex items-start justify-between gap-3 px-5 py-3.5 short:py-2 max-md:pt-[max(0.875rem,env(safe-area-inset-top))] shrink-0 border-b border-[var(--border-light)]">
               <div className="min-w-0">
                 <h3 id="stats-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
                   {activeModal === 'profit' && 'Profit & Sales Breakdown'}
@@ -1462,9 +1463,10 @@ export default function OwnerStats({ isActive }) {
                   </div>
                   <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll">
                     {/* MOBILE PROFIT CARD LIST */}
-                    <div className="block md:hidden divide-y divide-[var(--border-medium)] p-2.5 space-y-2">
+                    <div className="max-md:grid tablet:grid-cols-2 tablet:[&>*:only-child]:col-span-2 gap-2 md:hidden p-2.5">
                       {tfSalesDetails.length > 1 && (
                         <SortControl
+                          className="tablet:col-span-2"
                           options={PROFIT_SORT_OPTIONS}
                           sort={profitSort}
                           onChange={setProfitSort}
@@ -1560,11 +1562,11 @@ export default function OwnerStats({ isActive }) {
                 const current = sortState.key ? sortState : defaultSort;
                 const shown = isDead ? filteredDeadStock : filteredLowStock;
                 return (
-                <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 md:flex md:items-center gap-2 border-b border-[var(--border-medium)]">
+                <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 items-center md:flex md:items-center gap-2 border-b border-[var(--border-medium)]">
                   <select
                     value={activeStockCat}
                     onChange={(e) => { setStockCat(e.target.value); setStockSub(''); }}
-                    className="max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
+                    className={`${stockFiltersOpen ? '' : 'max-md:hidden'} max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate`}
                     style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                     aria-label={`Filter ${listName} by category`}
                   >
@@ -1577,7 +1579,7 @@ export default function OwnerStats({ isActive }) {
                     value={activeStockSub}
                     onChange={(e) => setStockSub(e.target.value)}
                     disabled={stockSubOptions.length === 0}
-                    className="max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
+                    className={`${stockFiltersOpen ? '' : 'max-md:hidden'} max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50`}
                     style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                     aria-label={`Filter ${listName} by sub-category`}
                   >
@@ -1589,11 +1591,12 @@ export default function OwnerStats({ isActive }) {
                     sort={current}
                     onChange={setSortState}
                     label="Sort"
-                    className="col-span-2 w-full md:w-80"
+                    className={`${stockFiltersOpen ? '' : 'max-md:hidden'} col-span-2 w-full md:w-80`}
                   />
-                  <span className="col-span-2 md:ml-auto text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                  <span className="max-md:order-first md:ml-auto text-sm md:text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                     {shown.length} {shown.length === 1 ? 'item' : 'items'}{isDead ? ` • ₹${formatINR(filteredDeadValue, 2)}` : ''}
                   </span>
+                  <FilterToggle className="max-md:order-first justify-self-end" open={stockFiltersOpen} onToggle={() => setStockFiltersOpen(v => !v)} count={(activeStockCat ? 1 : 0) + (activeStockSub ? 1 : 0)} />
                 </div>
                 );
               })()}
@@ -1601,7 +1604,7 @@ export default function OwnerStats({ isActive }) {
               {(activeModal === 'low-store' || activeModal === 'low-warehouse' || activeModal === 'dead-stock') && (
                 <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll" onScroll={() => batchHover && setBatchHover(null)}>
                   {/* MOBILE STOCK CARD VIEW */}
-                  <div className="block md:hidden divide-y divide-[var(--border-medium)] p-2.5 space-y-2">
+                  <div className="max-md:grid tablet:grid-cols-2 tablet:[&>*:only-child]:col-span-2 gap-2 md:hidden p-2.5">
                     {activeModal === 'low-store' && lowStoreItems.length === 0 && (
                       <div className="h-48 flex items-center justify-center text-sm font-semibold text-[var(--color-success)]">
                         Nothing in low stock.

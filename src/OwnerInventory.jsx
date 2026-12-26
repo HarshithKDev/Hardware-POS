@@ -15,7 +15,7 @@ import { STALE_TIME_5MIN } from './constants';
 import InventoryRow from './InventoryRow';
 import BatchDetailsModal from './BatchDetailsModal';
 import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle } from './components/ui';
-import { useMediaQuery } from './hooks/useMediaQuery';
+import { useMediaQuery, usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
 import { ClipboardList } from 'lucide-react';
 
 export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
@@ -486,6 +486,10 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
   };
 
   const items = inventoryData?.items || [];
+  // Tablets and phones held sideways: two cards per row, so each list row holds two items
+  const twoColumns = useTwoColumnCards();
+  const isPhone = usePhoneLayout();
+  const rows = twoColumns ? inPairs(items) : items;
 
   const tableComponents = useMemo(() => ({
     Table: (props) => (
@@ -509,6 +513,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
     )),
     TableRow: ({ item, context, ...props }) => {
       if (!item) return <tr {...props} />;
+      if (Array.isArray(item)) return <tr {...props} className="grid grid-cols-2 gap-2 pb-2" />;
       const isSelected = context?.selectedBarcodes?.includes(item.barcode);
       const isEdit = context?.isGlobalEditMode && isSelected && context?.viewType === 'warehouse';
       return (
@@ -707,12 +712,13 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
           <EmptyState message="No items found matching the search." icon="search" />
         ) : (
           <TableVirtuoso
-            data={items}
-            computeItemKey={(index, item) => item?.barcode || index}
+            key={twoColumns ? 'pairs' : 'single'}
+            data={rows}
+            computeItemKey={(index, row) => (Array.isArray(row) ? row[0]?.barcode : row?.barcode) || index}
             useWindowScroll={false}
             style={{ height: '100%', width: '100%' }}
             className="overflow-x-hidden"
-            defaultItemHeight={60}
+            defaultItemHeight={isPhone ? 84 : 60}
             increaseViewportBy={{ top: 300, bottom: 300 }}
             fixedHeaderContent={fixedHeaderContent}
             components={tableComponents}
@@ -724,8 +730,10 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
               viewType,
               toggleSelect
             }}
-            itemContent={(index, item) => (
+            itemContent={(index, row) => (Array.isArray(row) ? row : [row]).map(item => (
               <InventoryRow
+                key={item.barcode}
+                asCard={Array.isArray(row)}
                 item={item}
                 viewType={viewType}
                 categories={categories}
@@ -746,7 +754,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
                   }
                 }}
               />
-            )}
+            ))}
           />
         )}
       </div>
