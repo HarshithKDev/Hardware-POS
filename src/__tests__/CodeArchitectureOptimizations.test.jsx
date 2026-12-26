@@ -127,7 +127,7 @@ describe('4. Code Architecture & Performance Optimizations', () => {
           />
         );
 
-        expect(screen.getByText(/Cannot discount below minimum selling limit/)).toBeDefined();
+        expect(screen.getByText(/below the lowest allowed price/)).toBeDefined();
       });
     });
 

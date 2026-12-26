@@ -150,7 +150,7 @@ describe('Billable Accounts Enhancements', () => {
     expect(searchInput).toBeDefined();
 
     // Initially, no items are shown until search is performed
-    expect(screen.getByText('Type barcode or product name to find items')).toBeDefined();
+    expect(screen.getByText('Find a product to print labels for')).toBeDefined();
     expect(screen.getByText('Select a Product')).toBeDefined();
 
     // Type in search query to show items

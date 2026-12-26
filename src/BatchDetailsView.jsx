@@ -29,6 +29,9 @@ import {
   ChevronRight
 } from 'lucide-react';
 
+// Same colours as the Inventory list: red when there is none left, otherwise plain text
+const stockColor = (qty) => (Number(qty || 0) <= 0 ? 'var(--color-error)' : 'var(--text-primary)');
+
 export default function BatchDetailsView({
   barcode,
   initialItem,
@@ -539,7 +542,7 @@ export default function BatchDetailsView({
         changes.push(`Min Store: ${item.min_quantity_store ?? 0} -> ${parsedStore}`);
       }
       if (Number(item.min_quantity_warehouse ?? 0) !== parsedWhse) {
-        changes.push(`Min Whse: ${item.min_quantity_warehouse ?? 0} -> ${parsedWhse}`);
+        changes.push(`Min Warehouse: ${item.min_quantity_warehouse ?? 0} -> ${parsedWhse}`);
       }
 
       if (changes.length > 0) {
@@ -1100,7 +1103,7 @@ export default function BatchDetailsView({
                   <span
                     className={`px-1.5 py-0.5 text-xs rounded-full font-semibold ${
                       isActive
-                        ? 'bg-[var(--color-accent-bg)] text-[var(--color-accent)]'
+                        ? 'bg-[var(--bg-hover)] text-[var(--text-primary)]'
                         : 'bg-[var(--bg-hover)] text-[var(--text-tertiary)]'
                     }`}
                   >
@@ -1150,7 +1153,7 @@ export default function BatchDetailsView({
               <div className="flex flex-wrap items-center gap-3">
                   <div>
                     <span className="text-2xs font-semibold text-[var(--text-tertiary)] block">
-                      Active Batch ID
+                      Batch Number
                     </span>
                     <span className="font-mono text-base font-bold text-[var(--text-primary)]">
                       {item.barcode}-{String(activeBatch.batch_number || 1).padStart(2, '0')}
@@ -1313,7 +1316,7 @@ export default function BatchDetailsView({
                               onClick={() => {
                                 setBatchToDelete(activeBatch.batch_id);
                               }}
-                              className={buttonClass({ variant: 'danger-outline', size: 'sm' })}
+                              className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}
                               title="Delete batch and remove its stock"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1400,7 +1403,7 @@ export default function BatchDetailsView({
                     <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                       Warehouse Stock
                     </span>
-                    <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--color-accent)]">
+                    <span className="text-sm sm:text-base font-bold tabular-nums" style={{ color: stockColor(activeBatch.stock_warehouse) }}>
                       {activeBatch.stock_warehouse ?? 0}
                       <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">
                         {displayUnit}
@@ -1414,7 +1417,7 @@ export default function BatchDetailsView({
                   <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     {isWarehouseDisabled ? 'Current Stock' : 'Store Stock'}
                   </span>
-                  <span className="text-sm sm:text-base font-bold tabular-nums text-[var(--color-success)]">
+                  <span className="text-sm sm:text-base font-bold tabular-nums" style={{ color: stockColor(isWarehouseDisabled ? Number(activeBatch?.stock_store || 0) + Number(activeBatch?.stock_warehouse || 0) : activeBatch?.stock_store) }}>
                     {isWarehouseDisabled ? (Number(activeBatch?.stock_store || 0) + Number(activeBatch?.stock_warehouse || 0)) : (activeBatch?.stock_store ?? 0)}
                     <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">
                       {displayUnit}

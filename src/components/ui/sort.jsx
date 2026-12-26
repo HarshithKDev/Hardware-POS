@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
 
 const collator = new Intl.Collator('en-IN', { numeric: true, sensitivity: 'base' });
 
@@ -38,7 +39,7 @@ export function useSort(rows, accessors, initial = { key: null, dir: 'desc' }) {
 }
 
 /**
- * A table header cell that sorts its column when clicked. Shows ▲/▼ for the active column
+ * A table header cell that sorts its column when clicked. Shows an up/down arrow for the active column
  * and sets aria-sort for screen readers. Extra props (style, className) go on the <th>.
  */
 export function SortTh({ label, sortKey, sort, onSort, className = '', align = 'center', ...rest }) {
@@ -57,9 +58,11 @@ export function SortTh({ label, sortKey, sort, onSort, className = '', align = '
         title={`Sort by ${label}`}
       >
         <span>{label}</span>
-        <span aria-hidden="true" className={`text-2xs leading-none ${active ? 'text-[var(--color-accent)]' : 'opacity-40'}`}>
-          {dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : '↕'}
-        </span>
+        {dir === 'asc'
+          ? <ChevronUp className="w-4 h-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+          : dir === 'desc'
+            ? <ChevronDown className="w-4 h-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            : <ArrowUpDown className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />}
       </button>
     </th>
   );
@@ -97,18 +100,22 @@ export function SortControl({ options, sort, onChange, defaultLabel = null, labe
         {defaultLabel !== null && <option value="">{`${label}: ${defaultLabel}`}</option>}
         {options.map(o => <option key={o.key} value={o.key}>{`${label}: ${o.label}`}</option>)}
       </select>
-      <button
-        type="button"
-        onClick={() => key && onChange({ key, dir: dir === 'asc' ? 'desc' : 'asc' })}
-        disabled={!key}
-        className="shrink-0 h-11 md:h-10 px-3 inline-flex items-center gap-1.5 text-sm font-semibold rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-        style={fieldStyle}
-        aria-label={key ? `${dir === 'asc' ? 'Ascending' : 'Descending'} (${dirLabel}). Tap to reverse the order` : 'Choose what to sort by first'}
-        title={key ? 'Reverse the order' : undefined}
-      >
-        <span aria-hidden="true" className="text-[var(--color-accent)]">{dir === 'asc' ? '▲' : '▼'}</span>
-        <span className="whitespace-nowrap">{key ? dirLabel : 'Order'}</span>
-      </button>
+      {/* Nothing to reverse until something is picked, so the button only shows then */}
+      {key && (
+        <button
+          type="button"
+          onClick={() => onChange({ key, dir: dir === 'asc' ? 'desc' : 'asc' })}
+          className="shrink-0 h-11 md:h-10 px-3 inline-flex items-center gap-1.5 text-sm font-semibold rounded-md cursor-pointer"
+          style={fieldStyle}
+          aria-label={`${dir === 'asc' ? 'Ascending' : 'Descending'} (${dirLabel}). Tap to reverse the order`}
+          title="Reverse the order"
+        >
+          {dir === 'asc'
+            ? <ChevronUp className="w-4 h-4 text-[var(--color-accent)]" aria-hidden="true" />
+            : <ChevronDown className="w-4 h-4 text-[var(--color-accent)]" aria-hidden="true" />}
+          <span className="whitespace-nowrap">{dirLabel}</span>
+        </button>
+      )}
     </div>
   );
 }

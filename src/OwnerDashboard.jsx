@@ -184,12 +184,11 @@ export default function OwnerDashboard() {
               <PageTitleReset
                 title={isWarehouseDisabled ? 'Store Inventory' : 'Inventory'}
                 onReset={handleResetWarehouse}
-                className="mb-6"
+                className="mb-2 md:mb-6"
                 tooltip="Reset inventory filters, search, and tabs to default"
               />
               <div
-                className="flex items-center gap-1.5 mb-5 pb-1 border-b border-[var(--border-light)] overflow-x-auto hide-scrollbar sm:overflow-visible"
-                style={{ scrollbarWidth: 'none' }}
+                className={`max-sm:grid ${isWarehouseDisabled ? 'grid-cols-3' : 'grid-cols-4'} sm:flex items-center gap-1 sm:gap-1.5 mb-3 md:mb-5 pb-1 border-b border-[var(--border-light)]`}
                 role="tablist"
                 aria-label="Inventory tabs"
               >
@@ -207,7 +206,7 @@ export default function OwnerDashboard() {
                         setSelectedBatchBarcode(null);
                         setSearchParams({ wsub: key });
                       }}
-                      className={`px-3.5 sm:px-4 py-3.5 sm:py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-all rounded-lg sm:rounded-none relative shrink-0 cursor-pointer ${
+                      className={`px-1.5 sm:px-4 max-sm:min-h-11 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold leading-tight text-balance sm:whitespace-nowrap transition-all rounded-lg sm:rounded-none relative shrink-0 cursor-pointer ${
                         isActive
                           ? 'text-[var(--text-primary)] bg-[var(--bg-tertiary)] sm:bg-transparent font-bold'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] sm:hover:bg-transparent'
@@ -230,12 +229,12 @@ export default function OwnerDashboard() {
                 />
               )}
               {warehouseSubTab === 'receive' && (
-                <div className="flex-1 rounded-lg overflow-hidden border border-[var(--border-light)] bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
+                <div className="flex-1 rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
                   <WorkerBilling defaultTab="receive" hideNav={true} />
                 </div>
               )}
               {warehouseSubTab === 'transfer' && !isWarehouseDisabled && (
-                <div className="flex-1 rounded-lg overflow-hidden border border-[var(--border-light)] bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
+                <div className="flex-1 rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
                   <WorkerBilling defaultTab="transfer" hideNav={true} />
                 </div>
               )}
@@ -251,7 +250,7 @@ export default function OwnerDashboard() {
 
         {activeTab === 'checkout' && (
           <div className="flex flex-col flex-1 h-full min-h-0 animate-fade-in">
-            <div className="flex-1 rounded-lg overflow-hidden border border-[var(--border-light)] bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
+            <div className="flex-1 rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
               <WorkerBilling defaultTab="checkout" hideNav={true} />
             </div>
           </div>

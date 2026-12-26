@@ -6,6 +6,7 @@ import { Spinner } from '../../SharedUI';
  *  variant: primary (solid blue) | success (solid green) | danger (solid red)
  *           | warning (solid amber) | secondary (neutral outline) | ghost (no border)
  *           | danger-outline (red text, for destructive actions that open a confirm)
+ *           | quiet-danger (neutral, red only on hover/press: Delete / Remove repeated in every row)
  *  size:    sm = 32px (table/inline) · md = 40px (default) · lg = 48px (main counter actions)
  *  loading: shows a spinner, keeps the button width and disables it.
  */
@@ -17,6 +18,7 @@ const VARIANTS = {
   secondary: 'text-[var(--text-primary)] bg-transparent border border-[var(--border-medium)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)]',
   ghost: 'text-[var(--text-secondary)] bg-transparent border border-transparent hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
   'danger-outline': 'text-[var(--color-error)] bg-transparent border border-[var(--color-error)]/50 hover:bg-[var(--color-error-bg)]',
+  'quiet-danger': 'text-[var(--text-secondary)] bg-transparent border border-[var(--border-medium)] hover:text-[var(--color-error)] hover:border-[var(--color-error)]/50 hover:bg-[var(--color-error-bg)] active:text-[var(--color-error)]',
 };
 
 const SIZES = {

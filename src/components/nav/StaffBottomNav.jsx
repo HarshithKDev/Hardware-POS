@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LayoutDashboard, ShoppingCart, History, Receipt, Printer, Package, PackagePlus, ArrowLeftRight, Search, ScanLine, Menu } from 'lucide-react';
 import { Modal } from '../ui';
+import { splitStaffBar } from '../../services/staffRole';
 
 const ICONS = {
   dashboard: LayoutDashboard, checkout: ShoppingCart, sales: History, expenses: Receipt,
@@ -11,8 +12,6 @@ const SHORT = {
   dashboard: 'Dashboard', checkout: 'Checkout', sales: 'Sales', expenses: 'Expenses', 'print-barcode': 'Barcodes',
   'screw-boxes': 'Screw Boxes', receive: 'Receive', transfer: 'Move', lookup: 'Lookup', scanner: 'Scanner',
 };
-// What goes on the bar first when there are more screens than fit
-const PRIORITY = ['dashboard', 'checkout', 'sales', 'expenses', 'receive', 'transfer', 'lookup', 'scanner', 'print-barcode', 'screw-boxes'];
 
 /**
  * Phone-only bottom navigation for staff (desktop keeps the dashboard tiles and the
@@ -20,9 +19,10 @@ const PRIORITY = ['dashboard', 'checkout', 'sales', 'expenses', 'receive', 'tran
  */
 export default function StaffBottomNav({ tabs, activeTab, onSelect }) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const ordered = [...tabs].sort((a, b) => PRIORITY.indexOf(a.key) - PRIORITY.indexOf(b.key));
-  const onBar = ordered.length <= 5 ? ordered : ordered.slice(0, 4);
-  const inMore = ordered.length <= 5 ? [] : ordered.slice(4);
+  const split = splitStaffBar(tabs.map(t => t.key));
+  const byKey = (key) => tabs.find(t => t.key === key);
+  const onBar = split.onBar.map(byKey);
+  const inMore = split.inMore.map(byKey);
   const moreActive = inMore.some(t => t.key === activeTab);
 
   const item = (key, label, Icon, active, onClick) => (

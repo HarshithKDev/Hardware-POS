@@ -157,10 +157,12 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
   }
 
   return (
-    <div className="fixed top-[54px] md:top-[78px] lg:top-[86px] left-1/2 -translate-x-1/2 md:left-auto md:right-4 lg:right-6 md:translate-x-0 px-4 animate-fade-in-down print:hidden pointer-events-none w-full max-w-lg md:max-w-xl z-(--z-toast)">
+    // Over the middle of the top bar: clear of the search box, the bill total and the buttons
+    // at the bottom, and never behind a phone's keyboard
+    <div className="fixed top-1.5 md:top-2 left-1/2 -translate-x-1/2 px-2 animate-fade-in-down print:hidden pointer-events-none w-full max-w-lg z-(--z-toast)">
       <div 
         onClick={onClose}
-        className="flex items-start justify-between gap-3 px-5 py-4 rounded-lg shadow-2xl pointer-events-auto cursor-pointer overflow-hidden"
+        className="flex items-start justify-between gap-3 px-4 py-2.5 rounded-lg shadow-2xl pointer-events-auto cursor-pointer overflow-hidden"
         style={{ 
           backgroundColor: 'var(--bg-secondary)',
           border: `1px solid ${borderColorStyle}`,
@@ -169,12 +171,12 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
       >
         <div className="flex-1 min-w-0 text-left">
           {title && title !== 'Notice' && title !== 'Info' && (
-            <p className="text-sm font-semibold mb-1.5 flex items-center gap-1.5" style={{ color: titleColor }}>
+            <p className="text-sm font-semibold mb-0.5 flex items-center gap-1.5" style={{ color: titleColor }}>
               <span>{title}</span>
             </p>
           )}
           <p 
-            className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere] text-[var(--text-secondary)]"
+            className="text-xs sm:text-sm font-medium leading-snug whitespace-pre-line break-words [overflow-wrap:anywhere] text-[var(--text-secondary)]"
           >
             {message}
           </p>

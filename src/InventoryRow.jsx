@@ -274,9 +274,9 @@ export default function InventoryRow({
             <span
               className="text-2xs px-2 py-0.5 rounded-full font-semibold uppercase shrink-0"
               style={{
-                backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
-                color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
-                border: `1px solid ${item.is_cuttable ? 'var(--color-accent-border)' : 'var(--color-success-border)'}`
+                backgroundColor: 'var(--bg-tertiary)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--border-medium)'
               }}
             >
               {activeBatches.length} {activeBatches.length === 1 ? 'Batch' : 'Batches'}
@@ -329,7 +329,7 @@ export default function InventoryRow({
                         <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                           {!isWarehouseDisabled && (
                             <>
-                              Whse: <span className="font-semibold text-[var(--text-primary)]">{whseQty}</span>
+                              Warehouse: <span className="font-semibold text-[var(--text-primary)]">{whseQty}</span>
                               {' • '}
                             </>
                           )}
@@ -361,6 +361,19 @@ export default function InventoryRow({
 
   if (isGlobalEditMode && isSelected && viewType === 'warehouse') {
     const data = editData || item;
+    const categorySelect = (
+      <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+            <option value="">None</option>
+            {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+          </select>
+    );
+    const subcategorySelect = (
+      <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+            <option value="">None</option>
+            {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
+          </select>
+    );
+
     return (
       <>
         {/* MOBILE EDIT CARD LAYOUT */}
@@ -383,7 +396,7 @@ export default function InventoryRow({
                 </select>
               </div>
               <div>
-                <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Subcategory</label>
+                <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Sub-category</label>
                 <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
@@ -427,20 +440,18 @@ export default function InventoryRow({
         <td className="font-mono hidden md:table-cell p-3 text-sm font-semibold tracking-wider text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
         <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
           <input type="text" value={data.name || ''} onChange={e=>onEditChange(item.barcode, 'name', e.target.value)} className="h-8 px-2 w-full text-sm focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
+          <div className="xl:hidden mt-1 flex flex-col gap-1">
+            {categorySelect}
+            {subcategorySelect}
+          </div>
         </td>
         
-        <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
-          <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
-            <option value="">None</option>
-            {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
-          </select>
+        <td className="hidden xl:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
+          {categorySelect}
         </td>
 
-        <td className="hidden md:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
-          <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
-            <option value="">None</option>
-            {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
-          </select>
+        <td className="hidden xl:table-cell p-1" style={{ borderRight: '1px solid var(--border-medium)' }}>
+          {subcategorySelect}
         </td>
 
         <td 
@@ -545,7 +556,7 @@ export default function InventoryRow({
                 </div>
                 {!isWarehouseDisabled && (
                   <div className="text-xs tabular-nums mt-0.5" style={{ color: lowWhse ? 'var(--color-error)' : 'var(--text-tertiary)' }}>
-                    Whse: {totalWhse} {displayUnit}
+                    Warehouse: {totalWhse} {displayUnit}
                   </div>
                 )}
               </div>
@@ -575,9 +586,9 @@ export default function InventoryRow({
               }}
               className="tap-area relative flex-1 py-1 px-2.5 text-2xs font-bold rounded-md cursor-pointer transition-all flex items-center justify-center gap-1.5 hover:brightness-110"
               style={{
-                backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
-                color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
-                border: `1px solid ${item.is_cuttable ? 'var(--color-accent-border)' : 'var(--color-success-border)'}`
+                backgroundColor: 'var(--bg-tertiary)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--border-medium)'
               }}
             >
               <span>{activeBatches.length} {activeBatches.length === 1 ? 'Batch' : 'Batches'}</span>
@@ -625,18 +636,23 @@ export default function InventoryRow({
             <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-4 h-4 rounded-md text-accent focus:ring-accent" />
           </td>
         )}
-        <td className="font-mono hidden md:table-cell p-3 w-24 lg:w-28 text-sm font-semibold tracking-wider" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
-      <td className="hidden md:table-cell p-3 w-full min-w-[180px] text-sm font-medium" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+        <td className="font-mono hidden md:table-cell p-2 w-28 text-sm font-semibold tracking-wider" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>{item.barcode}</td>
+      <td className="hidden md:table-cell p-2 text-sm font-medium" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
         <div className="flex items-center justify-center gap-2 w-full min-h-[1.5rem] px-1">
           <span className="line-clamp-2 break-words text-center" title={item.name}>{item.name}</span>
           {item.is_loose_item && (
             <span className="shrink-0 px-2 py-0.5 text-2xs font-semibold uppercase rounded-full whitespace-nowrap bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">Loose</span>
           )}
         </div>
+        {(item.category || item.sub_category) && (
+          <div className="xl:hidden mt-0.5 text-xs font-normal text-[var(--text-tertiary)] truncate" title={[item.category, item.sub_category].filter(Boolean).join(' › ')}>
+            {[item.category, item.sub_category].filter(Boolean).join(' › ')}
+          </div>
+        )}
       </td>
-      <td className="hidden md:table-cell p-3 w-36 lg:w-48 text-sm whitespace-nowrap overflow-hidden text-ellipsis text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }} title={item.category || '-'}>{item.category || '-'}</td>
-      <td className="hidden md:table-cell p-3 w-32 lg:w-40 text-sm whitespace-nowrap overflow-hidden text-ellipsis text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }} title={item.sub_category || '-'}>{item.sub_category || '-'}</td>
-      <td className="hidden md:table-cell p-3 w-28 lg:w-32 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
+      <td className="hidden xl:table-cell p-2 w-36 text-sm break-words text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }} title={item.category || '-'}>{item.category || '-'}</td>
+      <td className="hidden xl:table-cell p-2 w-36 text-sm break-words text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }} title={item.sub_category || '-'}>{item.sub_category || '-'}</td>
+      <td className="hidden md:table-cell p-2 w-28 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
         <button
           type="button"
           onClick={(e) => {
@@ -648,9 +664,9 @@ export default function InventoryRow({
           onMouseLeave={handleMouseLeave}
           className="tap-area relative inline-flex px-2.5 py-1 text-2xs font-bold rounded-full whitespace-nowrap cursor-pointer transition-all shadow-sm items-center justify-center gap-1.5 w-[96px] h-[26px] hover:brightness-110"
           style={{
-            backgroundColor: item.is_cuttable ? 'var(--color-accent-bg)' : 'var(--color-success-bg)',
-            color: item.is_cuttable ? 'var(--color-accent)' : 'var(--color-success)',
-            border: `1px solid ${item.is_cuttable ? 'var(--color-accent-border)' : 'var(--color-success-border)'}`
+            backgroundColor: 'var(--bg-tertiary)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-medium)'
           }}
         >
           <span>{activeBatches.length} {activeBatches.length === 1 ? 'Batch' : 'Batches'}</span>
@@ -659,14 +675,14 @@ export default function InventoryRow({
       </td>
       {/* Pricing removed from parent row */}
       {!isWarehouseDisabled && (
-        <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowWhse ? 'var(--color-error)' : 'var(--text-primary)' }}>
+        <td className="hidden md:table-cell p-2 w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowWhse ? 'var(--color-error)' : 'var(--text-primary)' }}>
           {totalWhse} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
         </td>
       )}
-      <td className="hidden md:table-cell p-3 w-24 lg:w-28 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
+      <td className="hidden md:table-cell p-2 w-24 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
         {totalStore} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
       </td>
-      <td className="hidden md:table-cell p-3 w-28 lg:w-32 text-center">
+      <td className="hidden md:table-cell p-2 w-24 text-center">
         {viewType === 'recycle' ? (
           <button 
             onClick={(e) => {

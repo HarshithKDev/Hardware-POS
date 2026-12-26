@@ -16,6 +16,7 @@ import { isNetworkishError } from './services/roleGuard';
 import { useApp } from './AppContext';
 import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo, maxFinalAmount } from './utils';
 import { SCAN_TIMEOUT_MS } from './constants';
+import { usePhoneLayout } from './hooks/useMediaQuery';
 
 import { ScanLine, Check, Plus, Trash2, WifiOff, X } from 'lucide-react';
 import CartTable from './components/cart/CartTable';
@@ -179,6 +180,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
 
   const [isInputFocused, setIsInputFocused] = useState(false);
+  const isPhone = usePhoneLayout();
 
   // Phone checkout / receive / transfer: scan barcodes with the phone camera. The camera closes as soon as an item has
   // been added (one scan = one item); tap the camera button again to scan the next one.
@@ -1261,7 +1263,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       }
 
       if (checkoutModal.negotiatedTotal === '') {
-        setCheckoutModal(prev => ({ ...prev, error: "Please enter the Final Negotiated Amount. If there is no discount, enter the exact System Total." }));
+        setCheckoutModal(prev => ({ ...prev, error: "Please enter the Final Negotiated Amount. If there is no discount, enter the exact cart total." }));
         return;
       }
       
@@ -1269,7 +1271,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       const activeTotalCents = Math.round(activeTotal * 100);
 
       if (activeTotal > maxFinalAmount(calculateTotal())) {
-        setCheckoutModal(prev => ({ ...prev, error: `₹${formatINR(activeTotal, 2)} is more than the system total of ₹${formatINR(calculateTotal(), 2)}. Check the amount. To charge more, raise the item's price in the cart.` }));
+        setCheckoutModal(prev => ({ ...prev, error: `₹${formatINR(activeTotal, 2)} is more than the cart total of ₹${formatINR(calculateTotal(), 2)}. Check the amount. To charge more, raise the item's price in the cart.` }));
         return;
       }
 
@@ -2316,7 +2318,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         isUpdate={cart.some(i => i.is_screw || i.barcode === 'SCREWS')}
       />
 
-        <div className="flex flex-col flex-1 h-full min-h-0 shadow-sm print:hidden relative overflow-hidden [@media(max-height:500px)]:overflow-y-auto border border-[var(--border-medium)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
+        <div className="flex flex-col flex-1 h-full min-h-0 shadow-sm print:hidden relative overflow-hidden [@media(max-height:500px)]:overflow-y-auto md:rounded-lg md:border border-[var(--border-light)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
           
           {/* Offline Banner */}
           {!isOnline && (
@@ -2394,13 +2396,13 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
         <div className="p-3 md:p-4 shrink-0 flex flex-col md:flex-row justify-between gap-3 md:gap-4 border-b border-b-[var(--border-medium)] bg-[var(--bg-tertiary)]">
           <div className="flex flex-col w-full md:w-auto flex-1 md:flex-none">
-            <h2 className="hidden md:block text-2xl font-semibold text-[var(--text-primary)]">
+            <h2 className="text-base md:text-2xl font-semibold leading-tight text-[var(--text-primary)]">
               {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move to Store' : 'Checkout'}
             </h2>
             
-            <div className="md:mt-3 flex flex-wrap items-center gap-2.5">
+            <div className="mt-2 md:mt-3 flex flex-wrap items-center gap-2.5">
               <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full md:w-auto flex items-center gap-2 md:block">
-                <div className="flex items-center w-full md:w-72 h-11 md:h-9 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
+                <div className="flex items-center w-full md:w-80 lg:w-[26rem] h-11 md:h-10 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
                   <label htmlFor="manual-barcode" className="sr-only">Barcode</label>
                   <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full px-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
                   <button type="submit" aria-label="Add barcode" className="tap-area relative h-full px-3 text-sm font-semibold focus:outline-none transition-colors border-none rounded-none bg-transparent hover:bg-[var(--bg-hover)] focus:ring-0 focus:outline-none shrink-0" style={{ color: 'var(--color-accent)', outline: 'none', border: 'none' }}>Add</button>
@@ -2421,7 +2423,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                   </button>
                 )}
                 {showSuggestions && suggestions.length > 0 && (
-                  <ul className="absolute top-[100%] left-0 w-full md:w-64 bg-[var(--bg-secondary)] border border-[var(--border-medium)] z-50 max-h-60 overflow-y-auto shadow-lg mt-1 rounded-md">
+                  <ul className="absolute top-[100%] left-0 w-full bg-[var(--bg-secondary)] border border-[var(--border-medium)] z-50 max-h-72 overflow-y-auto shadow-lg mt-1 rounded-md">
                     {suggestions.map((item) => (
                       <li
                         key={item.barcode}
@@ -2438,7 +2440,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                           processScan(targetBarcode);
                         }}
                       >
-                        <span title={String(item.name ?? '')} className="truncate pr-2 font-medium text-[var(--text-primary)]">{item.name}</span>
+                        <span title={String(item.name ?? '')} className="line-clamp-2 break-words pr-3 font-medium text-[var(--text-primary)]">{item.name}</span>
                         <span className="font-mono text-xs  whitespace-nowrap self-center px-1.5 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--color-accent)]">#{item.barcode}</span>
                       </li>
                     ))}
@@ -2575,7 +2577,9 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           />
         </div>
 
-        {cart.length > 0 && !isInputFocused && (
+        {/* Always reachable. Only on phones, and only while something is being typed, does it make
+            room for the keyboard and the suggestions. */}
+        {cart.length > 0 && !(isPhone && isInputFocused && manualBarcode.trim() !== '') && (
           <div className="p-3 md:p-4 flex flex-row flex-wrap justify-between items-stretch sm:items-center gap-2 md:gap-3 shrink-0 bg-[var(--bg-tertiary)]">
             <div className="flex flex-none gap-2 md:gap-3">
               {activeCartTab.startsWith('held_') ? (

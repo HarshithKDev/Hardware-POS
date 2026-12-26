@@ -211,8 +211,8 @@ export default function WorkerPrintBarcode() {
             {!debouncedSearch.trim() ? (
               <div className="flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]">
                 <Search className="w-7 h-7 mb-2 opacity-30" />
-                <p className="text-xs font-semibold text-[var(--text-secondary)]">Search product directory</p>
-                <p className="text-xs mt-0.5">Type barcode or product name to find items</p>
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">Find a product to print labels for</p>
+                <p className="text-xs mt-0.5">Type its name or barcode above</p>
               </div>
             ) : isLoading && products.length === 0 ? (
               <div className="flex items-center justify-center h-32 text-xs text-[var(--text-secondary)]">

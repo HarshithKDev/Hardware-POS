@@ -250,6 +250,7 @@ export default function OwnerCatalog() {
             title="Add Items"
             onReset={handleResetCatalog}
             className="mb-2"
+            resetLabel="Clear form"
             tooltip="Clear the product form"
           />
           <p className="text-sm font-medium text-[var(--text-secondary)]">
@@ -258,11 +259,11 @@ export default function OwnerCatalog() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-0 md:p-6 rounded-lg md:shadow-sm flex flex-col flex-1 gap-4 md:bg-[var(--bg-secondary)] md:border md:border-[var(--border-medium)]">
+      <form onSubmit={handleSubmit} className="p-0 md:px-6 md:pt-6 rounded-lg md:shadow-sm flex flex-col flex-1 gap-4 md:bg-[var(--bg-secondary)] md:border md:border-[var(--border-medium)]">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="md:col-span-2 lg:col-span-4">
             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-name">Item Name</label>
-            <input id="item-name" type="text" autoFocus required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. 10mm Steel Rebar" className="w-full h-10 px-3 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
+            <input id="item-name" type="text" autoFocus required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. PVC Pipe 1 inch" className="w-full h-10 px-3 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
           </div>
 
           <div className="md:col-span-2 lg:col-span-4">
@@ -274,7 +275,7 @@ export default function OwnerCatalog() {
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="e.g. High-tensile corrosion-resistant steel rebar suitable for heavy construction…"
+              placeholder="e.g. ISI marked, 3 metre length, for water lines"
               className="w-full p-3 text-sm focus:outline-none rounded-md resize-none max-md:min-h-[104px]"
               style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
             />
@@ -395,8 +396,8 @@ export default function OwnerCatalog() {
         {/* Spacer to push the footer down if the screen is tall */}
         <div className="flex-1" />
 
-        {/* Phones: Save stays visible at the bottom while scrolling the form */}
-        <div className="flex justify-end items-center mt-auto pt-3 pb-3 md:pt-6 md:pb-0 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:bg-[var(--bg-secondary)] border-t border-t-[var(--border-light)]">
+        {/* Save stays visible at the bottom while scrolling the form */}
+        <div className="flex justify-end items-center mt-auto py-3 sticky bottom-0 z-10 bg-[var(--bg-secondary)] border-t border-t-[var(--border-light)]">
           <button
             type="submit"
             disabled={addItemMutation.isPending || !nextBarcode}

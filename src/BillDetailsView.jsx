@@ -89,7 +89,7 @@ export default function BillDetailsView({
           <button
             type="button"
             onClick={() => onProcessReturn(currentBill)}
-            className={buttonClass({ variant: 'danger-outline', size: 'sm' })}
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
             title="Process Return for this Bill"
           >
             <Undo2 className="w-4 h-4" />

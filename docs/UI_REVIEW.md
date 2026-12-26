@@ -195,3 +195,21 @@ per popup (each keeps its existing stacking order).
   94 screens/popups (owner, staff, login) in both themes: no text below 3:1 contrast, no
   dark patches in light mode, no light patches in dark mode. Printed receipts/labels stay
   black on white.
+
+**Clean-up after the second review:**
+- Counter: Complete / Hold / Cancel no longer disappear while the search box is active (on phones
+  they give way only while something is being typed). The lowest allowed price in the payment window
+  is hidden (`***`) until pressed, because customers can see that screen. Customer name and phone come
+  after the payment method. Messages show over the top bar, small notes above the action buttons, so
+  neither covers the total, the search box or Complete.
+- Layers: `--z-modal` and `--z-toast` were set twice in `index.css` (the second, lower value won), so
+  the top bar stayed bright over pop-ups. Each layer is now set once; all pop-ups dim the page the same way.
+- Colour: one highlighted tile on the staff dashboard; red is for low/zero stock, errors and actions
+  that clear a bill. Delete / Remove / Return in rows are neutral (`quiet-danger` turns red on hover).
+- Inventory table: the item name gets all spare width. The virtual list's spacer row must span exactly
+  the number of columns, otherwise the browser reserves width for columns that don't exist.
+- Phones: filters and sorting open with a Filter button (`FilterToggle`); dashboard tiles leave out
+  screens already on the bottom bar; page titles on Checkout / Receive / Move; words under the top icons.
+- Words: "Billing Staff" / "Stock Staff" (saved account tags unchanged), "Sub-category" everywhere,
+  "Login Password", "Cart total", "No separate warehouse".
+- Expenses: date filter (the total follows it) and Delete in its own column.

@@ -11,8 +11,9 @@ import { escapeIlike, debounce, useSessionState, formatINR } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE, STALE_TIME_5MIN } from './constants';
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
+import { staffTabsForRole, splitStaffBar } from './services/staffRole';
 import { useDialogFocus } from './hooks/useDialogFocus';
-import { useSort, SortControl, SortTh, ModalCloseButton } from './components/ui';
+import { useSort, SortControl, SortTh, ModalCloseButton, FilterToggle } from './components/ui';
 
 import { ArrowLeftRight, Package, Printer, Receipt, ScanBarcode, Search, ShoppingCart, Undo2, Upload } from 'lucide-react';
 // Each product's own minimum (set in the catalogue), falling back to the shop-wide default,
@@ -70,9 +71,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           key: 'print-barcode',
           path: '/terminal/print-barcode',
           title: 'Print Barcodes',
-          bg: '#0E7490',
           icon: (
-            <Printer className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <Printer className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         }
       ].map((card, idx) => ({ ...card, shortcut: String(idx + 1) }));
@@ -84,9 +84,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         path: '/terminal/receive',
         title: 'Receive Stock',
         sub: isWarehouseDisabled ? 'Into store' : 'From wholesaler',
-        bg: '#2563EB',
         icon: (
-          <Upload className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+          <Upload className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
         )
       }
     ];
@@ -97,9 +96,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         path: '/terminal/transfer',
         title: 'Move to Store',
         sub: 'From warehouse',
-        bg: '#B45309',
         icon: (
-          <ArrowLeftRight className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+          <ArrowLeftRight className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
         )
       });
     }
@@ -110,45 +108,40 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           key: 'checkout',
           path: '/terminal/checkout',
           title: 'Checkout',
-          bg: '#047857',
           icon: (
-            <ShoppingCart className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <ShoppingCart className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         },
         {
           key: 'sales',
           path: '/terminal/sales',
           title: 'Sales & Returns',
-          bg: '#DC2626',
           icon: (
-            <Undo2 className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <Undo2 className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         },
         {
           key: 'print-barcode',
           path: '/terminal/print-barcode',
           title: 'Print Barcodes',
-          bg: '#0E7490',
           icon: (
-            <Printer className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <Printer className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         },
         {
           key: 'expenses',
           path: '/terminal/expenses',
           title: 'Expenses & Advances',
-          bg: '#BE123C',
           icon: (
-            <Receipt className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <Receipt className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         },
         {
           key: 'screw-boxes',
           path: '/terminal/screw-boxes',
           title: 'Screw Boxes',
-          bg: '#4338CA',
           icon: (
-            <Package className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <Package className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         }
       );
@@ -158,18 +151,16 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           key: 'lookup',
           path: '/terminal/lookup',
           title: 'Item Lookup',
-          bg: '#6D28D9',
           icon: (
-            <Search className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <Search className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         },
         {
           key: 'scanner',
           path: '/terminal/scanner',
           title: 'Floor Scanner',
-          bg: '#0E7490',
           icon: (
-            <ScanBarcode className="w-7 h-7 md:w-8 md:h-8 mb-1.5 md:mb-2" aria-hidden="true" />
+            <ScanBarcode className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         }
       );
@@ -519,6 +510,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   }, [queryClient]);
 
   const isPhone = usePhoneLayout();
+  // Phones: the dropdown filters and sorting open with the Filter button next to the search box
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const storeAlerts = lowStockCounts?.store || 0;
   const whseAlerts = lowStockCounts?.warehouse || 0;
 
@@ -584,11 +577,14 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
   const firstRowCount = boxCount <= 5 ? boxCount : Math.ceil(boxCount / 2);
   const secondRowCount = boxCount - firstRowCount;
   const boxSpan = (index) => (index < firstRowCount ? 60 / firstRowCount : 60 / secondRowCount);
-  // Low-stock boxes: full width below the tiles on phones/tablets, part of the rows on laptops
-  const alertSpanClass = isWarehouseDisabled
-    ? 'col-span-full lg:col-span-(--span)'
-    // Supervisor: one tile on top, the two low-stock boxes side by side below it
-    : (isSupervisor ? 'col-span-1 lg:col-span-(--span)' : 'col-span-1 sm:col-span-full lg:col-span-(--span)');
+  // The one tile that stands out: billing for cashiers, receiving stock for stock staff
+  const mainTile = isBillable && !isSupervisor ? 'checkout' : isSupervisor ? null : 'receive';
+  // Phones: screens already on the bottom bar are not repeated as tiles, so the stock list starts higher up
+  const barKeys = splitStaffBar(staffTabsForRole(isSupervisor ? 'supervisor' : isBillable ? 'billable' : 'helper', { isWarehouseDisabled })).onBar;
+  const phoneTileCount = actionCards.filter(c => !barKeys.includes(c.key)).length;
+  const oneAlert = isWarehouseDisabled;
+  const alertSpanClass = `lg:col-span-(--span) ${oneAlert ? 'col-span-full' : phoneTileCount === 4 ? 'col-span-2' : 'col-span-1'}`;
+  const activeFilters = (selectedCategory !== 'ALL' ? 1 : 0) + (selectedSubcategory !== 'ALL' ? 1 : 0);
 
   const headStyle = { backgroundColor: 'var(--bg-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' };
   const fixedHeaderContent = useCallback(() => (
@@ -618,47 +614,45 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       
       {/* Action tiles + low-stock box(es). Laptop/desktop: one or two rows that each fill the
           full width (e.g. 7 boxes = 4 on top, 3 below). Phones/tablets keep the simple grid. */}
-      <div className={`grid gap-2.5 md:gap-4 mb-3 md:mb-4 lg:grid-cols-[repeat(60,minmax(0,1fr))] ${
-        isSupervisor
-          ? 'grid-cols-2'
-          : isBillable 
-          ? 'grid-cols-2 sm:grid-cols-3'
-          : (isWarehouseDisabled ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')
+      <div className={`grid gap-2 md:gap-3 mb-3 md:mb-4 lg:grid-cols-[repeat(60,minmax(0,1fr))] ${
+        phoneTileCount === 4 ? 'grid-cols-4' : phoneTileCount === 3 ? 'grid-cols-3' : 'grid-cols-2'
       }`}>
         {actionCards.map((card, idx) => (
           <button 
             key={card.key}
             onClick={() => navigate(card.path)}
-            className={`${isSupervisor ? 'col-span-full ' : ''}lg:col-span-(--span) p-3 md:p-4 lg:p-5 rounded-lg flex flex-col items-center justify-center text-center transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:translate-y-0 active:brightness-95 shadow-md relative group cursor-pointer`}
-            style={{ backgroundColor: card.bg, color: 'white', '--span': boxSpan(idx) }}
+            className={`${barKeys.includes(card.key) ? 'max-md:hidden ' : ''}lg:col-span-(--span) px-1.5 py-2.5 md:p-3 rounded-lg border flex flex-col items-center justify-center text-center transition-colors cursor-pointer ${card.key === mainTile
+              ? 'bg-[var(--color-accent-solid)] hover:bg-[var(--color-accent-solid-hover)] border-transparent text-white'
+              : 'bg-[var(--bg-tertiary)] hover:bg-[var(--bg-hover)] border-[var(--border-medium)] hover:border-[var(--border-heavy)] text-[var(--text-primary)] [&>svg]:text-[var(--color-accent)]'}`}
+            style={{ '--span': boxSpan(idx) }}
           >
             {card.icon}
-            <span className="font-bold text-xs md:text-sm lg:text-base leading-tight text-balance">
+            <span className="font-semibold text-xs md:text-sm leading-tight text-balance">
               {card.title}
             </span>
             {card.sub && (
-              <span className="mt-0.5 text-2xs md:text-xs font-medium leading-tight opacity-85">{card.sub}</span>
+              <span className="mt-0.5 max-md:hidden text-xs font-medium leading-tight opacity-85">{card.sub}</span>
             )}
           </button>
         ))}
         <button onClick={() => openLowStock('store')}
-          className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
+          className={`${alertSpanClass} p-2.5 md:p-3 rounded-lg border border-[var(--border-medium)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: storeAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-          <p className="text-2xs md:text-xs font-semibold uppercase tracking-wider mb-1 ml-3 text-[var(--text-secondary)]">{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
-          <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
+          <p className="text-xs font-semibold mb-0.5 ml-2.5 text-[var(--text-secondary)]">{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
+          <p className="text-lg md:text-2xl font-semibold ml-2.5 leading-tight" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
         </button>
         {!isWarehouseDisabled && (
           <button onClick={() => openLowStock('warehouse')}
-            className={`${alertSpanClass} p-3 md:p-4 rounded-lg border border-[var(--border-light)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
+            className={`${alertSpanClass} p-2.5 md:p-3 rounded-lg border border-[var(--border-medium)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length + 1) }}>
             <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: whseAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-            <p className="text-2xs md:text-xs font-semibold mb-1 ml-3 text-[var(--text-secondary)]">Low Warehouse Stock</p>
-            <p className="text-xl md:text-2xl font-semibold ml-3" style={{ color: whseAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{whseAlerts} {whseAlerts === 1 ? 'Item' : 'Items'}</p>
+            <p className="text-xs font-semibold mb-0.5 ml-2.5 text-[var(--text-secondary)]">Warehouse Low Stock</p>
+            <p className="text-lg md:text-2xl font-semibold ml-2.5 leading-tight" style={{ color: whseAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{whseAlerts} {whseAlerts === 1 ? 'Item' : 'Items'}</p>
           </button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-3 mb-2.5 md:mb-3">
-        <div className="w-full relative flex items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 mb-2.5 md:mb-3">
+        <div className="w-full relative flex items-center gap-2 sm:max-md:col-span-2">
           <input 
             id="dashboard-inventory-search"
             type="text" 
@@ -669,17 +663,18 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               setInventorySearch(e.target.value);
               debouncedSetSearch(e.target.value);
             }}
-            className="w-full h-10 px-2.5 sm:px-3 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg leading-normal"
+            className="flex-1 min-w-0 h-11 md:h-10 px-3 text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg leading-normal"
             style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           />
+          <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen(v => !v)} count={activeFilters} />
         </div>
 
-        <div className="w-full">
+        <div className={`w-full ${filtersOpen ? '' : 'max-md:hidden'}`}>
           <select
             value={selectedCategory}
             onChange={(e) => handleCategoryChange(e.target.value)}
             aria-label="Filter by category"
-            className="w-full h-10 pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate"
+            className="w-full h-11 md:h-10 pl-3 pr-8 text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate"
             style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           >
             <option value="ALL" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>All Categories</option>
@@ -691,17 +686,17 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           </select>
         </div>
 
-        <div className="w-full">
+        <div className={`w-full ${filtersOpen ? '' : 'max-md:hidden'}`}>
           <select
             value={selectedSubcategory}
             onChange={(e) => setSelectedSubcategory(e.target.value)}
             aria-label="Filter by sub-category"
             disabled={availableSubcategories.length === 0}
-            className="w-full h-10 pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-xs sm:text-xs md:text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate disabled:opacity-50"
+            className="w-full h-11 md:h-10 pl-3 pr-8 text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg cursor-pointer font-medium leading-normal truncate disabled:opacity-50"
             style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
           >
             <option value="ALL" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
-              {availableSubcategories.length === 0 && selectedCategory !== 'ALL' ? (isPhone ? 'No Sub Cat' : 'No Sub-Categories') : (isPhone ? 'All Sub Cat' : 'All Sub-Categories')}
+              {availableSubcategories.length === 0 && selectedCategory !== 'ALL' ? 'No Sub-categories' : 'All Sub-categories'}
             </option>
             {availableSubcategories.map((sub) => (
               <option key={sub.name} value={sub.name} style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
@@ -713,7 +708,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       </div>
 
       {/* Phones: the list has no column headers to tap, so the order is picked here */}
-      {isPhone && (
+      {isPhone && filtersOpen && (
         <SortControl
           className="mb-2.5"
           options={[
@@ -771,7 +766,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                     <p className="text-lg font-bold leading-none tabular-nums" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>{stockStore}</p>
                     <p className="mt-1 text-xs text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'in stock' : 'store'}</p>
                     {!isWarehouseDisabled && (
-                      <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} whse</p>
+                      <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} warehouse</p>
                     )}
                   </div>
                 </div>
@@ -828,7 +823,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
       {lowStockModal.isOpen && createPortal(
         <div
-          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] animate-fade-in"
           onClick={() => setLowStockModal({ isOpen: false, type: null })}
           role="presentation"
         >
@@ -843,7 +838,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           >
             <div className="flex items-start justify-between gap-3 px-5 py-3.5 shrink-0 border-b border-[var(--border-light)]">
               <h3 id="low-stock-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
-                {isWarehouseDisabled ? 'Low Stock Items' : (lowStockModal.type === 'store' ? 'Store Low Stock Items' : 'Low Warehouse Stock Items')}
+                {isWarehouseDisabled ? 'Low Stock Items' : (lowStockModal.type === 'store' ? 'Store Low Stock Items' : 'Warehouse Low Stock Items')}
               </h3>
               <ModalCloseButton onClick={() => setLowStockModal({ isOpen: false, type: null })} />
             </div>
@@ -853,7 +848,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                 <select
                   value={activeLowCat}
                   onChange={(e) => { setLowCat(e.target.value); setLowSub(''); }}
-                  className="w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
+                  className="max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
                   style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   aria-label="Filter low stock by category"
                 >
@@ -866,11 +861,11 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   value={activeLowSub}
                   onChange={(e) => setLowSub(e.target.value)}
                   disabled={lowSubOptions.length === 0}
-                  className="w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
+                  className="max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
                   style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                   aria-label="Filter low stock by sub-category"
                 >
-                  <option value="">All Sub Cat</option>
+                  <option value="">All Sub-categories</option>
                   {lowSubOptions.map(sc => <option key={sc} value={sc}>{sc}</option>)}
                 </select>
                 <SortControl

@@ -13,7 +13,7 @@ import { buttonClass, Modal, Button, Input, TableSkeleton } from './components/u
 
 const ROLE_BADGE_COLORS = {
   billable: { backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success)' },
-  helper: { backgroundColor: 'var(--color-error-bg)', color: 'var(--color-error)' },
+  helper: { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' },
   supervisor: { backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)' },
 };
 
@@ -38,12 +38,6 @@ export default function OwnerStaff() {
   const [showPromptModal, setShowPromptModal] = useState(false);
   const [promptPassword, setPromptPassword] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
-
-  const handleResetStaff = () => {
-    setNewStaffName('');
-    setNewStaffPassword('');
-    setNewStaffRole('billable');
-  };
 
   const shopId = localStorage.getItem('shop_id');
 
@@ -234,8 +228,6 @@ export default function OwnerStaff() {
     <div className="flex flex-col h-full gap-6 animate-fade-in w-full">
       <PageTitleReset
         title="Manage Staff"
-        onReset={handleResetStaff}
-        tooltip="Clear the staff form"
       />
 
       <div className={`${showAddForm ? 'p-4 bg-[var(--bg-secondary)]' : 'p-0 max-md:border-0 md:bg-[var(--bg-secondary)]'} md:p-6 rounded-lg flex-shrink-0 border border-[var(--border-light)]`}>
@@ -245,9 +237,9 @@ export default function OwnerStaff() {
           aria-expanded={showAddForm}
           className={buttonClass({ variant: showAddForm ? 'secondary' : 'primary', size: 'md', className: `md:hidden w-full ${showAddForm ? 'mb-4' : ''}` })}
         >
-          {showAddForm ? 'Close' : '+ Add New Cashier'}
+          {showAddForm ? 'Close' : '+ Add Staff Member'}
         </button>
-        <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold mb-4`} style={{ color: 'var(--text-secondary)' }}>Add New Cashier</h2>
+        <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold mb-4`} style={{ color: 'var(--text-secondary)' }}>Add Staff Member</h2>
         <form onSubmit={handleAddStaff} className={`${showAddForm ? '' : 'max-md:hidden'} flex flex-col md:flex-row gap-4 items-start md:items-end`}>
           <div className="w-full md:flex-1">
             <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-name">Full Name</label>
@@ -256,7 +248,7 @@ export default function OwnerStaff() {
               type="text"
               value={newStaffName}
               onChange={(e) => setNewStaffName(e.target.value)}
-              placeholder="e.g. John Doe"
+              placeholder="e.g. Ramesh Kumar"
               className="w-full h-10 px-3 text-sm focus:outline-none rounded-md"
               style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
             />
@@ -297,9 +289,9 @@ export default function OwnerStaff() {
                 className="w-full h-10 px-3 text-sm focus:outline-none rounded-md appearance-none cursor-pointer"
                 style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
               >
-                <option value="billable">Billable (billing counter)</option>
-                <option value="helper">Non-Billable (receive / move stock)</option>
-                <option value="supervisor">Supervisor (stock monitoring, no billing)</option>
+                <option value="billable">Billing Staff (bills at the counter)</option>
+                <option value="helper">Stock Staff (receive / move stock, no billing)</option>
+                <option value="supervisor">Supervisor (watches stock, no billing)</option>
               </select>
             </div>
           </div>
@@ -336,7 +328,7 @@ export default function OwnerStaff() {
               <button
                 onClick={() => handleRemove(staff.id, staff.name)}
                 disabled={removeStaffMutation.isPending}
-                className={buttonClass({ variant: 'danger-outline', size: 'sm', className: 'shrink-0' })}
+                className={buttonClass({ variant: 'quiet-danger', size: 'sm', className: 'shrink-0' })}
                 aria-label={`Remove ${staff.name}`}
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove
@@ -373,7 +365,7 @@ export default function OwnerStaff() {
                     type="button"
                     onClick={() => handleRemove(staff.id, staff.name)}
                     disabled={removeStaffMutation.isPending}
-                    className={buttonClass({ variant: 'danger-outline', size: 'sm' })}
+                    className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}
                     aria-label={`Remove ${staff.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove

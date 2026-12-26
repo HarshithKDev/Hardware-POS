@@ -1413,7 +1413,7 @@ export default function OwnerStats({ isActive }) {
       {activeModal && batchHover && <BatchHoverCard {...batchHover} />}
       {activeModal && createPortal(
         <div
-          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 flex items-end sm:items-center justify-center z-(--z-panel) p-0 sm:p-6 md:p-8 bg-[var(--overlay-bg)] animate-fade-in"
           onClick={() => setActiveModal(null)}
           role="presentation"
         >
@@ -1564,7 +1564,7 @@ export default function OwnerStats({ isActive }) {
                   <select
                     value={activeStockCat}
                     onChange={(e) => { setStockCat(e.target.value); setStockSub(''); }}
-                    className="w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
+                    className="max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
                     style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                     aria-label={`Filter ${listName} by category`}
                   >
@@ -1577,11 +1577,11 @@ export default function OwnerStats({ isActive }) {
                     value={activeStockSub}
                     onChange={(e) => setStockSub(e.target.value)}
                     disabled={stockSubOptions.length === 0}
-                    className="w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
+                    className="max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
                     style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
                     aria-label={`Filter ${listName} by sub-category`}
                   >
-                    <option value="">All Sub Cat</option>
+                    <option value="">All Sub-categories</option>
                     {stockSubOptions.map(sc => <option key={sc} value={sc}>{sc}</option>)}
                   </select>
                   <SortControl
@@ -1664,7 +1664,7 @@ export default function OwnerStats({ isActive }) {
                             <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
                           </div>
                           <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
-                            <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">Current Whse</span>
+                            <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">In Warehouse</span>
                             <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_warehouse} {item.unit || 'PCS'}</span>
                           </div>
                         </div>

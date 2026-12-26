@@ -11,6 +11,7 @@ import { RotateCcw } from 'lucide-react';
  * @param {string} [subtitle] - Optional subtitle text rendered underneath
  * @param {string} [className] - Optional custom CSS classes for the container
  * @param {string} [tag="h1"] - HTML heading tag ("h1" or "h2")
+ * @param {string} [resetLabel="Reset"] - Words on the button, where "Reset" is not what it does ("Clear form")
  * @param {string} [tooltip] - Custom tooltip text
  */
 export default function PageTitleReset({
@@ -20,6 +21,7 @@ export default function PageTitleReset({
   className = '',
   tag: HeadingTag = 'h1',
   tooltip = 'Reset this page to its default view',
+  resetLabel = 'Reset',
   extra
 }) {
   const [isRotating, setIsRotating] = useState(false);
@@ -34,7 +36,7 @@ export default function PageTitleReset({
   return (
     <div className={`flex flex-col ${className}`}>
       {/* Same row height on every page, so titles line up whether or not a button sits beside them */}
-      <div className="flex items-center gap-3 min-h-10">
+      <div className="flex items-center gap-2 min-h-10">
         {/* The title is plain text; resetting is done only with the visible Reset button */}
         <HeadingTag className="text-xl sm:text-2xl font-semibold m-0 leading-tight" style={{ color: 'var(--text-primary)' }}>
           {title}
@@ -44,11 +46,11 @@ export default function PageTitleReset({
             type="button"
             onClick={handleClick}
             title={tooltip}
-            aria-label="Reset filters"
-            className="tap-area relative inline-flex items-center gap-1.5 h-8 px-2 sm:px-2.5 rounded-md border border-[var(--border-light)] bg-transparent text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors"
+            aria-label={resetLabel === 'Reset' ? 'Reset filters' : resetLabel}
+            className="tap-area relative inline-flex items-center gap-1 h-8 px-1.5 rounded-md bg-transparent text-xs font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors"
           >
             <RotateCcw className={`w-3.5 h-3.5 transition-transform duration-300 ${isRotating ? '-rotate-180' : ''}`} aria-hidden="true" />
-            <span className="hidden sm:inline">Reset</span>
+            <span>{resetLabel}</span>
           </button>
         )}
         {extra}

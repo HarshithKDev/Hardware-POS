@@ -8,3 +8,4 @@ export { default as DateField, formatDayLabel } from './DateField';
 export { useSort, SortTh, SortControl } from './sort';
 export { TableSkeleton } from './Skeleton';
 export { default as PaymentBadge } from './PaymentBadge';
+export { default as FilterToggle } from './FilterToggle';

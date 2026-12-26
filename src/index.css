@@ -146,8 +146,6 @@
   --z-sticky: 10;
   --z-dropdown: 20;
   --z-navbar: 30;
-  --z-modal: 40;
-  --z-toast: 50;
   --focus-ring: 0 0 0 2px var(--linear-bg), 0 0 0 4px var(--linear-accent);
 
   --pos-receive-bg: rgba(34, 197, 94, 0.05);

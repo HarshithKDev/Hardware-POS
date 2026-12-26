@@ -601,8 +601,12 @@ describe('WorkerScanner Integration', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Complete Sale')).toBeInTheDocument();
-      expect(screen.getByText(/Min Allowed: ₹100\.00/i)).toBeInTheDocument();
+      // The customer can see this window: the lowest price stays hidden until the cashier presses it
+      expect(screen.getByText(/Lowest: \*\*\*/)).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Show the lowest allowed price' }));
+    expect(screen.getByText(/Lowest: ₹100\.00/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide the lowest allowed price' }));
 
     // Enter negotiated total: 50 (above screw price 20, but below minPossibleTotal 100)
     const negotiatedInput = screen.getByLabelText(/Final Negotiated Amount/i);
@@ -610,8 +614,8 @@ describe('WorkerScanner Integration', () => {
 
     // Warning must be displayed
     await waitFor(() => {
-      expect(screen.getByText(/Cannot discount below minimum selling limit/i)).toBeInTheDocument();
-      expect(screen.getByText(/Products cannot be sold below MSP/i)).toBeInTheDocument();
+      const warning = screen.getByText(/below the lowest allowed price/i);
+      expect(warning).not.toHaveTextContent('100');
     });
 
     // Complete Sale button must be disabled
