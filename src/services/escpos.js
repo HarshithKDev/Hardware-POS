@@ -163,8 +163,9 @@ export function buildEscPosReceipt(receiptData, shopSettings = {}, options = {})
   addBytes(0x1D, 0x21, 0x00); // Normal text
   addBytes(0x1B, 0x45, 0x00); // Bold OFF
 
-  const shopAddr = shopSettings?.shop_address?.replace('HIDDEN::', '') || '';
-  if (shopAddr) addText(shopAddr + '\n');
+  // "Show on Bill" switched off in Shop Settings is saved as a HIDDEN:: prefix
+  const shopAddr = shopSettings?.shop_address || '';
+  if (shopAddr && !shopAddr.startsWith('HIDDEN::')) addText(shopAddr + '\n');
   if (shopSettings?.phone) addText(`Tel: ${shopSettings.phone}\n`);
   if (shopSettings?.gstin) addText(`GSTIN: ${shopSettings.gstin}\n`);
 
