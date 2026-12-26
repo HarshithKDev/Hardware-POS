@@ -1,13 +1,7 @@
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
-import { LOOSE_KG_UNITS } from './services/billReceipt';
+import { formatGramRate, looseGrams } from './services/looseItems';
 import { formatDateTime as defaultFormatDateTime, formatINR } from './utils';
-
-const formatGramRate = (ratePerKg) => {
-  const perGram = Number(ratePerKg || 0) / 1000;
-  const threeDec = perGram.toFixed(3);
-  return threeDec.endsWith('0') ? perGram.toFixed(2) : threeDec;
-};
 
 /** Rupee amount without needless zeros: 1300 → "1,300", 33.33 → "33.33", 12.5 → "12.50". */
 export const receiptAmount = (n) => {
@@ -127,9 +121,10 @@ export default function ReceiptTemplate({ lastReceipt, shopSettings, formatDateT
         </thead>
         <tbody style={{ backgroundColor: 'transparent' }}>
           {(lastReceipt.items || []).map((item, i) => {
-            const isLooseKg = Boolean(item.is_loose_item && LOOSE_KG_UNITS.includes(String(item.unit || '').toUpperCase()));
+            const grams = looseGrams(item);
+            const isLooseKg = grams !== null;
             const displayQty = isLooseKg
-              ? `${item.grams !== undefined ? item.grams : Math.round(Number(item.quantity) * 1000)} g`
+              ? `${grams} g`
               : `${receiptQty(item.quantity)} ${String(item.unit || '').toLowerCase()}`.trim();
             const isScrew = Boolean(item.is_screw || item.barcode === 'SCREWS');
             const displayMrp = isScrew ? '-' : (isLooseKg ? `${formatGramRate(item.mrp)}/g` : receiptAmount(item.mrp));

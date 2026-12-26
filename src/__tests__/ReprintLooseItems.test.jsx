@@ -13,6 +13,7 @@ vi.mock('../services/db', () => ({
 
 import BillDetailsView from '../BillDetailsView';
 import ReceiptTemplate from '../ReceiptTemplate';
+import { buildEscPosReceipt } from '../services/escpos';
 import { findLooseBarcodes } from '../services/billReceipt';
 
 const line = (barcode, name, unit, quantity, price) => ({ id: barcode, barcode, name, unit, quantity, billable_quantity: quantity, price_at_sale: price, system_price: price });
@@ -41,6 +42,22 @@ describe('printing an old bill with loose items', () => {
       ],
     }} />);
     expect(again).toBe(first.container.querySelector('tbody').textContent);
+  });
+
+  it.each([32, 48])('direct thermal printing (%i characters) uses grams too, within the paper width', (charsPerLine) => {
+    const text = new TextDecoder().decode(new Uint8Array(buildEscPosReceipt({
+      id: '7', total: 1170, date: '2026-12-20T10:00:00Z', paymentMethod: 'CASH',
+      items: [
+        { barcode: 'nails', name: 'Nails', unit: 'KG', is_loose_item: true, grams: 12500, quantity: 12.5, finalRate: 85, lineTotal: 1062.5 },
+        { barcode: 'cement', name: 'Cement', unit: 'KG', quantity: 2, finalRate: 75, lineTotal: 150 },
+      ],
+    }, {}, { charsPerLine })));
+    const lines = text.split('\n');
+    const loose = lines.find(l => /12500 ?g/.test(l));
+    expect(loose).toContain('0.085/g');
+    expect(loose).toContain('1,062.50');
+    expect(loose.length).toBeLessThanOrEqual(charsPerLine);
+    expect(text).toMatch(/2 ?KG/);
   });
 
   it('an item that can no longer be found does not stop the print', async () => {

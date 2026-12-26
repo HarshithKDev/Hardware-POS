@@ -4,6 +4,7 @@
  * via WebSerial or WebUSB for instant (sub-100ms) printing, native paper cutting, and cash drawer kick pulses.
  */
 import { formatINR } from '../utils';
+import { formatGramRate, looseGrams } from './looseItems';
 
 
 // Global active port reference
@@ -210,18 +211,19 @@ export function buildEscPosReceipt(receiptData, shopSettings = {}, options = {})
     const qty = isScrew ? 1 : Number(item.quantity || 1);
     const unit = isScrew ? 'SET' : (item.unit || 'PCS');
     const rate = Number(item.finalRate || item.selling_price || item.price || 0);
+    const grams = isScrew ? null : looseGrams(item);
     const amt = isScrew && item.is_free ? 'FREE' : formatINR(Number(item.lineTotal || (qty * rate)), 2);
 
     if (charsPerLine === 48) {
       const namePart = itemName.slice(0, colFormat.name).padEnd(colFormat.name);
-      const qtyPart = isScrew ? '1 SET'.padStart(colFormat.qty) : `${qty}${unit}`.slice(0, colFormat.qty).padStart(colFormat.qty);
-      const ratePart = isScrew ? '—'.padStart(colFormat.rate) : rate.toFixed(1).padStart(colFormat.rate);
+      const qtyPart = isScrew ? '1 SET'.padStart(colFormat.qty) : (grams !== null ? `${grams}g` : `${qty}${unit}`).slice(0, colFormat.qty).padStart(colFormat.qty);
+      const ratePart = isScrew ? '—'.padStart(colFormat.rate) : (grams !== null ? `${formatGramRate(rate)}/g` : rate.toFixed(1)).padStart(colFormat.rate);
       const amtPart = amt.padStart(colFormat.amt);
       addText(`${namePart}${qtyPart}${ratePart}${amtPart}\n`);
     } else {
       // 58mm wrap: Print full item name on first line, then qty & amount on second line
       addText(`${itemName}\n`);
-      const qtyStr = isScrew ? `  1 SET` : `  ${qty} ${unit} @ ${rate.toFixed(2)}`;
+      const qtyStr = isScrew ? `  1 SET` : grams !== null ? `  ${grams} g @ ${formatGramRate(rate)}/g` : `  ${qty} ${unit} @ ${rate.toFixed(2)}`;
       const amtStr = isScrew && item.is_free ? amt : `Rs.${amt}`;
       const spaces = Math.max(1, charsPerLine - qtyStr.length - amtStr.length);
       addText(`${qtyStr}${' '.repeat(spaces)}${amtStr}\n`);
