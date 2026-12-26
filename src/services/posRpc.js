@@ -52,7 +52,15 @@ export async function processSaleAtomic(args) {
   // matches the older function on databases not yet updated.
   const freeAmount = Number(args.screwFreeAmount) || 0;
   if (freeAmount > 0) params.p_screw_free_amount = freeAmount;
+  // When a sale made offline really happened (20261226_offline_sale_time.sql), so it counts on
+  // that day and not on the day it was uploaded. Live sales leave it out.
+  if (args.soldAt) params.p_sold_at = args.soldAt;
   let { data, error } = await supabase.rpc('pos_process_sale', params);
+  if (args.soldAt && isMissingFunctionError(error, 'pos_process_sale')) {
+    // Database not updated yet: save the sale anyway, dated when it uploads (as before)
+    delete params.p_sold_at;
+    ({ data, error } = await supabase.rpc('pos_process_sale', params));
+  }
   if (freeAmount > 0 && isMissingFunctionError(error, 'pos_process_sale')) {
     // Database not updated yet: save the sale anyway, the free screws line is recorded at ₹0
     delete params.p_screw_free_amount;
@@ -83,6 +91,7 @@ export function saleArgsFromPayload(payload) {
     screwPrice: (payload.p_action === 'SALE' && screw) ? Number(screw.customPriceInput || screw.price || 0) : null,
     screwFreeAmount: (payload.p_action === 'SALE' && screw?.is_free) ? (Number(screw.screw_value) || 0) : null,
     clientRef: payload.client_ref || null,
+    soldAt: payload.queued_at || null, // only sales kept on the device have this
   };
 }
 

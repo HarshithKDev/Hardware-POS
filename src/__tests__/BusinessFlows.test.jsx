@@ -217,6 +217,70 @@ describe('Counter business flows (end to end)', () => {
   });
 });
 
+describe('Urgent checkout fixes', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    builders.length = 0;
+    localStorage.clear();
+    localStorage.setItem('shop_id', 'shop1');
+    vi.spyOn(AppContext, 'useApp').mockReturnValue({
+      showAlert: vi.fn(), showConfirm: vi.fn(), showToast: vi.fn(),
+      alertConfig: { isOpen: false }, confirmConfig: { isOpen: false },
+      userRole: 'worker', isWarehouseDisabled: false
+    });
+    db.getInventoryItemByBarcode.mockImplementation(async (bc) => structuredClone(bc === '1001' ? hinge : null));
+  });
+  afterEach(async () => {
+    await new Promise(r => setTimeout(r, 350));
+    localStorage.clear();
+  });
+
+  const openCheckoutWithHinge = async () => {
+    render(<Wrapper tab="checkout"><WorkerTerminal activeTab="checkout" shopSettings={{ id: 'shop1' }} cashierName="Raju" /></Wrapper>);
+    await scan('1001');
+    await waitFor(() => expect(screen.getAllByText('Door Hinge').length).toBeGreaterThan(0), { timeout: 5000 });
+    await pressF4UntilCheckoutOpens();
+  };
+
+  it('Wi-Fi up but internet down: the sale is kept on the device, not refused', async () => {
+    const { supabase } = await import('../supabaseClient');
+    const normal = supabase.from.getMockImplementation();
+    // exactly what the Supabase library returns for a lost connection
+    const lost = { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } };
+    supabase.from.mockImplementation((table) => {
+      const b = normal(table);
+      if (String(table).startsWith('inventory_batches')) b.then = (res, rej) => Promise.resolve(lost).then(res, rej);
+      return b;
+    });
+    try {
+      await openCheckoutWithHinge();
+      fireEvent.click(screen.getByText('Complete Sale'));
+      await waitFor(() => expect(db.queueOfflineTransaction).toHaveBeenCalledTimes(1), { timeout: 5000 });
+      expect(db.queueOfflineTransaction).toHaveBeenCalledWith(expect.objectContaining({ p_action: 'SALE', p_total_amount: 100, client_ref: expect.any(String) }));
+      expect(supabase.rpc).not.toHaveBeenCalledWith('pos_process_sale', expect.anything());
+    } finally {
+      supabase.from.mockImplementation(normal);
+    }
+  });
+
+  it('refuses a final amount far above the system total (typing mistake), allows rounding up', async () => {
+    const { supabase } = await import('../supabaseClient');
+    await openCheckoutWithHinge();
+    const amount = screen.getByLabelText(/Final Negotiated Amount/i);
+    fireEvent.change(amount, { target: { value: '1000' } });
+    expect(screen.getByText(/more than the system total/i)).toBeInTheDocument();
+    expect(screen.getByText('Complete Sale').closest('button')).toBeDisabled();
+    // The Enter shortcut does not go through the button: it must refuse too
+    fireEvent.keyDown(amount, { key: 'Enter' });
+    await new Promise(r => setTimeout(r, 100));
+    expect(supabase.rpc).not.toHaveBeenCalledWith('pos_process_sale', expect.anything());
+
+    fireEvent.change(amount, { target: { value: '100' } });
+    expect(screen.queryByText(/more than the system total/i)).toBeNull();
+    expect(screen.getByText('Complete Sale').closest('button')).toBeEnabled();
+  });
+});
+
 describe('Counter flows before the database update (fallback path)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
