@@ -4,8 +4,8 @@
 // never bill, even from an older copy of the app (which shows them as a non-billable helper).
 
 export const STAFF_ROLES = {
-  billable: { tag: 'SECURED_IN_AUTH:BILLABLE', label: 'Billable', exportLabel: 'Cashier (Billable Counter Terminal)' },
-  helper: { tag: 'SECURED_IN_AUTH:NON_BILLABLE', label: 'Non-Billable', exportLabel: 'Floor Staff (Non-Billable Stock Only)' },
+  billable: { tag: 'SECURED_IN_AUTH:BILLABLE', label: 'Billing Staff', exportLabel: 'Cashier (Billable Counter Terminal)' },
+  helper: { tag: 'SECURED_IN_AUTH:NON_BILLABLE', label: 'Stock Staff', exportLabel: 'Floor Staff (Non-Billable Stock Only)' },
   supervisor: { tag: 'SECURED_IN_AUTH:NON_BILLABLE:SUPERVISOR', label: 'Supervisor', exportLabel: 'Supervisor (Stock Monitoring, No Billing)' },
 };
 
@@ -38,4 +38,13 @@ export function staffAllowedTabs(role, { isWarehouseDisabled = false } = {}) {
   // Billable cashiers also receive and move stock from their dashboard tiles
   if (role === 'billable') tabs.push('receive', ...(isWarehouseDisabled ? [] : ['transfer']));
   return tabs;
+}
+
+// What goes on the phone's bottom bar first when there are more screens than fit
+const BAR_PRIORITY = ['dashboard', 'checkout', 'sales', 'expenses', 'receive', 'transfer', 'lookup', 'scanner', 'print-barcode', 'screw-boxes'];
+
+/** Splits an account's screens (tab keys) into the phone bottom bar (at most 5 buttons) and its "More" menu. */
+export function splitStaffBar(keys) {
+  const ordered = [...keys].sort((a, b) => BAR_PRIORITY.indexOf(a) - BAR_PRIORITY.indexOf(b));
+  return ordered.length <= 5 ? { onBar: ordered, inMore: [] } : { onBar: ordered.slice(0, 4), inMore: ordered.slice(4) };
 }

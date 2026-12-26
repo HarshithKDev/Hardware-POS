@@ -33,15 +33,15 @@ const TAB_LABELS = {
 };
 
 const DENIED_MESSAGES = {
-  checkout: 'Billing is done from billable accounts.',
-  sales: 'Sales & Returns are only accessible by billable accounts.',
-  expenses: 'Expenses are only accessible by billable accounts.',
-  'screw-boxes': 'Opening screw boxes is only available for billable accounts.',
-  'print-barcode': 'Print Barcodes is available for billable and supervisor accounts.',
-  receive: 'Receiving stock is only available for non-billable helper accounts.',
-  transfer: 'Moving stock is only available for non-billable helper accounts.',
-  lookup: 'Item Lookup is only available for non-billable helper accounts.',
-  scanner: 'Floor Scanner is only available for non-billable helper accounts.',
+  checkout: 'Only billing staff can make bills.',
+  sales: 'Only billing staff can open Sales & Returns.',
+  expenses: 'Only billing staff can open Expenses.',
+  'screw-boxes': 'Only billing staff can open screw boxes.',
+  'print-barcode': 'Only billing staff and supervisors can print barcodes.',
+  receive: 'Only billing staff and stock staff can receive stock.',
+  transfer: 'Only billing staff and stock staff can move stock.',
+  lookup: 'Only stock staff can open Item Lookup.',
+  scanner: 'Only stock staff can open the Floor Scanner.',
 };
 
 export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = false }) {

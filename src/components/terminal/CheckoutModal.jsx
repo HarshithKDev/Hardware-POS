@@ -1,7 +1,28 @@
+import { useState } from 'react';
 import { formatINR, maxFinalAmount } from '../../utils';
 import { Modal, Button } from '../ui';
 
 import { Info } from 'lucide-react';
+/** The lowest total the cashier may accept. Hidden until pressed or hovered: the customer can see this screen. */
+function LowestPrice({ amount }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      // Keep the cursor in the amount box, so Enter still completes the sale
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => setShown(v => !v)}
+      onMouseLeave={() => setShown(false)}
+      aria-label={shown ? 'Hide the lowest allowed price' : 'Show the lowest allowed price'}
+      title="Lowest allowed price (press to show)"
+      className="tap-area relative cursor-pointer tabular-nums underline decoration-dotted underline-offset-2"
+    >
+      Lowest: {shown ? `₹${formatINR(amount, 2)}` : '***'}
+    </button>
+  );
+}
+
 export default function CheckoutModal({
   isOpen,
   onClose,
@@ -55,7 +76,7 @@ export default function CheckoutModal({
               onClick={onCompleteTransaction}
               disabled={isInvalidNegotiatedTotal || isAboveSystemTotal}
               loading={isCheckingOut}
-              title={isInvalidNegotiatedTotal ? `Cannot complete sale: Negotiated amount is below minimum allowed total (₹${formatINR(minPossibleTotal, 2)})` : isAboveSystemTotal ? 'Cannot complete sale: the final amount is more than the system total' : 'Enter'}
+              title={isInvalidNegotiatedTotal ? `Cannot complete sale: the final amount is below the lowest allowed price` : isAboveSystemTotal ? 'Cannot complete sale: the final amount is more than the cart total' : 'Enter'}
               className="flex-1 sm:flex-none min-w-[180px]"
             >
               <span>{isShowroom ? 'Send to Showroom' : 'Complete Sale'}</span>
@@ -70,48 +91,16 @@ export default function CheckoutModal({
             <span className="text-3xl sm:text-4xl font-semibold tabular-nums text-[var(--color-accent)]" aria-live="polite">₹{formatINR(activeTotal, 2)}</span>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
-            <div>
-              <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
-                Customer Name (Optional)
-              </label>
-              <input 
-                id="customer-name" 
-                type="text" 
-                value={checkoutModal.customerName || ''} 
-                onChange={(e) => setCheckoutModal({ ...checkoutModal, customerName: e.target.value })} 
-                placeholder="e.g. John Doe" 
-                className={`${inputBase} h-10 text-sm`} 
-                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
-              />
-            </div>
-            <div>
-              <label htmlFor="customer-phone" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
-                Customer Phone (Optional)
-              </label>
-              <input 
-                id="customer-phone" 
-                type="tel" 
-                inputMode="tel"
-                autoComplete="tel" 
-                value={checkoutModal.customerPhone || ''} 
-                onChange={(e) => setCheckoutModal({ ...checkoutModal, customerPhone: e.target.value })} 
-                placeholder="e.g. 9876543210" 
-                className={`${inputBase} h-10 text-sm`} 
-                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
-              />
-            </div>
-          </div>
-
           {/* Showroom dispatch is a stock movement, not a sale: no negotiated amount / MSP rules */}
           {checkoutModal.paymentMethod !== 'SHOWROOM' && (
           <div className="mb-3.5">
-            <label htmlFor="negotiated-total" className="text-xs font-semibold mb-1.5 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-0.5 text-[var(--text-secondary)]">
-              <span className="whitespace-nowrap tabular-nums">Final Negotiated Amount (₹)</span>
-              <span className="font-normal normal-case tracking-normal text-xs text-[var(--text-tertiary)] whitespace-nowrap tabular-nums">
-                System Total: ₹{formatINR(cartTotal, 2)}{minPossibleTotal > 0 ? ` | Min Allowed: ₹${formatINR(minPossibleTotal, 2)}` : ''}
+            <div className="mb-1.5 flex flex-wrap justify-between items-baseline gap-x-3 gap-y-0.5 text-xs">
+              <label htmlFor="negotiated-total" className="font-semibold whitespace-nowrap text-[var(--text-secondary)]">Final Negotiated Amount (₹)</label>
+              <span className="text-[var(--text-tertiary)] whitespace-nowrap tabular-nums">
+                Cart total: ₹{formatINR(cartTotal, 2)}
+                {minPossibleTotal > 0 && <> · <LowestPrice amount={minPossibleTotal} /></>}
               </span>
-            </label>
+            </div>
             <input 
               id="negotiated-total" 
               type="number" inputMode="decimal" 
@@ -148,7 +137,7 @@ export default function CheckoutModal({
             )}
             {isAboveSystemTotal && (
               <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
-                This is more than the system total (₹{formatINR(cartTotal, 2)}). Check the amount. To charge more, raise the item's price in the cart.
+                This is more than the cart total (₹{formatINR(cartTotal, 2)}). Check the amount. To charge more, raise the item's price in the cart.
               </p>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < screwPrice && (
@@ -158,7 +147,7 @@ export default function CheckoutModal({
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < minPossibleTotal && Number(checkoutModal.negotiatedTotal) >= screwPrice && (
               <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
-                Warning: Cannot discount below minimum selling limit (₹{formatINR(minPossibleTotal, 2)}{screwPrice > 0 ? ` including ₹${formatINR(screwPrice, 2)} for screws` : ''}). Products cannot be sold below MSP.
+                This is below the lowest allowed price{screwPrice > 0 ? ' (screws included)' : ''}. Tap “Lowest: ***” above to see it.
               </p>
             )}
           </div>
@@ -342,6 +331,40 @@ export default function CheckoutModal({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Optional, so it comes after what every sale needs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3.5 border-t border-t-[var(--border-light)]">
+            <div>
+              <label htmlFor="customer-name" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
+                Customer Name (Optional)
+              </label>
+              <input 
+                id="customer-name" 
+                type="text" 
+                value={checkoutModal.customerName || ''} 
+                onChange={(e) => setCheckoutModal({ ...checkoutModal, customerName: e.target.value })} 
+                placeholder="e.g. Ramesh Kumar" 
+                className={`${inputBase} h-10 text-sm`} 
+                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
+              />
+            </div>
+            <div>
+              <label htmlFor="customer-phone" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
+                Customer Phone (Optional)
+              </label>
+              <input 
+                id="customer-phone" 
+                type="tel" 
+                inputMode="tel"
+                autoComplete="tel" 
+                value={checkoutModal.customerPhone || ''} 
+                onChange={(e) => setCheckoutModal({ ...checkoutModal, customerPhone: e.target.value })} 
+                placeholder="e.g. 9876543210" 
+                className={`${inputBase} h-10 text-sm`} 
+                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} 
+              />
+            </div>
           </div>
         </div>
     </Modal>

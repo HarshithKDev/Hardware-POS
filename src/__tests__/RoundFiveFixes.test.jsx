@@ -74,9 +74,9 @@ describe('bill details when the items cannot be loaded', () => {
 describe('adding a staff member whose sign-in already exists', () => {
   const addStaff = async () => {
     renderWith(<OwnerStaff />);
-    fireEvent.change(screen.getByPlaceholderText('e.g. John Doe'), { target: { value: 'Ravi' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. Ramesh Kumar'), { target: { value: 'Ravi' } });
     fireEvent.change(screen.getByPlaceholderText('Min. 6 characters'), { target: { value: '123456' } });
-    fireEvent.submit(screen.getByPlaceholderText('e.g. John Doe').closest('form'));
+    fireEvent.submit(screen.getByPlaceholderText('e.g. Ramesh Kumar').closest('form'));
     const ownerPwd = await screen.findByPlaceholderText('Owner Password');
     fireEvent.change(ownerPwd, { target: { value: 'owner-pass' } });
     fireEvent.submit(ownerPwd.closest('form'));

@@ -823,7 +823,7 @@ export default function OwnerLedger({ isActive }) {
                               e.stopPropagation();
                               handleOpenReturnModal(bill);
                             }}
-                            className={buttonClass({ variant: 'danger-outline', size: 'sm', className: 'gap-1' })}
+                            className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1' })}
                           >
                             <Undo2 className="w-3.5 h-3.5" />
                             <span>Return</span>
@@ -887,7 +887,7 @@ export default function OwnerLedger({ isActive }) {
                           e.stopPropagation();
                           handleOpenReturnModal(bill);
                         }}
-                        className={buttonClass({ variant: 'danger-outline', size: 'sm' })}
+                        className={buttonClass({ variant: 'secondary', size: 'sm' })}
                         title="Process Return for this Bill"
                       >
                         <Undo2 className="w-3.5 h-3.5" />

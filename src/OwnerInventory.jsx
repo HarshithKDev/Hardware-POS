@@ -14,13 +14,15 @@ import { productEditChanges } from './services/productEdit';
 import { STALE_TIME_5MIN } from './constants';
 import InventoryRow from './InventoryRow';
 import BatchDetailsModal from './BatchDetailsModal';
-import { buttonClass, TableSkeleton, SortControl } from './components/ui';
-import { usePhoneLayout } from './hooks/useMediaQuery';
-import { ArrowUpDown, ChevronDown, ChevronUp, ClipboardList } from 'lucide-react';
+import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle } from './components/ui';
+import { useMediaQuery } from './hooks/useMediaQuery';
+import { ClipboardList } from 'lucide-react';
 
 export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
-  // Phones: short dropdown labels so they are not cut off ("All Sub Cat")
-  const isPhone = usePhoneLayout();
+  // Phones: the dropdown filters and sorting open with the Filter button next to the search box
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Small laptops (under 1280px): category and sub-category go under the item name instead of in their own columns
+  const isWide = useMediaQuery('(min-width: 1280px)');
   const { showAlert, showConfirm, shopSettings, isWarehouseDisabled } = useApp();
   const shopId = shopSettings?.id || localStorage.getItem('shop_id');
 
@@ -483,20 +485,6 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
     }, title, confirmLabel, 'Cancel', !isRecycle);
   };
 
-  const renderSortIcon = (column) => {
-    if (sortOption.startsWith(column)) {
-      const isAsc = sortOption.endsWith('-asc');
-      return (
-        isAsc
-          ? <ChevronUp className="h-4 w-4 shrink-0 ml-1" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
-          : <ChevronDown className="h-4 w-4 shrink-0 ml-1" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
-      );
-    }
-    return (
-      <ArrowUpDown className="h-4 w-4 shrink-0 opacity-60 ml-1" style={{ color: 'var(--text-tertiary)' }} aria-hidden="true" />
-    );
-  };
-
   const items = inventoryData?.items || [];
 
   const tableComponents = useMemo(() => ({
@@ -542,12 +530,16 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
         </tr>
       );
     },
-    FillerRow: ({ height }) => (
+    FillerRow: ({ height, context }) => (
       <tr className="block md:table-row" style={{ height: `${height}px` }}>
-        <td colSpan={10} className="block md:table-cell" style={{ height: `${height}px`, padding: 0, border: 0, margin: 0 }} />
+        {/* Exactly as many columns as the table has: more would take width away from the item name */}
+        <td colSpan={context?.columnCount || 7} className="block md:table-cell" style={{ height: `${height}px`, padding: 0, border: 0, margin: 0 }} />
       </tr>
     )
   }), []);
+
+  const listSort = { key: sortOption.replace(/-(asc|desc)$/, ''), dir: sortOption.endsWith('-desc') ? 'desc' : 'asc' };
+  const activeFilters = (filterCategory ? 1 : 0) + (filterSubcategory ? 1 : 0);
 
   const fixedHeaderContent = useCallback(() => (
     <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
@@ -556,74 +548,21 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
           <input type="checkbox" checked={items.length > 0 && selectedBarcodes.length === items.length} onChange={toggleSelectAll} aria-label="Select all items" className="w-4 h-4 rounded-md text-accent focus:ring-accent cursor-pointer" />
         </th>
       )}
-      <th 
-        className="p-3 w-24 lg:w-28 cursor-pointer select-none group" 
-        style={{ borderRight: '1px solid var(--border-medium)' }}
-        onClick={() => handleSortClick('barcode')}
-      >
-        <div className="flex items-center justify-center gap-1 group-hover:text-[var(--color-accent)] transition-colors">
-          Barcode
-          {renderSortIcon('barcode')}
-        </div>
-      </th>
-      <th 
-        className="p-3 w-full min-w-[180px] cursor-pointer select-none group" 
-        style={{ borderRight: '1px solid var(--border-medium)' }}
-        onClick={() => handleSortClick('name')}
-      >
-        <div className="flex items-center justify-center gap-1 group-hover:text-[var(--color-accent)] transition-colors">
-          Item Details
-          {renderSortIcon('name')}
-        </div>
-      </th>
-      <th 
-        className="p-3 w-36 lg:w-48 cursor-pointer select-none text-center group" 
-        style={{ borderRight: '1px solid var(--border-medium)' }}
-        onClick={() => handleSortClick('category')}
-      >
-        <div className="flex items-center justify-center gap-1 group-hover:text-[var(--color-accent)] transition-colors">
-          Category
-          {renderSortIcon('category')}
-        </div>
-      </th>
-      <th 
-        className="p-3 w-32 lg:w-40 cursor-pointer select-none text-center group" 
-        style={{ borderRight: '1px solid var(--border-medium)' }}
-        onClick={() => handleSortClick('subcategory')}
-      >
-        <div className="flex items-center justify-center gap-1 group-hover:text-[var(--color-accent)] transition-colors">
-          SUBCAT
-          {renderSortIcon('subcategory')}
-        </div>
-      </th>
-      <th className="p-3 w-28 lg:w-32 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Batches</th>
+      {/* Fixed-width columns are kept narrow so the item name gets the rest. The same widths are on the cells in InventoryRow. */}
+      <SortTh label="Barcode" sortKey="barcode" sort={listSort} onSort={handleSortClick} className="p-2 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+      <SortTh label="Item Name" sortKey="name" sort={listSort} onSort={handleSortClick} className="p-2 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+      <SortTh label="Category" sortKey="category" sort={listSort} onSort={handleSortClick} className="p-2 hidden xl:table-cell w-36 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+      <SortTh label="Sub-category" sortKey="subcategory" sort={listSort} onSort={handleSortClick} className="p-2 hidden xl:table-cell w-36 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+      <th className="p-2 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Batches</th>
       {!isWarehouseDisabled && (
-        <th 
-          className="p-3 w-24 lg:w-28 text-center whitespace-nowrap cursor-pointer select-none group" 
-          style={{ borderRight: '1px solid var(--border-medium)' }}
-          onClick={() => handleSortClick('whsestock')}
-        >
-          <div className="flex items-center justify-center gap-1 group-hover:text-[var(--color-accent)] transition-colors">
-            Warehouse Qty
-            {renderSortIcon('whsestock')}
-          </div>
-        </th>
+        <SortTh label="Warehouse" sortKey="whsestock" sort={listSort} onSort={handleSortClick} className="p-2 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
       )}
-      <th 
-        className="p-3 w-24 lg:w-28 text-center whitespace-nowrap cursor-pointer select-none group" 
-        style={{ borderRight: '1px solid var(--border-medium)' }}
-        onClick={() => handleSortClick('storestock')}
-      >
-        <div className="flex items-center justify-center gap-1 group-hover:text-[var(--color-accent)] transition-colors">
-          {isWarehouseDisabled ? 'Stock Qty' : 'Store Qty'}
-          {renderSortIcon('storestock')}
-        </div>
-      </th>
-      <th className="p-3 w-28 lg:w-32 text-center">Actions</th>
+      <SortTh label={isWarehouseDisabled ? 'Stock' : 'Store'} sortKey="storestock" sort={listSort} onSort={handleSortClick} className="p-2 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+      <th className="p-2 w-24 text-center">Actions</th>
     </tr>
     // sortOption kept so the header's sort arrows always redraw when the sort changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [isSelectionMode, items.length, selectedBarcodes.length, sortOption, handleSortClick, renderSortIcon, toggleSelectAll, isWarehouseDisabled]);
+  ), [isSelectionMode, items.length, selectedBarcodes.length, sortOption, handleSortClick, toggleSelectAll, isWarehouseDisabled]);
 
   return (
     <div className="flex flex-col flex-1 h-full animate-fade-in w-full relative">
@@ -667,19 +606,22 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 mb-4">
+        <div className="flex flex-col gap-4 mb-3 md:mb-4">
           <div className="flex flex-col md:flex-row gap-2">
-            <input
-              type="text"
-              placeholder="Search barcode or name…"
-              value={inventorySearch}
-              onChange={handleSearchChange}
-              className="h-11 md:h-10 px-3 text-sm flex-1 min-w-0 focus:outline-none rounded-md"
-              style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
-              aria-label="Search inventory"
-            />
+            <div className="flex gap-2 flex-1 min-w-0">
+              <input
+                type="text"
+                placeholder="Search barcode or name…"
+                value={inventorySearch}
+                onChange={handleSearchChange}
+                className="h-11 md:h-10 px-3 text-sm flex-1 min-w-0 focus:outline-none rounded-md"
+                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+                aria-label="Search inventory"
+              />
+              <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen(v => !v)} count={activeFilters} controls="inventory-filters" />
+            </div>
             
-            <div className="grid grid-cols-2 md:flex gap-2 w-full md:w-auto">
+            <div id="inventory-filters" className={`${filtersOpen ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 md:flex gap-2 w-full md:w-auto`}>
               <div className="w-full md:w-48 lg:w-52 shrink-0">
                 <select
                   value={filterCategory}
@@ -703,11 +645,11 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
                   onChange={(e) => setFilterSubcategory(e.target.value)}
                   className="w-full h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
                   style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
-                  aria-label="Filter by subcategory"
+                  aria-label="Filter by sub-category"
                   disabled={availableSubcategories.length === 0}
                 >
                   <option value="">
-                    {availableSubcategories.length === 0 && filterCategory ? (isPhone ? 'No Sub Cat' : 'No Subcategories') : (isPhone ? 'All Sub Cat' : 'All Subcategories')}
+                    {availableSubcategories.length === 0 && filterCategory ? 'No Sub-categories' : 'All Sub-categories'}
                   </option>
                   {availableSubcategories.map((s) => {
                     const name = typeof s === 'string' ? s : (s?.name || '');
@@ -720,16 +662,16 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
 
             {/* Phones: the table headers (tap to sort) are hidden, so the order is picked here */}
             <SortControl
-              className="md:hidden w-full"
+              className={`md:hidden w-full ${filtersOpen ? '' : 'hidden'}`}
               options={[
                 { key: 'barcode', label: 'Barcode', textual: true },
                 { key: 'name', label: 'Name', textual: true },
                 { key: 'category', label: 'Category', textual: true },
-                { key: 'subcategory', label: 'Sub category', textual: true },
+                { key: 'subcategory', label: 'Sub-category', textual: true },
                 ...(isWarehouseDisabled ? [] : [{ key: 'whsestock', label: 'Warehouse qty', dir: 'asc' }]),
                 { key: 'storestock', label: isWarehouseDisabled ? 'Stock qty' : 'Store qty', dir: 'asc' },
               ]}
-              sort={{ key: sortOption.replace(/-(asc|desc)$/, ''), dir: sortOption.endsWith('-desc') ? 'desc' : 'asc' }}
+              sort={listSort}
               onChange={({ key, dir }) => setSortOption(`${key || 'barcode'}-${dir}`)}
             />
 
@@ -775,6 +717,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
             fixedHeaderContent={fixedHeaderContent}
             components={tableComponents}
             context={{
+              columnCount: (isWide ? 7 : 5) + (isWarehouseDisabled ? 0 : 1) + (isSelectionMode ? 1 : 0),
               isSelectionMode,
               selectedBarcodes,
               isGlobalEditMode,

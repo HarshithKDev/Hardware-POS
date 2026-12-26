@@ -191,7 +191,7 @@ export default function CreateBatchModal({ item, onClose, onBatchCreated }) {
       )}
     >
       <div className="flex flex-col gap-4">
-        <Input id="batch-wholesaler" label="Wholesaler / Supplier Name (Optional)" type="text" value={form.wholesaler} onChange={(e) => setForm({ ...form, wholesaler: e.target.value })} placeholder="e.g. Acme Hardware Wholesale" />
+        <Input id="batch-wholesaler" label="Wholesaler / Supplier Name (Optional)" type="text" value={form.wholesaler} onChange={(e) => setForm({ ...form, wholesaler: e.target.value })} placeholder="e.g. Sri Balaji Traders" />
         <Input id="batch-cost" label="Cost Price" hint={perUnit} prefix="₹" type="number" step="any" min="0" required autoFocus value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} placeholder="0.00" />
         <Input id="batch-msp" label="Min Selling Price (MSP)" hint={perUnit} prefix="₹" type="number" step="any" min="0" required value={form.msp} onChange={(e) => setForm({ ...form, msp: e.target.value })} placeholder="0.00" />
         <Input id="batch-mrp" label="Max Retail Price (MRP)" hint={perUnit} prefix="₹" type="number" step="any" min="0" required value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="0.00" />

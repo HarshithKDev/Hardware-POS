@@ -140,7 +140,7 @@ export default function OwnerShowroom() {
                               {formatDateTime(bill.created_at).full}
                             </p>
                             <p className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                              {bill.customer_name || 'Showroom Recipient'}
+                              {bill.customer_name || 'No name'}
                             </p>
                             {bill.customer_phone && (
                               <p className="text-xs text-[var(--text-tertiary)] flex items-center gap-1 mt-0.5">
@@ -177,7 +177,7 @@ export default function OwnerShowroom() {
                         <span className="font-semibold text-xs text-[var(--text-primary)] whitespace-nowrap">{formatDateTime(bill.created_at).full}</span>
                       </td>
                       <td className="py-4 px-5 text-sm font-semibold text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
-                        {bill.customer_name || '—'}
+                        {bill.customer_name || 'No name'}
                       </td>
                       <td className="py-4 px-4 text-sm text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
                         {bill.customer_phone ? (

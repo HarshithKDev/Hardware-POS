@@ -136,7 +136,7 @@ export function AppProvider({ children }) {
     setConfirmConfig((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
-  // --- Toast Notifications (non-blocking, bottom-right, stack up to 3) ---
+  // --- Toast Notifications (non-blocking, bottom-right above the action buttons, stack up to 3) ---
   const [toasts, setToasts] = useState([]);
   const toastIdRef = useRef(0);
   const dismissToast = useCallback((id) => setToasts(list => list.filter(t => t.id !== id)), []);
@@ -217,7 +217,7 @@ export function AppProvider({ children }) {
     <AppContext.Provider value={value}>
       {children}
       {toasts.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-(--z-toast) flex flex-col items-end gap-2 pointer-events-none print:hidden" role="status" aria-live="polite">
+        <div className="fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:bottom-24 right-3 md:right-6 z-(--z-toast) flex flex-col items-end gap-2 pointer-events-none print:hidden" role="status" aria-live="polite">
           {toasts.map(t => (
             <div
               key={t.id}

@@ -695,7 +695,7 @@ function App() {
             </div>
           </div>
 
-          <div className="flex-1 max-md:flex-none min-w-0 flex items-center justify-end gap-1.5 md:gap-3 h-full pl-2 pr-2.5 md:pr-4 overflow-x-hidden md:overflow-x-auto hide-scrollbar" style={{ scrollbarWidth: 'none' }}>
+          <div className="flex-1 max-md:flex-none min-w-0 flex items-center justify-end gap-1 md:gap-3 h-full pl-2 pr-1.5 md:pr-4 overflow-x-hidden md:overflow-x-auto hide-scrollbar" style={{ scrollbarWidth: 'none' }}>
             {pendingCount > 0 && (
               <span
                 className="inline-flex items-center gap-1.5 h-8 md:h-9 px-2.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 border text-[var(--color-warning)] bg-[var(--color-warning-bg)] border-[var(--color-warning-border)]"
@@ -707,7 +707,7 @@ function App() {
             )}
             <span
               role="status"
-              className="inline-flex items-center justify-center gap-2 h-8 w-8 md:h-9 md:w-28 px-0 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 border"
+              className="inline-flex items-center justify-center max-md:flex-col max-md:gap-0.5 md:gap-2 h-10 w-12 md:h-9 md:w-28 px-0 rounded-md text-2xs md:text-xs font-semibold leading-none whitespace-nowrap shrink-0 border"
               style={!isOnline
                 ? { color: 'var(--color-warning)', backgroundColor: 'var(--color-warning-bg)', borderColor: 'var(--color-warning-border)' }
                 : isSyncing
@@ -716,7 +716,7 @@ function App() {
               title={!isOnline ? 'No internet: sales are saved on this device' : isSyncing ? 'Sending saved sales' : 'Connected'}
             >
               {!isOnline ? <WifiOff size={15} aria-hidden="true" /> : isSyncing ? <RefreshCw size={15} className="animate-spin" aria-hidden="true" /> : <Wifi size={15} aria-hidden="true" />}
-              <span className="hidden md:inline">{!isOnline ? 'Offline' : isSyncing ? 'Sending…' : 'Online'}</span>
+              <span>{!isOnline ? 'Offline' : isSyncing ? 'Sending…' : 'Online'}</span>
             </span>
 
 
@@ -724,21 +724,21 @@ function App() {
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="tap-area relative h-8 w-8 md:h-9 md:w-28 rounded-md px-0 text-xs font-semibold transition-colors shrink-0 flex items-center justify-center gap-2 border border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
+              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
               aria-label={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}
               title={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}
             >
               {isDarkMode ? <Sun size={15} strokeWidth={2.25} /> : <Moon size={15} strokeWidth={2.25} />}
-              <span className="hidden md:inline">{isDarkMode ? 'Light' : 'Dark'}</span>
+              <span>{isDarkMode ? 'Light' : 'Dark'}</span>
             </button>
             <button
               onClick={() => setShowLogoutConfirm(true)}
-              className="tap-area relative h-8 w-8 md:h-9 md:w-28 rounded-md px-0 text-xs font-semibold transition-colors shrink-0 flex items-center justify-center gap-2 border border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
+              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
               aria-label="Sign Out"
               title="Sign Out"
             >
-              <span className="hidden md:inline">Sign Out</span>
-              <LogOut size={15} strokeWidth={2.25} />
+              <LogOut size={15} strokeWidth={2.25} className="md:order-last" />
+              <span className="whitespace-nowrap">Sign Out</span>
             </button>
           </div>
         </div>

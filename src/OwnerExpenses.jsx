@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { supabase } from './supabaseClient';
 import { fetchAllRows } from './services/fetchAll';
 import { useApp } from './AppContext';
 import { EXPENSES_CHANGED_EVENT } from './services/liveRefresh';
 import { generateId, formatDateTime, formatINR } from './utils';
 import { Receipt, Plus, CheckCircle, Trash2 } from 'lucide-react';
-import { Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton } from './components/ui';
+import { Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField } from './components/ui';
 
 const EXPENSE_SORT = {
   date: (e) => new Date(e.created_at).getTime() || 0,
@@ -21,6 +21,29 @@ const EXPENSE_SORT_OPTIONS = [
   { key: 'staff', label: 'Staff / Category', textual: true },
   { key: 'by', label: 'Recorded by', textual: true },
 ];
+
+const PERIODS = [
+  { key: 'all', label: 'All dates' },
+  { key: 'today', label: 'Today' },
+  { key: 'yesterday', label: 'Yesterday' },
+  { key: 'week', label: 'Last 7 days' },
+  { key: 'month', label: 'This month' },
+  { key: 'date', label: 'Pick a date' },
+];
+const dayKey = (d) => new Date(d).toLocaleDateString('en-CA');
+const daysAgoKey = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
+
+/** True when an expense's (local) day falls in the chosen period. */
+const inPeriod = (createdAt, period, pickedDate) => {
+  if (period === 'all') return true;
+  const day = dayKey(createdAt);
+  const today = daysAgoKey(0);
+  if (period === 'today') return day === today;
+  if (period === 'yesterday') return day === daysAgoKey(1);
+  if (period === 'week') return day >= daysAgoKey(6) && day <= today;
+  if (period === 'month') return day.slice(0, 7) === today.slice(0, 7);
+  return !pickedDate || day === pickedDate;
+};
 import PageTitleReset from './components/PageTitleReset';
 import { LoadFailed } from './SharedUI';
 import { useLatest } from './hooks/useLatest';
@@ -69,6 +92,10 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
   // false when the last load could not reach the database (the list is then this device's copy)
   const [isDbConnected, setIsDbConnected] = useState(true);
 
+  // Which dates are listed (and totalled)
+  const [period, setPeriod] = useState('all');
+  const [pickedDate, setPickedDate] = useState('');
+
   // New Expense Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedWorkerId, setSelectedWorkerId] = useState('');
@@ -82,6 +109,8 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
     setAmount('');
     setReason('');
     setSelectedWorkerId('');
+    setPeriod('all');
+    setPickedDate('');
     fetchExpenses();
   };
 
@@ -335,30 +364,37 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
     );
   };
 
-  const totalExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-  const { sorted: sortedExpenses, sort: expSort, toggleSort: toggleExpSort, setSort: setExpSort } = useSort(expenses, EXPENSE_SORT);
+  const visibleExpenses = useMemo(
+    () => expenses.filter(e => inPeriod(e.created_at, period, pickedDate)),
+    [expenses, period, pickedDate]
+  );
+  const totalExpenses = visibleExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const { sorted: sortedExpenses, sort: expSort, toggleSort: toggleExpSort, setSort: setExpSort } = useSort(visibleExpenses, EXPENSE_SORT);
   return (
     <div className="h-full flex flex-col relative w-full animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-5">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-4 mb-3 md:mb-5">
         <PageTitleReset
           title="Expenses"
           onReset={handleResetExpenses}
           tooltip="Reset filters and refresh expenses"
         />
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
-          {totalExpenses > 0 && (
-            <div 
-              className="h-10 px-3 sm:px-4 rounded-lg border flex flex-col justify-center text-center shrink-0 bg-[var(--color-accent-bg)] border-[var(--color-accent-border)]"
-            >
-              <span className="text-2xs sm:text-2xs font-bold uppercase tracking-wider leading-none text-[var(--color-accent)]">Total Expenses</span>
-              <span className="text-xs sm:text-sm font-bold leading-tight mt-0.5 tabular-nums text-[var(--color-accent)]">₹{formatINR(totalExpenses, 2)}</span>
-            </div>
+        <div className="flex items-center gap-2 flex-wrap shrink-0 w-full sm:w-auto sm:justify-end">
+          <select
+            value={period}
+            onChange={(e) => setPeriod(e.target.value)}
+            aria-label="Show expenses for"
+            className="h-11 md:h-10 pl-3 pr-8 text-sm font-medium flex-1 sm:flex-none min-w-[9rem] rounded-md cursor-pointer focus:outline-none bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-input)] focus:border-[var(--color-accent)]"
+          >
+            {PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+          </select>
+          {period === 'date' && (
+            <DateField value={pickedDate} onChange={(e) => setPickedDate(e.target.value)} max={daysAgoKey(0)} aria-label="Expense date" className="md:h-10" />
           )}
           <button
             onClick={() => setIsModalOpen(true)}
-            className={buttonClass({ variant: 'primary', size: 'md', className: 'flex-1 sm:flex-initial' })}
+            className={buttonClass({ variant: 'primary', size: 'md', className: 'max-md:h-11 max-sm:flex-1 max-sm:min-w-[9.5rem]' })}
           >
             <Plus size={16} strokeWidth={2.5} />
             <span>Add Expense</span>
@@ -374,7 +410,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       )}
 
       {/* Main Container */}
-      <div className="flex-1 flex flex-col min-h-0 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] shadow-sm p-4">
+      <div className="flex-1 flex flex-col min-h-0">
         {isLoading ? (
           <TableSkeleton rows={8} cols={5} label="Loading expenses…" />
         ) : !isDbConnected && expenses.length === 0 ? (
@@ -393,6 +429,11 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
           </div>
         ) : (
           <>
+            {/* Phones have no totals row under the list */}
+            <div className="md:hidden mb-3 shrink-0 flex items-baseline justify-between gap-3 text-sm">
+              <span className="text-[var(--text-secondary)]">Total ({visibleExpenses.length} {visibleExpenses.length === 1 ? 'expense' : 'expenses'})</span>
+              <span className="text-lg font-bold tabular-nums text-[var(--text-primary)]">₹{formatINR(totalExpenses, 2)}</span>
+            </div>
             {/* Mobile: no column headers to tap, so the order is picked here */}
             <SortControl
               className="md:hidden mb-3 shrink-0"
@@ -403,6 +444,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             />
             {/* Mobile Card List */}
             <div className="md:hidden flex-1 overflow-y-auto space-y-3">
+              {visibleExpenses.length === 0 && <p className="py-10 text-center text-sm text-[var(--text-tertiary)]">No expenses for these dates</p>}
               {sortedExpenses.map((exp) => {
                 const totalAmt = Number(exp.amount) || 0;
 
@@ -429,7 +471,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                       <div className="flex items-center justify-between text-xs">
                         {exp._pending ? <span className="font-bold text-[var(--color-warning)]">Not synced</span> : <span />}
                         {canDelete && (
-                          <button type="button" onClick={() => handleDeleteExpense(exp)} className={buttonClass({ variant: 'danger-outline', size: 'sm' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete</button>
+                          <button type="button" onClick={() => handleDeleteExpense(exp)} className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete</button>
                         )}
                       </div>
                     )}
@@ -443,14 +485,18 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               <table className="w-full text-center border-collapse">
                 <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
                   <tr className="h-10 text-2xs font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
-                    <SortTh label="Date & Time" sortKey="date" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[25%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Description" sortKey="reason" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[30%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Date & Time" sortKey="date" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[21%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Description" sortKey="reason" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
                     <SortTh label="Staff / Category" sortKey="staff" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[20%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
                     <SortTh label="Amount" sortKey="amount" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[15%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="By" sortKey="by" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[10%]" />
+                    <SortTh label="Recorded By" sortKey="by" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[12%]" style={canDelete ? { borderRight: '1px solid var(--border-medium)' } : undefined} />
+                    {canDelete && <th className="px-3.5 text-center w-[9%]">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="text-sm font-medium">
+                  {visibleExpenses.length === 0 && (
+                    <tr><td colSpan={canDelete ? 6 : 5} className="py-16 text-center text-sm text-[var(--text-tertiary)]">No expenses for these dates</td></tr>
+                  )}
                   {sortedExpenses.map((exp) => {
                     const totalAmt = Number(exp.amount) || 0;
 
@@ -478,16 +524,16 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                           {exp._pending && <span className="block text-2xs font-semibold uppercase text-[var(--color-warning)]">Not synced</span>}
                         </td>
 
-                        <td className="p-3.5 text-center align-middle whitespace-nowrap text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                        <td className="p-3.5 text-center align-middle whitespace-nowrap text-sm font-medium" style={{ color: 'var(--text-secondary)', borderRight: canDelete ? '1px solid var(--border-medium)' : undefined }}>
                           {exp.recorded_by || 'Staff'}
-                          {canDelete && (
-                            <div className="mt-1.5">
-                              <button type="button" onClick={() => handleDeleteExpense(exp)} aria-label={`Delete expense ${exp.reason || ''}`} className={buttonClass({ variant: 'danger-outline', size: 'sm' })}>
-                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
-                              </button>
-                            </div>
-                          )}
                         </td>
+                        {canDelete && (
+                          <td className="p-2 text-center align-middle">
+                            <button type="button" onClick={() => handleDeleteExpense(exp)} aria-label={`Delete expense ${exp.reason || ''}`} className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}>
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
+                            </button>
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
@@ -495,12 +541,12 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                 <tfoot className="sticky bottom-0 z-10 bg-[var(--bg-tertiary)] border-t border-t-[var(--border-medium)]">
                   <tr className="h-11">
                     <td colSpan={3} className="px-3.5 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
-                      Total ({expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'})
+                      Total ({visibleExpenses.length} {visibleExpenses.length === 1 ? 'expense' : 'expenses'})
                     </td>
                     <td className="px-3.5 text-center text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>
                       ₹{formatINR(totalExpenses, 2)}
                     </td>
-                    <td />
+                    <td colSpan={canDelete ? 2 : 1} />
                   </tr>
                 </tfoot>
               </table>

@@ -70,7 +70,7 @@ export default function ShowroomDetailsView({
 
           <div className="flex items-center gap-2.5 mt-1 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-              {currentBill.customer_name || 'Showroom Recipient'}
+              {currentBill.customer_name || 'No name'}
             </h1>
             {currentBill.customer_phone && (
               <span className="text-xs font-semibold text-[var(--color-accent)] inline-flex items-center gap-1 bg-[var(--bg-tertiary)] px-2.5 py-0.5 rounded-md border border-[var(--border-medium)]">

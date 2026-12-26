@@ -461,7 +461,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
           <h1 className="text-2xl font-semibold leading-snug w-[85%] max-w-[320px] mx-auto text-[var(--text-primary)]">
             {shopSettings?.shop_name}
           </h1>
-          <p className="text-xs mt-2 text-[var(--text-tertiary)]">Select User to Continue</p>
+          <p className="text-xs mt-2 text-[var(--text-tertiary)]">Who is using this device?</p>
         </div>
 
         {notice && (
@@ -512,7 +512,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
             </button>
             <h2 className="text-2xl font-semibold mb-2 text-[var(--text-primary)]">Welcome Back</h2>
             <p className="mb-6 text-sm text-[var(--text-secondary)]">
-              {role === 'owner' ? 'Enter Owner Password' : 'Enter Staff Details'}
+              {role === 'owner' ? 'Enter Owner Password' : 'Choose your name and enter your password'}
             </p>
             <form onSubmit={handleLogin} className="space-y-4">
               {role === 'worker' ? (
@@ -554,7 +554,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                   autoCorrect="off"
                   spellCheck={false}
                   autoComplete="current-password"
-                  placeholder={role === 'owner' ? 'Owner Password' : 'Login PIN'}
+                  placeholder={role === 'owner' ? 'Owner Password' : 'Login Password'}
                   className="w-full h-12 px-3 pr-10 focus:outline-none text-lg"
                   style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
                   autoFocus

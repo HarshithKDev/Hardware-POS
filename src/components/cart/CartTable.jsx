@@ -7,6 +7,11 @@ import { useCart } from '../../contexts/CartContext';
 import { useApp } from '../../AppContext';
 import useScanFlash, { scanFlashClass } from './useScanFlash';
 
+/** What an empty list says: it is only a "cart" at the billing counter. */
+export const emptyCartTitle = (activeTab) => (
+  activeTab === 'receive' ? 'No items to receive yet' : activeTab === 'transfer' ? 'No items to move yet' : 'Cart is empty'
+);
+
 export const formatUnitBadge = (unit) => {
   if (!unit) return 'pcs';
   const u = String(unit).trim().toUpperCase();
@@ -69,8 +74,8 @@ const CartTable = React.memo(function CartTable({
     }
     return (
       <div className="h-full flex flex-col items-center justify-center min-h-[300px]">
-        <p className="text-sm font-semibold mb-2 text-[var(--text-tertiary)]">Cart is empty</p>
-        <p className="text-xs text-[var(--text-tertiary)]">Scan items anytime or type the barcode above</p>
+        <p className="text-sm font-semibold mb-2 text-[var(--text-secondary)]">{emptyCartTitle(activeTab)}</p>
+        <p className="text-xs text-[var(--text-tertiary)]">Scan an item, or search for it above</p>
       </div>
     );
   }
@@ -197,7 +202,7 @@ const CartTable = React.memo(function CartTable({
                       </div>
                       {/* Cut-length items: the quantity is the total length / area (no pieces) */}
                       <span className="mt-1 text-sm text-[var(--text-secondary)] font-medium">
-                        Total {safeQty} {String(item.unit || '').toLowerCase()}
+                        {String(item.unit || '').toLowerCase()}
                       </span>
                     </div>
                   ) : (
@@ -291,7 +296,7 @@ const CartTable = React.memo(function CartTable({
                           </div>
                           <div className="h-4 flex items-center justify-center mt-1">
                             <span className="text-sm text-[var(--text-secondary)] font-medium leading-none">
-                              {safeQty} {formatUnitBadge(item.unit)}
+                              {formatUnitBadge(item.unit)}
                             </span>
                           </div>
                         </>

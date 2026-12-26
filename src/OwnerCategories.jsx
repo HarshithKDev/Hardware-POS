@@ -345,7 +345,7 @@ export default function OwnerCategories() {
                   <button
                     type="button"
                     onClick={() => handleDeleteCategory(activeName, activeName)}
-                    className={buttonClass({ variant: 'danger-outline', size: 'sm' })}
+                    className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}
                     aria-label={`Delete category ${activeName}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove category

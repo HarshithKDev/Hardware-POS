@@ -40,40 +40,6 @@ export default function OwnerSettings() {
   const [isExporting, setIsExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
 
-  const handleResetSettings = () => {
-    setIsEditing(false);
-    if (shopSettings) {
-      let addr = shopSettings.shop_address || '';
-      let upi = shopSettings.upi_id || '';
-      let sAddr = true;
-      let sUpi = true;
-      if (addr.startsWith('HIDDEN::')) {
-        sAddr = false;
-        addr = addr.substring(8);
-      }
-      if (upi.startsWith('HIDDEN::')) {
-        sUpi = false;
-        upi = upi.substring(8);
-      }
-      setFormData({
-        shop_name: shopSettings.shop_name || '',
-        owner_name: shopSettings.owner_name || '',
-        shop_address: addr,
-        phone: shopSettings.phone || '',
-        upi_id: upi,
-        gstin: shopSettings.gstin || '',
-        bill_footer: shopSettings.bill_footer || '',
-        admin_email: shopSettings.admin_email || ''
-      });
-      setShowAddress(sAddr);
-      setShowUpi(sUpi);
-      setLogoPreview(shopSettings.logo_url || null);
-      setLogoFile(null);
-      setPassword('');
-      setConfirmPassword('');
-    }
-  };
-
   useEffect(() => {
     if (shopSettings) {
       let addr = shopSettings.shop_address || '';
@@ -141,8 +107,8 @@ export default function OwnerSettings() {
         setShopSettings(updated);
         showAlert(
           checked 
-            ? "Warehouse bypassed: Incoming stock deposits directly into Store stock." 
-            : "Warehouse mode enabled: Inventory has Warehouse and Store stock, and Move to Store is active.",
+            ? "Warehouse turned off. New stock now goes straight to the store." 
+            : "Warehouse turned on. Stock is kept in the warehouse and moved to the store with Move to Store.",
           "success"
         );
       } catch (err) {
@@ -381,8 +347,6 @@ export default function OwnerSettings() {
         <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-light)] shrink-0">
           <PageTitleReset
             title="Shop Settings"
-            onReset={handleResetSettings}
-            tooltip="Reset settings form"
           />
           <div className="flex items-center gap-2">
             {!isEditing ? (
@@ -432,28 +396,28 @@ export default function OwnerSettings() {
               className="p-4 rounded-lg border shadow-sm flex flex-col gap-3 bg-[var(--bg-secondary)] border-[var(--border-light)]"
             >
               <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--border-light)]">
-                <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
+                <div className="text-[var(--text-secondary)]">
                   <SlidersHorizontal size={14} />
                 </div>
                 <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
-                  System Preferences
+                  Preferences
                 </h2>
               </div>
 
               {/* Grouped clean toggles */}
-              <div className="divide-y divide-[var(--border-light)] rounded-lg border border-[var(--border-light)] bg-[var(--bg-tertiary)]/40 overflow-hidden">
+              <div className="divide-y divide-[var(--border-light)]">
                 {/* TOGGLE 1: WAREHOUSE BYPASS */}
-                <div className="p-3.5 flex items-center justify-between gap-3 hover:bg-[var(--bg-tertiary)]/70 transition-colors">
+                <div className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-light)] shrink-0">
+                    <div className="text-[var(--text-secondary)] shrink-0">
                       <Boxes size={16} />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-sm font-semibold block md:truncate text-[var(--text-primary)]">
-                        Disable Warehouse
+                      <span className="text-sm font-semibold block text-[var(--text-primary)]">
+                        No separate warehouse
                       </span>
-                      <span className="text-xs text-[var(--text-tertiary)] block md:truncate mt-0.5">
-                        Direct to Store — bypass main storage allocation
+                      <span className="text-xs text-[var(--text-tertiary)] block mt-0.5">
+                        Turn on if all your stock is kept in the store. New stock then goes straight to the store.
                       </span>
                     </div>
                   </div>
@@ -463,7 +427,7 @@ export default function OwnerSettings() {
                       type="checkbox" 
                       checked={disableWarehouse} 
                       onChange={(e) => handleToggleWarehouse(e.target.checked)} 
-                      aria-label="Disable warehouse (stock goes straight to the store)"
+                      aria-label="No separate warehouse (stock goes straight to the store)"
                       className="sr-only peer"
                     />
                     <div className="w-9 h-5 bg-[var(--border-heavy)] peer-focus:outline-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--color-accent)] peer-focus-visible:[outline-style:solid] rounded-full peer peer-checked:bg-[var(--color-accent-solid)] peer-checked:after:translate-x-4 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all cursor-pointer" />
@@ -471,15 +435,15 @@ export default function OwnerSettings() {
                 </div>
 
                 {/* TOGGLE 2: POS AUDIO FEEDBACK */}
-                <div className="p-3.5 flex items-center justify-between gap-3 hover:bg-[var(--bg-tertiary)]/70 transition-colors">
+                <div className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="p-2 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-light)] shrink-0">
+                    <div className="text-[var(--text-secondary)] shrink-0">
                       {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
                     </div>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap md:flex-nowrap items-center gap-x-2 gap-y-1">
-                        <span className="text-sm font-semibold md:truncate text-[var(--text-primary)]">
-                          POS Sound Effects
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                          Sounds
                         </span>
                         {soundEnabled && (
                           <button
@@ -493,8 +457,8 @@ export default function OwnerSettings() {
                           </button>
                         )}
                       </div>
-                      <span className="text-xs text-[var(--text-tertiary)] block md:truncate mt-0.5">
-                        Audio confirmations on barcode scan and checkout
+                      <span className="text-xs text-[var(--text-tertiary)] block mt-0.5">
+                        Beep when an item is scanned and when a bill is completed
                       </span>
                     </div>
                   </div>
@@ -518,7 +482,7 @@ export default function OwnerSettings() {
               className="p-4 rounded-lg border shadow-sm flex flex-col gap-3 bg-[var(--bg-secondary)] border-[var(--border-light)]"
             >
               <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--border-light)]">
-                <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
+                <div className="text-[var(--text-secondary)]">
                   <Store size={14} />
                 </div>
                 <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
@@ -607,7 +571,7 @@ export default function OwnerSettings() {
             >
               <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-light)]">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)]">
+                  <div className="text-[var(--text-secondary)]">
                     <FileSpreadsheet size={14} />
                   </div>
                   <h2 className="text-xs font-semibold  text-[var(--text-primary)]">
@@ -683,7 +647,7 @@ export default function OwnerSettings() {
                       value={formData.shop_name}
                       onChange={handleInputChange}
                       disabled={!isEditing}
-                      placeholder="e.g. Acme Hardware & Tools"
+                      placeholder="e.g. Sri Lakshmi Hardware"
                       className={`w-full py-2 px-3 rounded-lg border outline-none text-sm transition-colors ${isEditing ? 'focus:ring-2 focus:ring-opacity-20' : 'opacity-70 cursor-default'}`}
                       style={{ backgroundColor: 'var(--bg-tertiary)', borderColor: 'var(--border-light)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--color-accent)' }}
                       required
@@ -701,7 +665,7 @@ export default function OwnerSettings() {
                       value={formData.owner_name}
                       onChange={handleInputChange}
                       disabled={!isEditing}
-                      placeholder="e.g. John Doe"
+                      placeholder="e.g. Ramesh Kumar"
                       className={`w-full py-2 px-3 rounded-lg border outline-none text-sm transition-colors ${isEditing ? 'focus:ring-2 focus:ring-opacity-20' : 'opacity-70 cursor-default'}`}
                       style={{ backgroundColor: 'var(--bg-tertiary)', borderColor: 'var(--border-light)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--color-accent)' }}
                       required

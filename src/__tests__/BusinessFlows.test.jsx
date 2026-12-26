@@ -121,7 +121,7 @@ describe('Counter business flows (end to end)', () => {
     fireEvent.change(await screen.findByLabelText(/Total ft to sell/i, {}, { timeout: 5000 }), { target: { value: '30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
-    await waitFor(() => expect(screen.getAllByText(/Total 30 ft/i).length).toBeGreaterThan(0), { timeout: 5000 });
+    await waitFor(() => expect(screen.getAllByDisplayValue('30').length).toBeGreaterThan(0), { timeout: 5000 });
 
     await pressF4UntilCheckoutOpens();
     expect(screen.getByLabelText(/Final Negotiated Amount/i).value).toBe('750');
@@ -155,7 +155,7 @@ describe('Counter business flows (end to end)', () => {
     await scan('2001');
     fireEvent.change(await screen.findByLabelText(/Total ft received/i, {}, { timeout: 5000 }), { target: { value: '200' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(screen.getAllByText(/Total 200 ft/i).length).toBeGreaterThan(0), { timeout: 5000 });
+    await waitFor(() => expect(screen.getAllByDisplayValue('200').length).toBeGreaterThan(0), { timeout: 5000 });
 
     // F4 saves directly here; pressed again only while nothing has been sent yet
     await waitFor(() => {
@@ -263,12 +263,12 @@ describe('Urgent checkout fixes', () => {
     }
   });
 
-  it('refuses a final amount far above the system total (typing mistake), allows rounding up', async () => {
+  it('refuses a final amount far above the cart total (typing mistake), allows rounding up', async () => {
     const { supabase } = await import('../supabaseClient');
     await openCheckoutWithHinge();
     const amount = screen.getByLabelText(/Final Negotiated Amount/i);
     fireEvent.change(amount, { target: { value: '1000' } });
-    expect(screen.getByText(/more than the system total/i)).toBeInTheDocument();
+    expect(screen.getByText(/more than the cart total/i)).toBeInTheDocument();
     expect(screen.getByText('Complete Sale').closest('button')).toBeDisabled();
     // The Enter shortcut does not go through the button: it must refuse too
     fireEvent.keyDown(amount, { key: 'Enter' });
@@ -276,7 +276,7 @@ describe('Urgent checkout fixes', () => {
     expect(supabase.rpc).not.toHaveBeenCalledWith('pos_process_sale', expect.anything());
 
     fireEvent.change(amount, { target: { value: '100' } });
-    expect(screen.queryByText(/more than the system total/i)).toBeNull();
+    expect(screen.queryByText(/more than the cart total/i)).toBeNull();
     expect(screen.getByText('Complete Sale').closest('button')).toBeEnabled();
   });
 });
@@ -311,7 +311,7 @@ describe('Counter flows before the database update (fallback path)', () => {
     await scan('2001');
     fireEvent.change(await screen.findByLabelText(/Total ft to sell/i, {}, { timeout: 5000 }), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(screen.getAllByText(/Total 10 ft/i).length).toBeGreaterThan(0), { timeout: 5000 });
+    await waitFor(() => expect(screen.getAllByDisplayValue('10').length).toBeGreaterThan(0), { timeout: 5000 });
     await pressF4UntilCheckoutOpens();
     fireEvent.click(screen.getByText('Complete Sale'));
 
