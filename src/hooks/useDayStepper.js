@@ -1,8 +1,8 @@
 const daysIn = (result) => [...new Set((result?.data?.pages || []).flatMap(page => page.days))];
 
 /**
- * Stepping through the days that have activity (from useActiveDays), like a calendar: back is the
- * day before the one shown, forward the day after. Also works from a picked date with no activity.
+ * Stepping through the days that have activity (from useActiveDays), one at a time.
+ * On screen, right / Next is older and left / Previous is newer, as on every list. Also works from a picked date with no activity.
  *  dates: newest first · goTo(index): shows dates[index]
  */
 export function useDayStepper({ currentDay, dates, hasMore, loadMore, goTo }) {
