@@ -40,6 +40,7 @@ const PROFIT_SORT_OPTIONS = [
   { key: 'qty', label: 'Quantity' },
   { key: 'name', label: 'Item name', textual: true },
 ];
+const LOW_STOCK_SORT = { key: 'qty', dir: 'asc' }; // least stock first, as staff see it
 const DEAD_STOCK_SORT = {
   barcode: { get: (i) => String(i.barcode || ''), textual: true },
   category: { get: (i) => `${i.category || '~'} ${i.sub_category || '~'} ${i.name || ''}`, textual: true },
@@ -1237,7 +1238,7 @@ export default function OwnerStats({ isActive }) {
       shortfall: (i) => min(i) - qty(i),
     };
   }, [lowIsStore]);
-  const { sorted: sortedLow, sort: lowSort, toggleSort: toggleLowSort, setSort: setLowSort } = useSort(lowSource, lowAccessors);
+  const { sorted: sortedLow, sort: lowSort, toggleSort: toggleLowSort, setSort: setLowSort } = useSort(lowSource, lowAccessors, LOW_STOCK_SORT);
 
   // Stock lists (low stock, dead stock): narrow down by category / sub-category
   const [stockCat, setStockCat] = useState('');
@@ -1266,7 +1267,7 @@ export default function OwnerStats({ isActive }) {
     (!activeStockCat || (i.category || '') === activeStockCat) && (!activeStockSub || i.sub_category === activeStockSub), [activeStockCat, activeStockSub]);
   const filteredDeadStock = useMemo(() => sortedDeadStock.filter(inStockFilter), [sortedDeadStock, inStockFilter]);
   const filteredLowStock = useMemo(() => sortedLow.filter(inStockFilter), [sortedLow, inStockFilter]);
-  const openStockList = (kind) => { setStockCat(''); setStockSub(''); setActiveModal(kind); };
+  const openStockList = (kind) => { setStockCat(''); setStockSub(''); setLowSort(LOW_STOCK_SORT); setActiveModal(kind); };
   const filteredDeadValue = filteredDeadStock.reduce((s, i) => s + (Number(i.deadValue) || 0), 0);
 
   if ((!salesData && isSalesLoading) || (!invData && isInvLoading)) {
@@ -1454,8 +1455,8 @@ export default function OwnerStats({ isActive }) {
               <div className="min-w-0">
                 <h3 id="stats-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
                   {activeModal === 'profit' && 'Profit & Sales Breakdown'}
-                  {activeModal === 'low-store' && (isWarehouseDisabled ? 'Items Running Low in Stock' : 'Items Running Low in Store')}
-                  {activeModal === 'low-warehouse' && `Items Running Low in Warehouse`}
+                  {activeModal === 'low-store' && (isWarehouseDisabled ? 'Low Stock' : 'Store Low Stock')}
+                  {activeModal === 'low-warehouse' && 'Warehouse Low Stock'}
                   {activeModal === 'dead-stock' && `Dead Stock`}
                   {activeModal === 'failed-syncs' && 'Failed Offline Transactions'}
                 </h3>
@@ -1575,13 +1576,13 @@ export default function OwnerStats({ isActive }) {
                   { key: 'category', label: 'Category', textual: true },
                   { key: 'barcode', label: 'Barcode', textual: true },
                 ] : [
-                  { key: 'name', label: 'Name', textual: true },
-                  { key: 'shortfall', label: 'Below minimum by' },
                   { key: 'qty', label: 'Current qty', dir: 'asc' },
+                  { key: 'shortfall', label: 'Below minimum by' },
+                  { key: 'name', label: 'Name', textual: true },
                   { key: 'category', label: 'Category', textual: true },
                   { key: 'barcode', label: 'Barcode', textual: true },
                 ];
-                const defaultSort = isDead ? { key: 'value', dir: 'desc' } : { key: 'name', dir: 'asc' };
+                const defaultSort = isDead ? { key: 'value', dir: 'desc' } : LOW_STOCK_SORT;
                 const current = sortState.key ? sortState : defaultSort;
                 const shown = isDead ? filteredDeadStock : filteredLowStock;
                 return (
@@ -1784,7 +1785,7 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>
                             {item.stock_store} {item.unit || 'PCS'}
                             {hasBatchBreakdown(item, 'stock_store') && (
                               <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help tabular-nums">{stockBatches(item, 'stock_store').length} batches</span>
@@ -1814,7 +1815,7 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-warning)' }}>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>
                             {item.stock_warehouse} {item.unit || 'PCS'}
                             {hasBatchBreakdown(item, 'stock_warehouse') && (
                               <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help tabular-nums">{stockBatches(item, 'stock_warehouse').length} batches</span>

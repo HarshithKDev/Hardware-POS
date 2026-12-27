@@ -156,8 +156,8 @@ export default function BillDetailsView({
             <PaymentBadge method={currentBill.payment_method} />
 
             {isVoided ? (
-              <span className="px-2.5 py-0.5 text-2xs font-semibold rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
-                Voided / Returned
+              <span className="px-2.5 py-0.5 text-2xs font-semibold uppercase rounded-full bg-[var(--color-error-bg)] text-[var(--color-error)] border border-[var(--color-error-border)]">
+                Returned
               </span>
             ) : (
               <span className="px-2.5 py-0.5 text-2xs font-semibold uppercase rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
@@ -169,7 +169,7 @@ export default function BillDetailsView({
           {/* Customer Title */}
           <div className="flex items-center gap-2.5 mt-1 flex-wrap">
             <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-              {currentBill.customer_name || (currentBill.customer_phone ? 'Customer' : 'Walk-in Customer')}
+              {currentBill.customer_name || 'No name'}
             </h1>
 
             {currentBill.customer_phone && (
@@ -316,7 +316,7 @@ export default function BillDetailsView({
                       </div>
 
                       <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
-                        <span className="text-2xs text-[var(--text-secondary)] uppercase block">Rate</span>
+                        <span className="text-2xs text-[var(--text-secondary)] uppercase block">Sold At</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                           {it.barcode === 'SCREWS' || it.is_screw ? '—' : `₹${formatINR(soldPrice, 2)}`}
                         </span>

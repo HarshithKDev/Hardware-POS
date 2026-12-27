@@ -34,7 +34,7 @@ const LEDGER_SORT = {
   date: (b) => new Date(b.created_at).getTime() || 0,
   customer: { get: (b) => b.customer_name || b.customer_phone || '', textual: true },
   cashier: { get: (b) => b.cashier_name || '', textual: true },
-  payment: { get: (b) => (b.status === 'voided' ? 'VOIDED' : (b.payment_method || '')), textual: true },
+  payment: { get: (b) => b.payment_method || '', textual: true },
   total: (b) => Number(b.total_amount) || 0,
 };
 const LEDGER_SORT_OPTIONS = [
@@ -794,9 +794,9 @@ export default function OwnerLedger({ isActive }) {
             <table className={`block md:table w-full md:table-fixed text-left md:text-center border-collapse ${(isLoadingBills && bills.length === 0 || bills.length === 0) ? 'h-full' : ''}`}>
             <colgroup className="hidden md:table-column-group">
               <col className="w-[15%] xl:w-[17%]" />
-              <col className="w-[30%] xl:w-[34%]" />
+              <col className="w-[28%] xl:w-[32%]" />
               <col className="w-[13%]" />
-              <col className="w-[13.5%] xl:w-[11%]" />
+              <col className="w-[15.5%] xl:w-[13%]" />
               <col className="w-[14%] xl:w-[13%]" />
               <col className="w-[14.5%] xl:w-[12%]" />
             </colgroup>
@@ -877,10 +877,8 @@ export default function OwnerLedger({ isActive }) {
                   </td>
 
                   <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                    {bill.status === 'voided' ? (
-                      <Badge tone="error">VOIDED</Badge>
-                    ) : bill.payment_method ? (
-                      <PaymentBadge method={bill.payment_method} />
+                    {bill.payment_method ? (
+                      <PaymentBadge method={bill.payment_method} className="max-xl:px-1! max-xl:gap-1!" />
                     ) : (
                       <span className="text-xs text-[var(--text-tertiary)]">--</span>
                     )}
@@ -972,11 +970,11 @@ export default function OwnerLedger({ isActive }) {
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-5' })}
                 title="Previous Page"
               >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Prev</span>
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Previous</span>
               </button>
 
               <div className="text-xs text-[var(--text-secondary)] text-center truncate px-1">
-                <span className="font-semibold text-[var(--color-accent)] hidden sm:inline">Global Search: </span>Page {salesPage + 1} • {bills.length} items
+                <span className="font-semibold text-[var(--color-accent)] hidden sm:inline">Global Search: </span>Page {salesPage + 1} • {bills.length} {bills.length === 1 ? 'bill' : 'bills'}
               </div>
 
               <button 

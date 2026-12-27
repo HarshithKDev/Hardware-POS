@@ -7,7 +7,7 @@ import { Banknote, QrCode, Split, Store } from 'lucide-react';
 const KINDS = {
   CASH: { label: 'Cash', Icon: Banknote, color: 'var(--color-success)' },
   UPI: { label: 'UPI', Icon: QrCode, color: 'var(--color-accent)' },
-  SPLIT: { label: 'Split', Icon: Split, color: 'var(--color-warning)', title: 'Split: part cash, part UPI' },
+  SPLIT: { label: 'UPI + Cash', Icon: Split, color: 'var(--color-warning)', title: 'Part UPI, part cash' },
   SHOWROOM: { label: 'Showroom', Icon: Store, color: 'var(--text-secondary)' },
 };
 

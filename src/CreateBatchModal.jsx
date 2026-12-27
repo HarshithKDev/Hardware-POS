@@ -157,13 +157,13 @@ export default function CreateBatchModal({ item, onClose, onBatchCreated }) {
       return showAlert("Please enter a valid Minimum Selling Price (MSP).", "Check the prices");
     }
     if (form.price === '' || isNaN(price) || price < 0) {
-      return showAlert("Please enter a valid Selling Price (MRP).", "Check the prices");
+      return showAlert("Please enter a valid MRP.", "Check the prices");
     }
     if (msp < cost) {
       return showAlert("MSP cannot be lower than Cost Price.", "Check the prices");
     }
     if (price < msp) {
-      return showAlert("Selling Price (MRP) cannot be lower than MSP.", "Check the prices");
+      return showAlert("MRP cannot be lower than MSP.", "Check the prices");
     }
 
     createBatchMutation.mutate(form);

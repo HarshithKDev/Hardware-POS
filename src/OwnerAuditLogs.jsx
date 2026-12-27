@@ -698,11 +698,11 @@ export default function OwnerAuditLogs() {
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-5' })}
               title="Previous Page"
             >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Prev</span>
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Previous</span>
             </button>
 
             <div className="text-xs text-[var(--text-secondary)] text-center truncate px-1">
-              <span className="font-semibold text-[var(--color-accent)] hidden sm:inline">Global Search: </span>Page {searchPage + 1} • {filteredLogs.length} items
+              <span className="font-semibold text-[var(--color-accent)] hidden sm:inline">Global Search: </span>Page {searchPage + 1} • {filteredLogs.length} {filteredLogs.length === 1 ? 'log' : 'logs'}
             </div>
 
             <button 

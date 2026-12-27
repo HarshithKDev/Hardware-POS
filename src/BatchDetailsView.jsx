@@ -875,16 +875,6 @@ export default function BatchDetailsView({
               />
               <button
                 type="button"
-                onClick={() => updateProductNameMutation.mutate(nameEditValue)}
-                disabled={updateProductNameMutation.isPending || !nameEditValue.trim()}
-                className={buttonClass({ variant: 'primary', size: 'sm' })}
-                title="Save Name (Enter)"
-              >
-                <Check className="w-3.5 h-3.5" />
-                <span>{updateProductNameMutation.isPending ? 'Saving…' : 'Save'}</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => {
                   setIsEditingName(false);
                   setNameEditValue(item.name || '');
@@ -894,6 +884,16 @@ export default function BatchDetailsView({
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Cancel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => updateProductNameMutation.mutate(nameEditValue)}
+                disabled={updateProductNameMutation.isPending || !nameEditValue.trim()}
+                className={buttonClass({ variant: 'primary', size: 'sm' })}
+                title="Save Name (Enter)"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{updateProductNameMutation.isPending ? 'Saving…' : 'Save'}</span>
               </button>
             </div>
           ) : (
@@ -948,16 +948,6 @@ export default function BatchDetailsView({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => updateProductDescriptionMutation.mutate(descriptionEditValue)}
-                  disabled={updateProductDescriptionMutation.isPending}
-                  className={buttonClass({ variant: 'primary', size: 'sm' })}
-                  title="Save Description"
-                >
-                  <Check className="w-3 h-3" />
-                  <span>{updateProductDescriptionMutation.isPending ? 'Saving…' : 'Save'}</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => {
                     setDescriptionEditValue(item?.description || '');
                     setIsEditingDescription(false);
@@ -967,6 +957,16 @@ export default function BatchDetailsView({
                 >
                   <X className="w-3 h-3" />
                   <span>Cancel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateProductDescriptionMutation.mutate(descriptionEditValue)}
+                  disabled={updateProductDescriptionMutation.isPending}
+                  className={buttonClass({ variant: 'primary', size: 'sm' })}
+                  title="Save Description"
+                >
+                  <Check className="w-3 h-3" />
+                  <span>{updateProductDescriptionMutation.isPending ? 'Saving…' : 'Save'}</span>
                 </button>
               </div>
             </div>
@@ -1050,20 +1050,6 @@ export default function BatchDetailsView({
               <div className="flex items-center gap-1 ml-1.5 pl-1.5 border-l border-[var(--border-light)]">
                 <button
                   onClick={() => {
-                    updateMinQtyMutation.mutate({
-                      storeQty: minQtyForm.store,
-                      whseQty: isWarehouseDisabled ? 0 : minQtyForm.warehouse
-                    });
-                  }}
-                  disabled={updateMinQtyMutation.isPending}
-                  className={buttonClass({ variant: 'primary', size: 'sm' })}
-                  title="Save Minimum Quantities"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{updateMinQtyMutation.isPending ? '...' : 'Save'}</span>
-                </button>
-                <button
-                  onClick={() => {
                     setIsEditingMinQty(false);
                     setMinQtyForm({
                       store: item.min_quantity_store ?? 0,
@@ -1075,6 +1061,20 @@ export default function BatchDetailsView({
                   aria-label="Cancel editing minimum quantities"
                 >
                   <X className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => {
+                    updateMinQtyMutation.mutate({
+                      storeQty: minQtyForm.store,
+                      whseQty: isWarehouseDisabled ? 0 : minQtyForm.warehouse
+                    });
+                  }}
+                  disabled={updateMinQtyMutation.isPending}
+                  className={buttonClass({ variant: 'primary', size: 'sm' })}
+                  title="Save Minimum Quantities"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{updateMinQtyMutation.isPending ? '...' : 'Save'}</span>
                 </button>
               </div>
             </div>
@@ -1220,7 +1220,7 @@ export default function BatchDetailsView({
             <PackageCheck className="w-12 h-12 text-[var(--text-tertiary)] mb-3" />
             <h3 className="text-base font-bold text-[var(--text-primary)]">No active batch</h3>
             <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-sm">
-              This product currently does not have any inventory batches. Click "Create Batch" to initialize stock, cost price, and selling prices.
+              This product currently does not have any inventory batches. Click "Create Batch" to initialize stock, cost price, MSP and MRP.
             </p>
             <button
               onClick={() => setCreateBatchModalOpen(true)}
@@ -1277,6 +1277,21 @@ export default function BatchDetailsView({
                         <>
                           <button
                             onClick={() => {
+                              setIsEditingBatch(false);
+                              setBatchEditForm({
+                                wholesaler: activeBatch.supplier || '',
+                                cost: priceInputValue(activeBatch.purchase_cost, item?.cost_price),
+                                msp: priceInputValue(activeBatch.msp, item?.msp, item?.cost_price),
+                                mrp: priceInputValue(activeBatch.selling_price, item?.price)
+                              });
+                            }}
+                            className={buttonClass({ variant: 'secondary', size: 'sm' })}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => {
                               const numCost = Number(batchEditForm.cost);
                               if (batchEditForm.cost === '' || isNaN(numCost) || numCost < 0) {
                                 showAlert("Please enter a valid non-negative Cost Price.", "Check the prices");
@@ -1289,7 +1304,7 @@ export default function BatchDetailsView({
                               }
                               const numMrp = Number(batchEditForm.mrp);
                               if (isNaN(numMrp) || numMrp <= 0 || batchEditForm.mrp === '') {
-                                showAlert("Please enter a valid positive Selling Price (MRP).", "Check the prices");
+                                showAlert("Please enter a valid positive MRP.", "Check the prices");
                                 return;
                               }
                               if (numMsp < numCost) {
@@ -1297,7 +1312,7 @@ export default function BatchDetailsView({
                                 return;
                               }
                               if (numMrp < numMsp) {
-                                showAlert(`Selling Price / MRP (₹${formatINR(numMrp, 2)}) cannot be lower than MSP (₹${formatINR(numMsp, 2)}).`, "Check the prices");
+                                showAlert(`MRP (₹${formatINR(numMrp, 2)}) cannot be lower than MSP (₹${formatINR(numMsp, 2)}).`, "Check the prices");
                                 return;
                               }
                               updateBatchMutation.mutate({
@@ -1313,21 +1328,6 @@ export default function BatchDetailsView({
                           >
                             <Check className="w-3.5 h-3.5" />
                             {updateBatchMutation.isPending ? 'Saving…' : 'Save'}
-                          </button>
-                          <button
-                            onClick={() => {
-                              setIsEditingBatch(false);
-                              setBatchEditForm({
-                                wholesaler: activeBatch.supplier || '',
-                                cost: priceInputValue(activeBatch.purchase_cost, item?.cost_price),
-                                msp: priceInputValue(activeBatch.msp, item?.msp, item?.cost_price),
-                                mrp: priceInputValue(activeBatch.selling_price, item?.price)
-                              });
-                            }}
-                            className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            Cancel
                           </button>
                         </>
                       ) : (

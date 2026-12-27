@@ -36,7 +36,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
       shortcuts: [
         { keys: ['1', 'C'], description: 'Select Cash Payment' },
         { keys: ['2', 'U'], description: 'Select UPI Payment' },
-        { keys: ['3', 'S'], description: 'Select Split (Cash + UPI)' },
+        { keys: ['3', 'S'], description: 'Select UPI + Cash' },
         { keys: ['4', 'H'], description: 'Select Showroom (Pending)' },
         { keys: ['Enter ↵'], description: 'Complete Sale / Confirm Payment' },
         { keys: ['Esc'], description: 'Cancel & Close Payment Modal' },

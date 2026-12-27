@@ -51,11 +51,11 @@ export default function ShowroomDetailsView({
           type="button"
           onClick={onBack}
           aria-label="Back to Showroom"
-          className={buttonClass({ variant: 'secondary', size: 'md' })}
+          className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1.5' })}
           title="Back to Showroom"
         >
-          <ArrowLeft className="w-4 h-4 text-[var(--color-accent)]" />
-          <span>Back to Showroom</span>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back</span>
         </button>
       </div>
 

@@ -18,7 +18,7 @@ import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo, 
 import { SCAN_TIMEOUT_MS } from './constants';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 
-import { ScanLine, Check, Plus, Trash2, WifiOff, X } from 'lucide-react';
+import { ScanLine, Check, Plus, Search, Trash2, WifiOff, X } from 'lucide-react';
 import CartTable, { formatUnitBadge } from './components/cart/CartTable';
 import CartMobileView from './components/cart/CartMobileView';
 import { playScanSuccessSound, playScanErrorSound, playPaymentSuccessSound } from './services/audio';
@@ -1317,7 +1317,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         }
         const splitTotalCents = Math.round(Number(checkoutModal.splitCash) * 100) + Math.round(Number(checkoutModal.splitUpi) * 100);
         if (splitTotalCents < activeTotalCents) {
-          setCheckoutModal(prev => ({ ...prev, error: "Split payment amounts must equal or exceed the total due." }));
+          setCheckoutModal(prev => ({ ...prev, error: "UPI and cash together must equal or exceed the total due." }));
           return;
         }
         if (Math.round(Number(checkoutModal.splitUpi) * 100) > activeTotalCents) {
@@ -2437,8 +2437,9 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             <div className="mt-2 short:mt-0 md:mt-3 flex flex-wrap short:flex-nowrap items-center gap-2.5">
               <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full short:flex-1 min-w-0 md:w-auto flex items-center gap-2 md:block">
                 <div className="flex items-center w-full md:w-80 lg:w-[26rem] h-11 md:h-10 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
+                  <Search className="w-4 h-4 ml-3 shrink-0 pointer-events-none text-[var(--text-tertiary)]" aria-hidden="true" />
                   <label htmlFor="manual-barcode" className="sr-only">Barcode</label>
-                  <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full px-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
+                  <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full pl-2 pr-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
                   <button type="submit" aria-label="Add barcode" className="tap-area relative h-full px-3 text-sm font-semibold focus:outline-none transition-colors border-none rounded-none bg-transparent hover:bg-[var(--bg-hover)] focus:ring-0 focus:outline-none shrink-0" style={{ color: 'var(--color-accent)', outline: 'none', border: 'none' }}>Add</button>
                 </div>
                 {(activeTab === 'checkout' || activeTab === 'receive' || activeTab === 'transfer') && (

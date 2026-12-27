@@ -238,7 +238,7 @@ export default function OwnerCatalog() {
     if (!form.category.trim()) return showAlert("Category is required.", "Check the product details");
     if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Check the product details");
     if (Number(form.msp) < Number(form.cost_price)) return showAlert("MSP cannot be lower than Cost Price.", "Check the prices");
-    if (Number(form.price) < Number(form.msp)) return showAlert("Selling Price cannot be lower than MSP.", "Check the prices");
+    if (Number(form.price) < Number(form.msp)) return showAlert("MRP cannot be lower than MSP.", "Check the prices");
     if (!nextBarcode) return showAlert("System is generating the next barcode, please wait.", "Barcode not ready");
 
     addItemMutation.mutate({ ...form, barcode: nextBarcode });
