@@ -18,7 +18,7 @@ import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle } from '.
 import { useMediaQuery, usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
 import { ClipboardList } from 'lucide-react';
 
-export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
+export default function OwnerInventory({ viewType, onOpenBatchDetails, onFilteredChange }) {
   // Phones: the dropdown filters and sorting open with the Filter button next to the search box
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Small laptops (under 1280px): category and sub-category go under the item name instead of in their own columns
@@ -57,6 +57,13 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails }) {
       window.sessionStorage.removeItem(`pos_inv_subcat_${shopId}_${viewType}`);
     } catch (e) {}
   }, [shopId, viewType, setInventorySearch, setDebouncedSearch, setSortOption, setFilterCategory, setFilterSubcategory]);
+
+  // The page title (outside this list) offers Reset only when there is something to reset
+  const isFiltered = Boolean(inventorySearch || filterCategory || filterSubcategory) || sortOption !== 'barcode-asc';
+  useEffect(() => {
+    onFilteredChange?.(isFiltered);
+    return () => onFilteredChange?.(false);
+  }, [isFiltered, onFilteredChange]);
 
   useEffect(() => {
     const handleReset = () => handleResetFilters();

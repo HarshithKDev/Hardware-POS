@@ -1390,10 +1390,10 @@ export default function BatchDetailsView({
                     </div>
               </div>
 
-              {/* Metrics Grid */}
-              <div className={`grid grid-cols-2 sm:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-4' : 'lg:grid-cols-5'} gap-3`}>
+              {/* Metrics Grid. On phones: stock on the first line, then the three prices on one line */}
+              <div className={`grid max-sm:grid-cols-6 sm:grid-cols-3 ${isWarehouseDisabled ? 'lg:grid-cols-4' : 'lg:grid-cols-5'} gap-3`}>
                 {/* Cost Price */}
-                <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+                <div className="max-sm:col-span-2 min-w-0 p-3 max-sm:px-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     Cost
                   </span>
@@ -1416,7 +1416,7 @@ export default function BatchDetailsView({
                 </div>
 
                 {/* MSP */}
-                <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+                <div className="max-sm:col-span-2 min-w-0 p-3 max-sm:px-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     MSP
                   </span>
@@ -1438,7 +1438,7 @@ export default function BatchDetailsView({
                 </div>
 
                 {/* MRP */}
-                <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+                <div className="max-sm:col-span-2 min-w-0 p-3 max-sm:px-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                   <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     MRP
                   </span>
@@ -1461,7 +1461,7 @@ export default function BatchDetailsView({
 
                 {/* Warehouse Stock */}
                 {!isWarehouseDisabled && (
-                  <div className="p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+                  <div className="max-sm:-order-1 max-sm:col-span-3 p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
                     <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                       Warehouse Stock
                     </span>
@@ -1475,7 +1475,7 @@ export default function BatchDetailsView({
                 )}
 
                 {/* Store Stock */}
-                <div className="max-sm:last:odd:col-span-2 p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]">
+                <div className={`max-sm:-order-2 ${isWarehouseDisabled ? 'max-sm:col-span-6' : 'max-sm:col-span-3'} p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)]`}>
                   <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
                     {isWarehouseDisabled ? 'Current Stock' : 'Store Stock'}
                   </span>

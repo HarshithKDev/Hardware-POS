@@ -8,6 +8,8 @@ import { RotateCcw } from 'lucide-react';
  * @param {string} title - The title text (e.g. "Store Inventory", "Sales & Returns"): the same words as the menu entry
  * @param {Function} [onReset] - Callback invoked to reset page state. Leave it out on pages with
  *   nothing to reset: the title then looks the same, without the Reset button.
+ * @param {boolean} [canReset=true] - False while everything is already at its default: phones then
+ *   leave the button out, so it only takes up room when it does something
  * @param {string} [subtitle] - Optional subtitle text rendered underneath
  * @param {string} [className] - Optional custom CSS classes for the container
  * @param {string} [tag="h1"] - HTML heading tag ("h1" or "h2")
@@ -17,6 +19,7 @@ import { RotateCcw } from 'lucide-react';
 export default function PageTitleReset({
   title,
   onReset,
+  canReset = true,
   subtitle,
   className = '',
   tag: HeadingTag = 'h1',
@@ -47,7 +50,7 @@ export default function PageTitleReset({
             onClick={handleClick}
             title={tooltip}
             aria-label={resetLabel === 'Reset' ? 'Reset filters' : resetLabel}
-            className="tap-area relative inline-flex items-center gap-1 h-8 px-1.5 rounded-md bg-transparent text-xs font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors"
+            className={`${canReset ? '' : 'max-md:hidden'} tap-area relative inline-flex items-center gap-1 h-8 px-1.5 rounded-md bg-transparent text-xs font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] transition-colors`}
           >
             <RotateCcw className={`w-3.5 h-3.5 transition-transform duration-300 ${isRotating ? '-rotate-180' : ''}`} aria-hidden="true" />
             <span>{resetLabel}</span>

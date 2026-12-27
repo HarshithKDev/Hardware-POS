@@ -400,6 +400,7 @@ export default function OwnerAuditLogs() {
         <PageTitleReset
           title="Audit Logs"
           onReset={handleResetAuditLogs}
+          canReset={activeFilterCount > 0 || Boolean(searchTerm) || datePageIndex > 0 || Boolean(customDate)}
           tooltip="Reset audit log filters, user selection, and date to default"
         />
         
@@ -543,7 +544,7 @@ export default function OwnerAuditLogs() {
         </div>
       )}
 
-      <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm md:rounded-lg border border-[var(--border-light)] mb-4 bg-transparent">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip md:shadow-sm md:rounded-lg md:border border-[var(--border-light)] mb-4 bg-transparent">
         {isLoading && rawLogs.length === 0 ? (
           <TableSkeleton rows={10} cols={5} label="Loading logs…" />
         ) : error ? (
@@ -569,7 +570,7 @@ export default function OwnerAuditLogs() {
               <th className="p-3 w-24 text-center">User</th>
             </tr>
           </thead>
-          <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group p-2 md:p-0">
+          <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group">
             {filteredLogs.map(log => {
               const styles = getActionStyles(log.action_type);
               const openDetails = () => setSelectedLog(log);

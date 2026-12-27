@@ -22,7 +22,7 @@ async function readLines(billIds, shopId, owner) {
 }
 
 /** { [billId]: lines } for these bills. A bill without lines gets an empty list. */
-export async function fetchSaleItems(bills, { shopId, owner } = {}) {
+export async function fetchSaleItems(bills, { shopId, owner, legacyScrews = true } = {}) {
   const ids = bills.map(b => b.id);
   const parts = [];
   for (let i = 0; i < ids.length; i += BILLS_PER_READ) parts.push(ids.slice(i, i + BILLS_PER_READ));
@@ -33,7 +33,7 @@ export async function fetchSaleItems(bills, { shopId, owner } = {}) {
   rows.forEach((row) => byBill[row.bill_id]?.push({ ...row, is_loose_item: loose.has(row.barcode) }));
   bills.forEach((bill) => {
     // Very old bills: their screws charge was only in the total
-    if (byBill[bill.id].length > 0) byBill[bill.id] = withLegacyScrews(bill, byBill[bill.id]);
+    if (legacyScrews && byBill[bill.id].length > 0) byBill[bill.id] = withLegacyScrews(bill, byBill[bill.id]);
   });
   return byBill;
 }

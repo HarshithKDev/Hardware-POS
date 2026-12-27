@@ -15,7 +15,7 @@ export default function SaleContents({ bill, lines, isLoading = false, failed = 
   const row = `flex items-baseline gap-1.5 min-w-0 max-w-full ${centred ? 'justify-center' : ''}`;
 
   return (
-    <div className={`flex flex-col gap-0.5 min-w-0 text-xs ${centred ? 'items-center' : ''}`}>
+    <div className={`flex flex-col gap-0.5 min-w-0 ${centred ? 'text-xs items-center' : 'text-sm'}`}>
       {(name || phone) && (
         <div className={`${row} font-semibold text-[var(--text-primary)]`}>
           {name && <span className="truncate" title={name}>{name}</span>}

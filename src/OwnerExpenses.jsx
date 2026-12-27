@@ -5,7 +5,7 @@ import { useApp } from './AppContext';
 import { EXPENSES_CHANGED_EVENT } from './services/liveRefresh';
 import { generateId, formatDateTime, formatINR } from './utils';
 import { Receipt, Plus, CheckCircle, Trash2 } from 'lucide-react';
-import { Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField } from './components/ui';
+import { PaymentBadge, Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField } from './components/ui';
 
 const EXPENSE_SORT = {
   date: (e) => new Date(e.created_at).getTime() || 0,
@@ -377,6 +377,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
         <PageTitleReset
           title="Expenses"
           onReset={handleResetExpenses}
+          canReset={period !== 'all'}
           tooltip="Reset filters and refresh expenses"
         />
 
@@ -462,19 +463,17 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                       </span>
                     </div>
 
-                    {/* When both don't fit on one line the date moves below, instead of each wrapping in two */}
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-[var(--text-secondary)]">
-                      <span className="min-w-0">{exp.worker_name || 'General'}{exp.category ? ` · ${exp.category}` : ''}{exp.payment_mode ? ` · ${exp.payment_mode}` : ''}</span>
-                      <span className="whitespace-nowrap">{formatDateTime(exp.created_at).full}</span>
-                    </div>
-                    {(exp._pending || canDelete) && (
-                      <div className="flex items-center justify-between text-xs">
-                        {exp._pending ? <span className="font-bold text-[var(--color-warning)]">Not synced</span> : <span />}
-                        {canDelete && (
-                          <button type="button" onClick={() => handleDeleteExpense(exp)} className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete</button>
-                        )}
+                    {/* Same places as on the sale cards: how it was paid at the left edge, the button at the right */}
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                      <PaymentBadge method={exp.payment_mode} className="shrink-0" />
+                      <div className="flex-1 min-w-0 leading-snug">
+                        <p className="truncate">{exp.worker_name || 'General'}{exp.category ? ` · ${exp.category}` : ''}</p>
+                        <p className="truncate">{exp._pending ? <span className="font-bold text-[var(--color-warning)]">Not synced</span> : formatDateTime(exp.created_at).full}</p>
                       </div>
-                    )}
+                      {canDelete && (
+                        <button type="button" onClick={() => handleDeleteExpense(exp)} aria-label={`Delete ${exp.reason || 'expense'}`} className={buttonClass({ variant: 'quiet-danger', size: 'sm', className: 'max-[359px]:px-2' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /><span className="max-[359px]:hidden">Delete</span></button>
+                      )}
+                    </div>
                   </div>
                 );
               })}

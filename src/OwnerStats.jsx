@@ -1314,6 +1314,7 @@ export default function OwnerStats({ isActive }) {
         <PageTitleReset
           title="Overview"
           onReset={handleResetStats}
+          canReset={globalTimeframe !== 'today'}
           tooltip="Reset overview timeframe to Today"
         />
         <div className="flex items-center gap-2.5 flex-wrap">
