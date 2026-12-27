@@ -6,7 +6,7 @@ import { casUpdateRow } from './services/atomicStock';
 import { beginCriticalWork } from './services/busyGuard';
 import { returnItemsAtomic } from './services/posRpc';
 import { EmptyState, LoadFailed } from './SharedUI';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
 import { formatDateTime, escapeIlike, formatDayHeader, useSessionState } from './utils';
 import { SALES_PER_PAGE } from './constants';
@@ -18,6 +18,8 @@ import { withLegacyScrews } from './services/legacyScrews';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import PageTitleReset from './components/PageTitleReset';
 import { activatableRow } from './hooks/rowActivation';
+import SaleContents from './components/ledger/SaleContents';
+import { fetchSaleItems } from './services/saleItems';
 import DayClosingModal from './components/reports/DayClosingModal';
 
 // Day closing report: hidden for now at the owner's request. Set to true to bring the button back.
@@ -322,6 +324,17 @@ export default function OwnerLedger({ isActive }) {
     enabled: isActive,
     staleTime: 1000 * 60 * 2,
   });
+  // What each listed sale contained. Named 'bill_items' so a sale or return on any counter refreshes it.
+  const { data: saleItems, isFetching: isLoadingSaleItems, isError: saleItemsFailed } = useQuery({
+    queryKey: ['bill_items', 'sales-list', shopId, bills.map(b => b.id)],
+    queryFn: () => fetchSaleItems(bills, { shopId, owner: isOwner }),
+    enabled: isActive && bills.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 2,
+  });
+  const saleContents = (bill, centred) => (
+    <SaleContents bill={bill} lines={saleItems?.[bill.id]} isLoading={isLoadingSaleItems} failed={saleItemsFailed} searchText={searchQuery} centred={centred} />
+  );
   const daySales = useMemo(() => {
     const kept = bills.filter(b => b.status !== 'voided');
     return { count: kept.length, total: kept.reduce((sum, b) => sum + (Number(b.total_amount) || 0), 0) };
@@ -526,6 +539,7 @@ export default function OwnerLedger({ isActive }) {
         showAlert(`${isAll ? 'Full bill' : 'Selected items'} returned.`, "Success");
       }
       queryClient.invalidateQueries({ queryKey: ['bills'] });
+      queryClient.invalidateQueries({ queryKey: ['bill_items'] });
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
       
@@ -753,21 +767,21 @@ export default function OwnerLedger({ isActive }) {
           <div className="w-full max-w-full h-full">
             <table className={`block md:table w-full md:table-fixed text-left md:text-center border-collapse ${(isLoadingBills && bills.length === 0 || bills.length === 0) ? 'h-full' : ''}`}>
             <colgroup className="hidden md:table-column-group">
-              <col style={{ width: '20%' }} />
-              <col style={{ width: '24%' }} />
-              <col style={{ width: '16%' }} />
-              <col style={{ width: '12%' }} />
-              <col style={{ width: '14%' }} />
-              <col style={{ width: '14%' }} />
+              <col className="w-[15%] xl:w-[17%]" />
+              <col className="w-[30%] xl:w-[34%]" />
+              <col className="w-[13%]" />
+              <col className="w-[13.5%] xl:w-[11%]" />
+              <col className="w-[14%] xl:w-[13%]" />
+              <col className="w-[14.5%] xl:w-[12%]" />
             </colgroup>
             <thead className="hidden md:table-header-group sticky top-0 z-20 glass-header" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
               <tr className="text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                <SortTh label="Date & Time" sortKey="date" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[20%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                <SortTh label="Customer" sortKey="customer" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[24%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                <SortTh label="Cashier" sortKey="cashier" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[16%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                <SortTh label="Payment" sortKey="payment" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[12%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                <SortTh label="Total (₹)" sortKey="total" sort={billSort} onSort={toggleBillSort} className="h-10 px-3 w-[14%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                <th className="h-10 px-3 w-[14%] text-center">Action</th>
+                <SortTh label="Date & Time" sortKey="date" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                <SortTh label="Customer & Items" sortKey="customer" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                <SortTh label="Cashier" sortKey="cashier" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                <SortTh label="Payment" sortKey="payment" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                <SortTh label="Total (₹)" sortKey="total" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                <th className="h-10 px-1.5 xl:px-3 text-center">Action</th>
               </tr>
             </thead>
             <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group p-2 md:p-0">
@@ -797,20 +811,7 @@ export default function OwnerLedger({ isActive }) {
                         <span className={`text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--color-accent)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
                       </div>
                     </div>
-                    {/* Customer only when one was entered (most sales are walk-ins) */}
-                    {(bill.customer_phone || bill.customer_name) && (
-                      <div className="text-xs font-semibold text-[var(--text-primary)] mt-1.5 flex items-center gap-1.5 flex-wrap">
-                        {bill.customer_phone && (
-                          <span className="font-bold flex items-center gap-1">
-                            <Phone className="w-3 h-3 text-[var(--color-accent)]" />
-                            {bill.customer_phone}
-                          </span>
-                        )}
-                        {bill.customer_name && (
-                          <span className="text-[var(--text-secondary)]">{bill.customer_phone ? `(${bill.customer_name})` : bill.customer_name}</span>
-                        )}
-                      </div>
-                    )}
+                    <div className="mt-2">{saleContents(bill, false)}</div>
                     <div className="flex justify-between items-center pt-2 border-t border-[var(--border-light)] mt-2.5">
                       <div className="text-xs font-medium capitalize text-[var(--text-secondary)]">Cashier: {bill.cashier_name}</div>
                       <div className="flex items-center gap-2">
@@ -834,35 +835,22 @@ export default function OwnerLedger({ isActive }) {
                   </td>
 
                   {/* Desktop Table Cells - Center Aligned */}
-                  <td className="hidden md:table-cell py-4 px-3 w-[20%] text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
-                    <span className="font-semibold text-xs text-[var(--text-primary)] whitespace-nowrap">{formatDateTime(bill.created_at).full}</span>
+                  <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+                    {/* The time drops to a second line on narrow laptops */}
+                    <span className="font-semibold text-xs text-[var(--text-primary)] xl:whitespace-nowrap">
+                      {formatDateTime(bill.created_at).datePart}, <span className="whitespace-nowrap">{formatDateTime(bill.created_at).timePart}</span>
+                    </span>
                   </td>
 
-                  <td className="hidden md:table-cell py-4 px-3 w-[24%] text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                    {bill.customer_phone || bill.customer_name ? (
-                      <div className="flex flex-col items-center justify-center">
-                        {bill.customer_phone && (
-                          <span className="font-semibold text-xs flex items-center justify-center gap-1 text-[var(--text-primary)]">
-                            <Phone className="w-3 h-3 text-[var(--color-accent)] shrink-0" />
-                            {bill.customer_phone}
-                          </span>
-                        )}
-                        {bill.customer_name && (
-                          <span className="text-xs text-[var(--text-secondary)]">
-                            {bill.customer_name}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-sm text-[var(--text-tertiary)]" title="Walk-in customer">—</span>
-                    )}
+                  <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
+                    {saleContents(bill, true)}
                   </td>
 
-                  <td className="hidden md:table-cell py-4 px-3 w-[16%] text-sm text-center capitalize" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
+                  <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-sm text-center capitalize" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
                     <span className="font-medium">{bill.cashier_name}</span>
                   </td>
 
-                  <td className="hidden md:table-cell py-4 px-3 w-[12%] text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
+                  <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
                     {bill.status === 'voided' ? (
                       <Badge tone="error">VOIDED</Badge>
                     ) : bill.payment_method ? (
@@ -872,12 +860,12 @@ export default function OwnerLedger({ isActive }) {
                     )}
                   </td>
 
-                  <td className="hidden md:table-cell py-4 px-3 w-[14%] text-center text-sm font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: bill.status === 'voided' ? 'var(--text-tertiary)' : 'var(--text-primary)', textDecoration: bill.status === 'voided' ? 'line-through' : 'none' }}>
+                  <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-center text-sm font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: bill.status === 'voided' ? 'var(--text-tertiary)' : 'var(--text-primary)', textDecoration: bill.status === 'voided' ? 'line-through' : 'none' }}>
                     ₹{formatINR(Number(bill.total_amount), 2)}
                   </td>
 
                   {/* Dedicated Return Button on ALL Rows */}
-                  <td className="hidden md:table-cell py-4 px-3 w-[14%] text-center">
+                  <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-center">
                     {bill.status === 'voided' ? (
                       <Badge tone="error">RETURNED</Badge>
                     ) : (

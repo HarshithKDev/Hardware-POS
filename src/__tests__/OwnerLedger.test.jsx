@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import OwnerLedger from '../OwnerLedger';
 import { AppProvider } from '../AppContext';
@@ -174,8 +174,8 @@ describe('OwnerLedger (Sales History & Merged Returns)', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/process return & refund/i)).toBeInTheDocument();
-      expect(screen.getByText('Stainless Steel Screws')).toBeInTheDocument();
-      expect(screen.getByText('Copper Wire Cut')).toBeInTheDocument();
+      expect(within(screen.getByRole('dialog')).getByText('Stainless Steel Screws')).toBeInTheDocument();
+      expect(within(screen.getByRole('dialog')).getByText('Copper Wire Cut')).toBeInTheDocument();
       expect(screen.getByText(/non-returnable \(cut item\)/i)).toBeInTheDocument();
       const checkboxes = screen.getAllByRole('checkbox');
       expect(checkboxes[0]).not.toBeDisabled();
