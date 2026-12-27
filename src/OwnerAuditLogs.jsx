@@ -8,6 +8,7 @@ import { X, Calendar, ChevronLeft, ChevronRight, Search, SlidersHorizontal } fro
 import PageTitleReset from './components/PageTitleReset';
 import { Button, buttonClass, DateField, FilterToggle, Modal, TableSkeleton } from './components/ui';
 import { groupTransactionLogs } from './services/auditGrouping';
+import { useDayStepper } from './hooks/useDayStepper';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import AuditLogDetailsModal from './components/audit/AuditLogDetailsModal';
 import { getInventoryByQuery } from './services/db';
@@ -264,6 +265,14 @@ export default function OwnerAuditLogs() {
     }
     return new Date().toLocaleDateString('en-CA');
   }, [customDate, availableDates, datePageIndex]);
+
+  const { hasOlder: hasOlderDay, hasNewer: hasNewerDay, goOlder: goToOlderDay, goNewer: goToNewerDay } = useDayStepper({
+    currentDay,
+    dates: availableDates,
+    hasMore: hasOlderDays,
+    loadMore: loadOlderDays,
+    goTo: (index) => { setCustomDate(''); setDatePageIndex(index); },
+  });
 
   const { data: auditResult, isLoading, error } = useQuery({
     queryKey: ['unifiedAuditLogs', shopId, isSearching, debouncedSearch, searchPage, currentDay, sortOrder],
@@ -646,11 +655,8 @@ export default function OwnerAuditLogs() {
         {!isSearching ? (
           <>
             <button 
-              onClick={() => {
-                setCustomDate('');
-                setDatePageIndex(p => Math.max(0, p - 1));
-              }} 
-              disabled={datePageIndex === 0 && (!customDate || customDate === availableDates[0])} 
+              onClick={goToOlderDay}
+              disabled={!hasOlderDay}
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
               title="Previous Day"
             >
@@ -676,13 +682,8 @@ export default function OwnerAuditLogs() {
             </div>
 
             <button 
-              onClick={async () => {
-                setCustomDate('');
-                // At the end of the loaded days: load older days first, then step back
-                if (datePageIndex >= availableDates.length - 1 && hasOlderDays) await loadOlderDays();
-                setDatePageIndex(p => p + 1);
-              }} 
-              disabled={availableDates.length === 0 || (datePageIndex >= availableDates.length - 1 && !hasOlderDays && (!customDate || customDate === availableDates[availableDates.length - 1]))} 
+              onClick={goToNewerDay}
+              disabled={!hasNewerDay}
               className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
               title="Next Day"
             >
