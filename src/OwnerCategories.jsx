@@ -250,6 +250,7 @@ export default function OwnerCategories() {
         title="Categories & Sub-categories"
         subtitle="Group your items. Pick a category to see and edit its sub-categories."
         onReset={handleResetCategories}
+          canReset={Boolean(newCategory || selectedCategory || newSubcategory || categorySearch)}
         tooltip="Clear the search and the add fields"
       />
 

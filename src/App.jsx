@@ -5,6 +5,7 @@ import { MobileScannerModal, ProductInfoModal } from './AppModals';
 import { AlertDialog, ConfirmDialog } from './Dialog';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from './AppContext';
+import { SIGN_OUT_REQUEST } from './services/signOutRequest';
 import { startBackgroundSync, stopBackgroundSync } from './services/sync';
 import { startLiveRefresh, stopLiveRefresh } from './services/liveRefresh';
 import { logActivity } from './services/auditLog';
@@ -41,6 +42,11 @@ function App() {
   });
   const [isSetupNeeded, setIsSetupNeeded] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  useEffect(() => {
+    const ask = () => setShowLogoutConfirm(true);
+    window.addEventListener(SIGN_OUT_REQUEST, ask);
+    return () => window.removeEventListener(SIGN_OUT_REQUEST, ask);
+  }, []);
   const [isMobileScannerOpen, setIsMobileScannerOpen] = useState(false);
   const [scannedProduct, setScannedProduct] = useState(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -731,9 +737,10 @@ function App() {
               {isDarkMode ? <Sun size={15} strokeWidth={2.25} /> : <Moon size={15} strokeWidth={2.25} />}
               <span>{isDarkMode ? 'Light' : 'Dark'}</span>
             </button>
+            {/* On phones this is in the More menu */}
             <button
               onClick={() => setShowLogoutConfirm(true)}
-              className="tap-area relative h-10 min-w-12 px-1 max-md:flex-col max-md:gap-0.5 short:h-7! short:px-2! short:flex-row! short:gap-1.5! max-md:border-transparent md:h-9 md:w-28 rounded-md text-2xs md:text-xs font-semibold leading-none transition-colors shrink-0 flex items-center justify-center md:gap-2 border md:border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
+              className="tap-area relative md:h-9 md:w-28 rounded-md text-xs font-semibold leading-none transition-colors shrink-0 hidden md:flex items-center justify-center md:gap-2 border border-[var(--border-medium)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-heavy)] cursor-pointer"
               aria-label="Sign Out"
               title="Sign Out"
             >

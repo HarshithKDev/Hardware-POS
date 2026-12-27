@@ -18,6 +18,8 @@ import { withLegacyScrews } from './services/legacyScrews';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import PageTitleReset from './components/PageTitleReset';
 import { activatableRow } from './hooks/rowActivation';
+import LedgerDayBar from './components/ledger/LedgerDayBar';
+import { usePhoneLayout } from './hooks/useMediaQuery';
 import SaleContents from './components/ledger/SaleContents';
 import { fetchSaleItems } from './services/saleItems';
 import DayClosingModal from './components/reports/DayClosingModal';
@@ -118,6 +120,7 @@ export default function OwnerLedger({ isActive }) {
   const [isClosingOpen, setIsClosingOpen] = useState(false);
   const isOwner = userRole === 'owner';
   const queryClient = useQueryClient();
+  const isPhone = usePhoneLayout();
   const shopId = localStorage.getItem('shop_id');
 
   const [salesPage, setSalesPage] = useSessionState(`pos_ledger_sales_page_${shopId}`, 0);
@@ -340,6 +343,31 @@ export default function OwnerLedger({ isActive }) {
     return { count: kept.length, total: kept.reduce((sum, b) => sum + (Number(b.total_amount) || 0), 0) };
   }, [bills]);
   const { sorted: sortedBills, sort: billSort, toggleSort: toggleBillSort, setSort: setBillSort } = useSort(bills, LEDGER_SORT);
+
+  // Moving between days: laptops under the list, phones above it
+  const pickDay = (e) => {
+    const selected = e.target.value;
+    if (!selected) return;
+    const idx = availableDates.indexOf(selected);
+    if (idx >= 0) {
+      setDatePageIndex(idx);
+      setCustomDate('');
+    } else {
+      setCustomDate(selected);
+    }
+  };
+  const goToNewerDay = () => {
+    setCustomDate('');
+    setDatePageIndex(p => Math.max(0, p - 1));
+  };
+  const goToOlderDay = async () => {
+    setCustomDate('');
+    // At the end of the loaded days: load older days first, then step back
+    if (datePageIndex >= availableDates.length - 1 && hasOlderDays) await loadOlderDays();
+    setDatePageIndex(p => p + 1);
+  };
+  const hasNewerDay = !(datePageIndex === 0 && (!customDate || customDate === availableDates[0]));
+  const hasOlderDay = !(availableDates.length === 0 || (datePageIndex >= availableDates.length - 1 && !hasOlderDays && (!customDate || customDate === availableDates[availableDates.length - 1])));
 
   const handleOpenReturnModal = async (bill) => {
     if (bill.status === 'voided') {
@@ -606,6 +634,7 @@ export default function OwnerLedger({ isActive }) {
         <PageTitleReset
           title="Sales & Returns"
           onReset={handleResetLedger}
+          canReset={isSearching || datePageIndex > 0 || Boolean(customDate)}
           tooltip="Reset customer search and date filters to default"
         />
         {isOwner && SHOW_DAY_CLOSING && (
@@ -709,24 +738,25 @@ export default function OwnerLedger({ isActive }) {
 
           {/* Day Navigation / Jump & Export */}
           <div className="flex flex-wrap items-center gap-2">
-            {!isSearching ? (
+            {!isSearching && isPhone ? (
+              <LedgerDayBar
+                day={currentDay}
+                onPick={pickDay}
+                onNewer={goToNewerDay}
+                onOlder={goToOlderDay}
+                hasNewer={hasNewerDay}
+                hasOlder={hasOlderDay}
+                count={daySales.count}
+                total={daySales.total}
+                status={billsFailed && bills.length === 0 ? 'Not loaded' : isLoadingBills ? 'Loading…' : ''}
+              />
+            ) : !isSearching ? (
               <>
-                <span className="max-md:hidden text-xs font-semibold uppercase whitespace-nowrap text-[var(--text-secondary)]">Date:</span>
+                <span className="text-xs font-semibold uppercase whitespace-nowrap text-[var(--text-secondary)]">Date:</span>
                 <DateField
-                  className="max-md:flex-1"
                   value={currentDay}
                   max={new Date().toLocaleDateString('en-CA')}
-                  onChange={(e) => {
-                    const selected = e.target.value;
-                    if (!selected) return;
-                    const idx = availableDates.indexOf(selected);
-                    if (idx >= 0) {
-                      setDatePageIndex(idx);
-                      setCustomDate('');
-                    } else {
-                      setCustomDate(selected);
-                    }
-                  }}
+                  onChange={pickDay}
                   aria-label="Date filter"
                   title="Jump to date"
                 />
@@ -737,7 +767,7 @@ export default function OwnerLedger({ isActive }) {
                       setCustomDate('');
                       setDatePageIndex(0);
                     }}
-                    className={buttonClass({ variant: 'secondary', size: 'md', className: 'md:h-9' })}
+                    className={buttonClass({ variant: 'secondary', size: 'md', className: 'h-9' })}
                     title="Return to latest active day"
                   >
                     Latest Day
@@ -749,10 +779,10 @@ export default function OwnerLedger({ isActive }) {
                 <span>Searching all dates across all history</span>
               </div>
             )}
-            {/* Phones: no column headers to tap, so the order is picked here, beside the date */}
+            {/* Phones: no column headers to tap, so the order is picked here */}
             {bills.length > 1 && (
               <SortControl
-                className="md:hidden flex-1 basis-[9.5rem]"
+                className="md:hidden w-full"
                 options={LEDGER_SORT_OPTIONS}
                 sort={billSort}
                 onChange={setBillSort}
@@ -763,7 +793,7 @@ export default function OwnerLedger({ isActive }) {
         </div>
 
         {/* Ledger Table */}
-        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg border border-[var(--border-light)] mb-4 bg-transparent">
+        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip md:shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg md:border border-[var(--border-light)] mb-4 bg-transparent">
           <div className="w-full max-w-full h-full">
             <table className={`block md:table w-full md:table-fixed text-left md:text-center border-collapse ${(isLoadingBills && bills.length === 0 || bills.length === 0) ? 'h-full' : ''}`}>
             <colgroup className="hidden md:table-column-group">
@@ -784,7 +814,7 @@ export default function OwnerLedger({ isActive }) {
                 <th className="h-10 px-1.5 xl:px-3 text-center">Action</th>
               </tr>
             </thead>
-            <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group p-2 md:p-0">
+            <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group">
               {isLoadingBills && bills.length === 0 ? (
                 <tr className="block md:table-row border-none" style={{ borderBottom: 'none' }}><td colSpan="6" className="block md:table-cell p-0 border-none" style={{ borderBottom: 'none' }}><TableSkeleton rows={8} cols={6} label="Loading sales…" /></td></tr>
               ) : billsFailed && bills.length === 0 ? (
@@ -804,7 +834,7 @@ export default function OwnerLedger({ isActive }) {
                   {/* Mobile Row Card */}
                   <td className="md:hidden block p-4 border-none">
                     <div className="flex justify-between items-center gap-2">
-                      <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{formatDateTime(bill.created_at).full}</div>
+                      <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{isSearching ? formatDateTime(bill.created_at).full : formatDateTime(bill.created_at).timePart}</div>
                       <span className={`shrink-0 text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--color-accent)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
                     </div>
                     <div className="mt-2">{saleContents(bill, false)}</div>
@@ -890,15 +920,12 @@ export default function OwnerLedger({ isActive }) {
         </div>
         </div>
 
-        <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
+        {(isSearching || !isPhone) && <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
           {!isSearching ? (
             <>
               <button 
-                onClick={() => {
-                  setCustomDate('');
-                  setDatePageIndex(p => Math.max(0, p - 1));
-                }} 
-                disabled={datePageIndex === 0 && (!customDate || customDate === availableDates[0])} 
+                onClick={goToNewerDay}
+                disabled={!hasNewerDay}
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
                 title="Previous Day"
               >
@@ -933,13 +960,8 @@ export default function OwnerLedger({ isActive }) {
               </div>
 
               <button 
-                onClick={async () => {
-                  setCustomDate('');
-                  // At the end of the loaded days: load older days first, then step back
-                  if (datePageIndex >= availableDates.length - 1 && hasOlderDays) await loadOlderDays();
-                  setDatePageIndex(p => p + 1);
-                }} 
-                disabled={availableDates.length === 0 || (datePageIndex >= availableDates.length - 1 && !hasOlderDays && (!customDate || customDate === availableDates[availableDates.length - 1]))} 
+                onClick={goToOlderDay}
+                disabled={!hasOlderDay}
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
                 title="Next Day"
               >
@@ -971,7 +993,7 @@ export default function OwnerLedger({ isActive }) {
               </button>
             </>
           )}
-        </div>
+        </div>}
       </div>
 
       {returnModalState && (

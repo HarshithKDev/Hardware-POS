@@ -1,11 +1,14 @@
 import { Fragment } from 'react';
 import { supabase } from './supabaseClient';
 import { EmptyState, LoadFailed } from './SharedUI';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { formatDateTime, useSessionState, formatINR } from './utils';
 import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 import ShowroomDetailsView from './ShowroomDetailsView';
 import PageTitleReset from './components/PageTitleReset';
+import SaleContents from './components/ledger/SaleContents';
+import { fetchSaleItems } from './services/saleItems';
+import { usePhoneLayout } from './hooks/useMediaQuery';
 import { activatableRow } from './hooks/rowActivation';
 import { buttonClass, TableSkeleton } from './components/ui';
 
@@ -13,6 +16,7 @@ const SHOWROOM_PAGE_SIZE = 20;
 
 export default function OwnerShowroom() {
   const shopId = localStorage.getItem('shop_id');
+  const isPhone = usePhoneLayout();
   const [page, setPage] = useSessionState(`pos_showroom_page_${shopId}`, 0);
   const [selectedBill, setSelectedBill] = useSessionState(`pos_showroom_selected_${shopId}`, null);
 
@@ -43,6 +47,15 @@ export default function OwnerShowroom() {
       if (error) throw error;
       return data || [];
     },
+    staleTime: 1000 * 60,
+  });
+
+  // Phones show what was sent on each card, like the Sales list
+  const { data: sentItems, isFetching: isLoadingItems, isError: itemsFailed } = useQuery({
+    queryKey: ['showroom_bill_items', 'list', shopId, bills.map(b => b.id)],
+    queryFn: () => fetchSaleItems(bills, { shopId, owner: true, legacyScrews: false }),
+    enabled: isPhone && bills.length > 0,
+    placeholderData: keepPreviousData,
     staleTime: 1000 * 60,
   });
 
@@ -90,6 +103,7 @@ export default function OwnerShowroom() {
           title="Showroom"
           subtitle="Stock sent to the showroom. Deducted from store stock and inventory value; not counted as sales."
           onReset={handleResetShowroom}
+          canReset={page > 0}
           tooltip="Reset showroom dispatches to first page"
         />
         {bills.length > 0 && (
@@ -114,7 +128,7 @@ export default function OwnerShowroom() {
           ) : bills.length === 0 ? (
             <EmptyState message="No showroom dispatches recorded. Items dispatched to showroom will appear here." />
           ) : (
-            <table className="block md:table w-full text-center border-collapse">
+            <table className="block md:table w-full text-left md:text-center border-collapse">
               <thead className="hidden md:table-header-group sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
                 <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                   <th className="py-3.5 px-5 text-center md:w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
@@ -134,35 +148,11 @@ export default function OwnerShowroom() {
                       {...activatableRow(() => setSelectedBill(bill), `Open showroom dispatch for ${bill.customer_name || 'recipient'}, ${formatDateTime(bill.created_at).full}`)}
                     >
                       <td className="block p-0 border-none">
-                        <div className="flex justify-between items-center gap-3">
-                          <div className="text-left min-w-0">
-                            <p className="text-xs font-semibold text-[var(--text-secondary)]">
-                              {formatDateTime(bill.created_at).full}
-                            </p>
-                            <p className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
-                              {bill.customer_name || 'No name'}
-                            </p>
-                            {bill.customer_phone && (
-                              <p className="text-xs text-[var(--text-tertiary)] flex items-center gap-1 mt-0.5">
-                                <Phone className="w-3 h-3 text-[var(--color-accent)] inline shrink-0" />
-                                {bill.customer_phone}
-                              </p>
-                            )}
-                          </div>
-                          <div className="text-right flex items-center gap-2 shrink-0">
-                            <div>
-                              <p className="text-base font-bold text-[var(--text-primary)] tabular-nums">
-                                ₹{formatINR(Number(bill.total_amount), 2)}
-                              </p>
-                              <span
-                                className="text-2xs font-semibold px-1.5 py-0.5 rounded-md uppercase inline-block mt-0.5 tracking-wider bg-[var(--color-accent-bg)] text-[var(--color-accent)] border border-[var(--color-accent-border)]"
-                              >
-                                SHOWROOM
-                              </span>
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-[var(--text-tertiary)]" />
-                          </div>
+                        <div className="flex justify-between items-center gap-2 mb-1.5">
+                          <p className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{formatDateTime(bill.created_at).full}</p>
+                          <p className="shrink-0 text-base font-bold text-[var(--text-primary)] tabular-nums">₹{formatINR(Number(bill.total_amount), 2)}</p>
                         </div>
+                        <SaleContents bill={bill} lines={sentItems?.[bill.id]} isLoading={isLoadingItems} failed={itemsFailed} />
                       </td>
                     </tr>
 

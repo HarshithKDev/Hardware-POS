@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LayoutDashboard, ShoppingCart, History, Receipt, Printer, Package, PackagePlus, ArrowLeftRight, Search, ScanLine, Menu } from 'lucide-react';
 import { Modal } from '../ui';
+import SignOutTile from './SignOutTile';
 import { splitStaffBar } from '../../services/staffRole';
 
 const ICONS = {
@@ -15,7 +16,7 @@ const SHORT = {
 
 /**
  * Phone-only bottom navigation for staff (desktop keeps the dashboard tiles and the
- * "Back to Dashboard" button). Up to 5 buttons; extra screens go under "More".
+ * "Back to Dashboard" button). Up to 4 screens and "More", which has the rest and Sign Out.
  */
 export default function StaffBottomNav({ tabs, activeTab, onSelect }) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -54,7 +55,7 @@ export default function StaffBottomNav({ tabs, activeTab, onSelect }) {
         aria-label="Staff navigation"
       >
         {onBar.map(t => item(t.key, SHORT[t.key] || t.label, ICONS[t.key] || LayoutDashboard, activeTab === t.key, () => onSelect(t.key)))}
-        {inMore.length > 0 && item('more', 'More', Menu, moreActive || moreOpen, () => setMoreOpen(true))}
+        {item('more', 'More', Menu, moreActive || moreOpen, () => setMoreOpen(true))}
       </nav>
 
       <Modal isOpen={moreOpen} onClose={() => setMoreOpen(false)} title="More" titleId="staff-more-title" closeOnBackdrop>
@@ -81,6 +82,7 @@ export default function StaffBottomNav({ tabs, activeTab, onSelect }) {
               </button>
             );
           })}
+          <SignOutTile onPress={() => setMoreOpen(false)} />
         </div>
       </Modal>
     </>

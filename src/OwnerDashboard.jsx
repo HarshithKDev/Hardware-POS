@@ -6,6 +6,7 @@ import OwnerStats from './OwnerStats';
 import PageTitleReset from './components/PageTitleReset';
 import { useSessionState } from './hooks/useSessionState';
 import { CloseButton, Modal } from './components/ui';
+import SignOutTile from './components/nav/SignOutTile';
 
 const OwnerCatalog = lazy(() => import('./OwnerCatalog'));
 const OwnerInventory = lazy(() => import('./OwnerInventory'));
@@ -27,6 +28,7 @@ export default function OwnerDashboard() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [inventoryFiltered, setInventoryFiltered] = useState(false);
   // Phones: "More" opens a sheet with the screens that are not on the bottom bar
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const shopId = localStorage.getItem('shop_id');
@@ -178,6 +180,7 @@ export default function OwnerDashboard() {
               <PageTitleReset
                 title={isWarehouseDisabled ? 'Store Inventory' : 'Inventory'}
                 onReset={handleResetWarehouse}
+                canReset={warehouseSubTab !== 'inventory' || inventoryFiltered}
                 className="mb-2 md:mb-6"
                 tooltip="Reset inventory filters, search, and tabs to default"
               />
@@ -219,6 +222,7 @@ export default function OwnerDashboard() {
               {warehouseSubTab === 'inventory' && (
                 <OwnerInventory 
                   viewType="warehouse" 
+                  onFilteredChange={setInventoryFiltered}
                   onOpenBatchDetails={(item) => setSelectedBatchBarcode(item.barcode)}
                 />
               )}
@@ -355,6 +359,7 @@ export default function OwnerDashboard() {
               </button>
             );
           })}
+          <SignOutTile onPress={() => setIsMoreOpen(false)} />
         </div>
       </Modal>
     </div>

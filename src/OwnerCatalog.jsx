@@ -13,6 +13,12 @@ import { saveInventoryBatch, initDB, getLocalCategories, setLocalCategories, get
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass } from './components/ui';
 
+const EMPTY_FORM = {
+  name: '', category: '', sub_category: '', description: '', cost_price: '',
+  msp: '', price: '', unit: 'PCS', min_quantity_warehouse: '', min_quantity_store: '', item_type: 'standard',
+  default_length: '', default_width: '', billing_increment: '0.01', billing_method: 'exact'
+};
+
 export default function OwnerCatalog() {
   const { showAlert, isWarehouseDisabled, shopSettings } = useApp();
   const queryClient = useQueryClient();
@@ -25,11 +31,7 @@ export default function OwnerCatalog() {
   const fileInputRef = useRef(null);
 
   const handleResetCatalog = () => {
-    setForm({
-      name: '', category: '', sub_category: '', description: '', cost_price: '',
-      msp: '', price: '', unit: 'PCS', min_quantity_warehouse: '', min_quantity_store: '', item_type: 'standard',
-      default_length: '', default_width: '', billing_increment: '0.01', billing_method: 'exact'
-    });
+    setForm(EMPTY_FORM);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -249,6 +251,7 @@ export default function OwnerCatalog() {
           <PageTitleReset
             title="Add Items"
             onReset={handleResetCatalog}
+          canReset={Object.keys(EMPTY_FORM).some(key => form[key] !== EMPTY_FORM[key])}
             className="mb-2"
             resetLabel="Clear form"
             tooltip="Clear the product form"

@@ -12,16 +12,16 @@ export function formatDayLabel(value) {
  * Date picker that always shows the date as "10 Nov 2026" (the browser's own date box
  * shows 10/11/2026 on these PCs, which reads like 10 October). The real <input type="date">
  * sits invisibly on top, so clicking anywhere opens the normal calendar and the keyboard
- * still works. onChange receives the normal input change event (value = "YYYY-MM-DD").
+ * still works. `label` replaces the words shown ("Fri, 25 Dec 2026"). onChange receives the normal input change event (value = "YYYY-MM-DD").
  */
-export default function DateField({ value, onChange, min, max, placeholder = 'Pick a date', className = '', ...rest }) {
-  const label = formatDayLabel(value);
+export default function DateField({ value, onChange, min, max, placeholder = 'Pick a date', label: labelText, className = '', ...rest }) {
+  const label = labelText || formatDayLabel(value);
   return (
     <div
       className={`relative inline-flex items-center gap-2 h-11 md:h-9 px-3 rounded-md border border-[var(--border-medium)] bg-[var(--bg-input)] text-[var(--text-input)] text-sm font-semibold focus-within:border-[var(--color-accent)] focus-within:shadow-[var(--focus-ring)] hover:border-[var(--border-heavy)] transition-colors cursor-pointer ${className}`}
     >
       <Calendar className="w-4 h-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
-      <span className="whitespace-nowrap tabular-nums" aria-hidden="true">{label || placeholder}</span>
+      <span className="truncate tabular-nums" aria-hidden="true">{label || placeholder}</span>
       <input
         type="date"
         value={value || ''}

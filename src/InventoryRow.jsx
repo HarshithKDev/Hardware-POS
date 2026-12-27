@@ -556,12 +556,15 @@ export default function InventoryRow({
             <div className="flex items-center gap-2 shrink-0">
               <div className="text-right">
                 <div className="text-base font-bold tabular-nums leading-none" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
+                  {!isWarehouseDisabled && <span className="text-xs font-normal text-[var(--text-secondary)] mr-1">Store:</span>}
                   {totalStore}
                   <span className="text-2xs font-normal text-[var(--text-secondary)] uppercase ml-0.5">
                     {displayUnit}
                   </span>
                 </div>
-                {!isWarehouseDisabled && (
+                {isWarehouseDisabled ? (
+                  <div className="text-xs text-[var(--text-tertiary)] mt-0.5">in stock</div>
+                ) : (
                   <div className="text-xs tabular-nums mt-0.5" style={{ color: lowWhse ? 'var(--color-error)' : 'var(--text-tertiary)' }}>
                     Warehouse: {totalWhse} {displayUnit}
                   </div>

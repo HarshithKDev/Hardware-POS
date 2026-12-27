@@ -9,12 +9,12 @@ import { localToUtcIso } from '../utils';
 describe('StaffBottomNav', () => {
   const tab = (key, label) => ({ key, label });
 
-  it('shows every screen on the bar when there are 5 or fewer', () => {
+  it('shows every screen on the bar when there are 4 or fewer, beside More (which has Sign Out)', () => {
     const tabs = [tab('dashboard', 'Dashboard'), tab('receive', 'Inbound'), tab('lookup', 'Item Lookup'), tab('scanner', 'Scanner')];
     render(<StaffBottomNav tabs={tabs} activeTab="lookup" onSelect={() => {}} />);
     const nav = screen.getByRole('navigation', { name: 'Staff navigation' });
-    expect(nav.querySelectorAll('button')).toHaveLength(4);
-    expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+    expect(nav.querySelectorAll('button')).toHaveLength(5);
+    expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lookup' })).toHaveAttribute('aria-current', 'page');
   });
 
