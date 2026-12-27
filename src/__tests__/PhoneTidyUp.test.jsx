@@ -15,9 +15,11 @@ describe('day bar above the phone Sales list', () => {
     expect(screen.getByText('Fri, 25 Dec 2026')).toBeInTheDocument();
     expect(screen.getByText('Total (17 sales)')).toBeInTheDocument();
     expect(screen.getByText('₹6,640.00')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next day' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(screen.getByRole('button', { name: 'Newer day' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Older day' }));
     expect(props.onOlder).toHaveBeenCalledTimes(1);
+    // Right is older, like Next on every other list
+    expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Newer day', 'Older day']);
     fireEvent.change(screen.getByLabelText('Date filter'), { target: { value: '2026-12-20' } });
     expect(props.onPick).toHaveBeenCalled();
   });

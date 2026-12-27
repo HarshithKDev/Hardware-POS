@@ -920,10 +920,10 @@ export default function OwnerLedger({ isActive }) {
           {!isSearching ? (
             <>
               <button 
-                onClick={goToOlderDay}
-                disabled={!hasOlderDay}
+                onClick={goToNewerDay}
+                disabled={!hasNewerDay}
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
-                title="Previous Day"
+                title="Newer day"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Previous</span>
               </button>
@@ -956,10 +956,10 @@ export default function OwnerLedger({ isActive }) {
               </div>
 
               <button 
-                onClick={goToNewerDay}
-                disabled={!hasNewerDay}
+                onClick={goToOlderDay}
+                disabled={!hasOlderDay}
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
-                title="Next Day"
+                title="Older day"
               >
                 <span className="hidden sm:inline">Next</span><ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
