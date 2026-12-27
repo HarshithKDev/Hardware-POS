@@ -16,7 +16,7 @@ import InventoryRow from './InventoryRow';
 import BatchDetailsModal from './BatchDetailsModal';
 import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle } from './components/ui';
 import { useMediaQuery, usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Search } from 'lucide-react';
 
 export default function OwnerInventory({ viewType, onOpenBatchDetails, onFilteredChange }) {
   // Phones: the dropdown filters and sorting open with the Filter button next to the search box
@@ -621,15 +621,18 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
         <div className="flex flex-col gap-4 mb-3 md:mb-4">
           <div className="flex flex-col md:flex-row gap-2">
             <div className="flex gap-2 flex-1 min-w-0">
-              <input
-                type="text"
-                placeholder="Search barcode or name…"
-                value={inventorySearch}
-                onChange={handleSearchChange}
-                className="h-11 md:h-10 px-3 text-sm flex-1 min-w-0 focus:outline-none rounded-md"
-                style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
-                aria-label="Search inventory"
-              />
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-tertiary)]" aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder="Search barcode or name…"
+                  value={inventorySearch}
+                  onChange={handleSearchChange}
+                  className="h-11 md:h-10 pl-9 pr-3 text-sm w-full focus:outline-none rounded-md"
+                  style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' }}
+                  aria-label="Search inventory"
+                />
+              </div>
               <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen(v => !v)} count={activeFilters} controls="inventory-filters" />
             </div>
             

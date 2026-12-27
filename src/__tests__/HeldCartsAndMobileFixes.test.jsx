@@ -247,7 +247,7 @@ describe('staff dashboard low stock filters', () => {
         </MemoryRouter>
       </QueryClientProvider>
     );
-    fireEvent.click(await screen.findByText('Low Stock Alerts'));
+    fireEvent.click(await screen.findByText('Low Stock'));
     const catSelect = await screen.findByLabelText('Filter low stock by category');
     // lowest stock first by default
     await waitFor(() => expect(screen.getByRole('dialog')).toHaveTextContent(/PVC Pipe[\s\S]*PVC Elbow[\s\S]*LED Bulb/));

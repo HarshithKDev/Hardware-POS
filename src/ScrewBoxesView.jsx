@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { useApp } from './AppContext';
 import { getLocalScrewBoxes } from './services/db';
 import { openScrewBox, storeBoxCount } from './services/screwBox';
@@ -81,14 +82,17 @@ export default function ScrewBoxesView() {
           subtitle="Opening a box for loose sale removes 1 box from store stock. It is not a sale."
         />
 
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search screw box name or barcode…"
-          aria-label="Search screw boxes"
-          className="w-full md:max-w-md h-10 px-3 text-sm rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
-        />
+        <div className="relative w-full md:max-w-md">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-tertiary)]" aria-hidden="true" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search screw box name or barcode…"
+            aria-label="Search screw boxes"
+            className="w-full h-10 pl-9 pr-3 text-sm rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
+          />
+        </div>
 
         {isLoading ? (
           <div className="py-16 flex justify-center"><PageLoader text="Loading screw boxes…" /></div>

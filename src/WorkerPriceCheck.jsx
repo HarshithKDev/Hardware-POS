@@ -302,11 +302,11 @@ export default function WorkerPriceCheck() {
                   </div>
                 </div>
 
-                {/* Selling Price Card */}
+                {/* MRP card */}
                 <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex items-center justify-between">
                   <div>
                     <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
-                      Selling Price (MRP)
+                      MRP
                     </span>
                     <div className="flex items-baseline gap-2">
                       <span className="text-4xl md:text-5xl font-bold text-[var(--color-success)] tracking-tight tabular-nums">

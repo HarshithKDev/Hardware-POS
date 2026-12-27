@@ -159,6 +159,8 @@ describe('OwnerLedger (Sales History & Merged Returns)', () => {
 
       const returnedBadges = screen.getAllByText(/RETURNED/i);
       expect(returnedBadges.length).toBeGreaterThan(0);
+      // One word for it everywhere
+      expect(screen.queryByText(/voided/i)).toBeNull();
     });
   });
 

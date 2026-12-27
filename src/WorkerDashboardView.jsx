@@ -131,7 +131,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         {
           key: 'expenses',
           path: '/terminal/expenses',
-          title: 'Expenses & Advances',
+          title: 'Expenses',
           icon: (
             <Receipt className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
@@ -641,7 +641,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         <button onClick={() => openLowStock('store')}
           className={`${alertSpanClass} p-2.5 md:p-3 rounded-lg border border-[var(--border-medium)] text-left cursor-pointer flex flex-col justify-center relative overflow-hidden h-full`} style={{ backgroundColor: 'var(--bg-secondary)', '--span': boxSpan(actionCards.length) }}>
           <div className="absolute left-0 top-0 bottom-0 w-1.5 rounded-r-full" style={{ backgroundColor: storeAlerts > 0 ? 'var(--color-error)' : 'var(--color-accent)' }} />
-          <p className="text-xs font-semibold mb-0.5 ml-2.5 text-[var(--text-secondary)]">{isWarehouseDisabled ? 'Low Stock Alerts' : 'Store Low Stock'}</p>
+          <p className="text-xs font-semibold mb-0.5 ml-2.5 text-[var(--text-secondary)]">{isWarehouseDisabled ? 'Low Stock' : 'Store Low Stock'}</p>
           <p className="text-lg md:text-2xl font-semibold ml-2.5 leading-tight" style={{ color: storeAlerts > 0 ? 'var(--color-error)' : 'var(--text-primary)' }}>{storeAlerts} {storeAlerts === 1 ? 'Item' : 'Items'}</p>
         </button>
         {!isWarehouseDisabled && (
@@ -656,19 +656,22 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 md:gap-3 mb-2.5 md:mb-3">
         <div className="w-full relative flex items-center gap-2 sm:max-md:col-span-2">
-          <input 
-            id="dashboard-inventory-search"
-            type="text" 
-            placeholder="Search barcode or name…" 
-            aria-label="Search products by barcode or name"
-            value={inventorySearch}
-            onChange={(e) => {
-              setInventorySearch(e.target.value);
-              debouncedSetSearch(e.target.value);
-            }}
-            className="flex-1 min-w-0 h-11 md:h-10 px-3 text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg leading-normal"
-            style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
-          />
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-tertiary)]" aria-hidden="true" />
+            <input 
+              id="dashboard-inventory-search"
+              type="text" 
+              placeholder="Search barcode or name…" 
+              aria-label="Search products by barcode or name"
+              value={inventorySearch}
+              onChange={(e) => {
+                setInventorySearch(e.target.value);
+                debouncedSetSearch(e.target.value);
+              }}
+              className="w-full h-11 md:h-10 pl-9 pr-3 text-sm border shadow-sm focus:outline-none focus:border-[var(--color-accent)] focus:ring-1 focus:ring-[var(--color-accent)]/30 rounded-lg leading-normal"
+              style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-medium)', color: 'var(--text-primary)' }}
+            />
+          </div>
           <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen(v => !v)} count={activeFilters} />
         </div>
 
@@ -846,7 +849,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           >
             <div className="flex items-start justify-between gap-3 px-5 py-3.5 short:py-2 max-md:pt-[max(0.875rem,env(safe-area-inset-top))] shrink-0 border-b border-[var(--border-light)]">
               <h3 id="low-stock-modal-title" className="text-base font-semibold text-[var(--text-primary)] break-words">
-                {isWarehouseDisabled ? 'Low Stock Items' : (lowStockModal.type === 'store' ? 'Store Low Stock Items' : 'Warehouse Low Stock Items')}
+                {isWarehouseDisabled ? 'Low Stock' : (lowStockModal.type === 'store' ? 'Store Low Stock' : 'Warehouse Low Stock')}
               </h3>
               <ModalCloseButton onClick={() => setLowStockModal({ isOpen: false, type: null })} />
             </div>
