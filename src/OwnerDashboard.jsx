@@ -5,7 +5,7 @@ import { PageLoader } from './SharedUI';
 import OwnerStats from './OwnerStats';
 import PageTitleReset from './components/PageTitleReset';
 import { useSessionState } from './hooks/useSessionState';
-import { Modal } from './components/ui';
+import { CloseButton, Modal } from './components/ui';
 
 const OwnerCatalog = lazy(() => import('./OwnerCatalog'));
 const OwnerInventory = lazy(() => import('./OwnerInventory'));
@@ -18,7 +18,7 @@ const OwnerSettings = lazy(() => import('./OwnerSettings'));
 const OwnerExpenses = lazy(() => import('./OwnerExpenses'));
 const OwnerShowroom = lazy(() => import('./OwnerShowroom'));
 const BatchDetailsView = lazy(() => import('./BatchDetailsView'));
-import { LayoutDashboard, Plus, Tags, Warehouse, Boxes, ShoppingCart, History, Users, Search, Menu, Settings, Receipt, Store, X } from 'lucide-react';
+import { LayoutDashboard, Plus, Tags, Warehouse, Boxes, ShoppingCart, History, Users, Search, Menu, Settings, Receipt, Store } from 'lucide-react';
 
 export default function OwnerDashboard() {
   const { isWarehouseDisabled } = useApp();
@@ -125,13 +125,7 @@ export default function OwnerDashboard() {
               Navigation
             </span>
           </div>
-          <button
-            onClick={() => setIsSidebarOpen(false)}
-            className="tap-area relative p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
-            aria-label="Close navigation drawer" title="Close navigation drawer"
-          >
-            <X size={18} />
-          </button>
+          <CloseButton onClick={() => setIsSidebarOpen(false)} label="Close navigation drawer" />
         </div>
 
         <div className="flex flex-col gap-0.5 md:gap-1 px-2.5 md:px-3 flex-1">

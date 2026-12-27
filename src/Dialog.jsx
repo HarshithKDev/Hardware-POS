@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import Button from './components/ui/Button';
+import CloseButton from './components/ui/CloseButton';
 
-import { X } from 'lucide-react';
 // ---------------------------------------------------------------
 // Shared Dialog components with proper accessibility:
 //  - role="dialog", aria-modal, aria-labelledby, aria-describedby
@@ -181,17 +181,15 @@ export function AlertDialog({ isOpen, title, message, onClose }) {
             {message}
           </p>
         </div>
-        <button
-          type="button"
+        <CloseButton
+          size="sm"
           onClick={(e) => {
             e.stopPropagation();
             onClose();
           }}
-          className="tap-area relative text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-1 rounded-md transition-colors shrink-0 -mr-1 -mt-1 cursor-pointer"
-          aria-label="Close notification" title="Close notification"
-        >
-          <X className="w-4 h-4" aria-hidden="true" />
-        </button>
+          label="Close notification"
+          className="-mr-1"
+        />
       </div>
     </div>
   );

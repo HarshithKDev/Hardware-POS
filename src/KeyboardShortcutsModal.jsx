@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
-import { X, Keyboard, ShoppingBag, CreditCard, Layers, Navigation, Info } from 'lucide-react';
+import { Keyboard, ShoppingBag, CreditCard, Layers, Navigation, Info } from 'lucide-react';
 import { DialogOverlay } from './Dialog';
 import { buttonClass } from './components/ui/Button';
+import CloseButton from './components/ui/CloseButton';
 
 export default function KeyboardShortcutsModal({ isOpen, onClose }) {
   useEffect(() => {
@@ -95,13 +96,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
               <p className="text-xs text-[var(--text-secondary)]">Run your billing counter without touching the mouse</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] transition-colors"
-            title="Close (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <CloseButton onClick={onClose} title="Close (Esc)" />
         </div>
 
         {/* Content */}

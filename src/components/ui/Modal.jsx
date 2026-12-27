@@ -1,24 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import CloseButton from './CloseButton';
 
 // Pop-ups sit above the top bar (--z-header) and below alerts (--z-alert): see the z-index list in index.css.
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** The X in a pop-up's top-right corner. Pop-ups not built on Modal use it too, so all look the same. */
-export function ModalCloseButton({ onClick, className = '-mr-2 -mt-0.5', title = 'Close (Esc)' }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label="Close"
-      title={title}
-      className={`tap-area relative p-1.5 rounded-md shrink-0 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer ${className}`}
-    >
-      <X className="w-4 h-4" aria-hidden="true" />
-    </button>
-  );
+/** The close button in a pop-up's top-right corner. Pop-ups not built on Modal use it too. */
+export function ModalCloseButton({ onClick, className = '-mr-1.5 -my-1', title = 'Close (Esc)' }) {
+  return <CloseButton onClick={onClick} title={title} className={className} />;
 }
 
 const WIDTHS = { sm: 'sm:max-w-sm', md: 'sm:max-w-md', lg: 'sm:max-w-[660px]', xl: 'sm:max-w-3xl' };
