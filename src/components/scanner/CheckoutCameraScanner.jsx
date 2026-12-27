@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { X, CameraOff, RotateCcw, Pause } from 'lucide-react';
+import { CameraOff, RotateCcw, Pause } from 'lucide-react';
 import InlineContinuousScanner from './InlineContinuousScanner';
 import { buttonClass } from '../ui/Button';
+import CloseButton from '../ui/CloseButton';
 
 const READER_ID = 'checkout-camera-reader';
 
@@ -89,15 +90,7 @@ export default function CheckoutCameraScanner({ onScan, onClose, paused }) {
           </>
         )}
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close camera"
-          title="Close camera"
-          className="tap-area absolute top-1.5 right-1.5 w-9 h-9 flex items-center justify-center rounded-full text-white bg-black/55 hover:bg-black/70"
-        >
-          <X className="w-5 h-5" aria-hidden="true" />
-        </button>
+        <CloseButton onClick={onClose} label="Close camera" className="absolute top-1.5 right-1.5" />
       </div>
 
       <p className="text-xs text-[var(--text-tertiary)] pt-2 pb-2">
