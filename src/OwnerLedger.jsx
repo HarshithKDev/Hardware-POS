@@ -803,18 +803,18 @@ export default function OwnerLedger({ isActive }) {
                 >
                   {/* Mobile Row Card */}
                   <td className="md:hidden block p-4 border-none">
-                    {/* Date on the left; how it was paid and the amount on the same line on the right */}
                     <div className="flex justify-between items-center gap-2">
                       <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{formatDateTime(bill.created_at).full}</div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <PaymentBadge method={bill.payment_method} />
-                        <span className={`text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--color-accent)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
-                      </div>
+                      <span className={`shrink-0 text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--color-accent)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
                     </div>
                     <div className="mt-2">{saleContents(bill, false)}</div>
-                    <div className="flex justify-between items-center pt-2 border-t border-[var(--border-light)] mt-2.5">
-                      <div className="text-xs font-medium capitalize text-[var(--text-secondary)]">Cashier: {bill.cashier_name}</div>
-                      <div className="flex items-center gap-2">
+                    {/* How it was paid is always at the left edge, so it lines up from card to card */}
+                    <div className="flex justify-between items-center gap-2 pt-2 border-t border-[var(--border-light)] mt-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <PaymentBadge method={bill.payment_method} className="shrink-0" />
+                        <span className="truncate text-xs font-medium capitalize text-[var(--text-secondary)]" title={`Cashier: ${bill.cashier_name || ''}`}><span className="sr-only">Cashier: </span>{bill.cashier_name}</span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
                         {bill.status === 'voided' ? (
                           <Badge tone="error">RETURNED</Badge>
                         ) : (
