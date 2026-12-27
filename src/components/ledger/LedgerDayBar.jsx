@@ -4,7 +4,7 @@ import { formatDayHeader, formatINR } from '../../utils';
 
 /**
  * Phones: the day being shown, above the list, with its total. Tap the date for the calendar, or
- * step a day at a time (same direction as the buttons under the laptop table: left is newer).
+ * step a day at a time (left is the day before, right the day after, like the buttons under the laptop table).
  *  status: shown in place of the number of sales while they are loading or could not be loaded
  */
 export default function LedgerDayBar({ day, onPick, onNewer, onOlder, hasNewer, hasOlder, count, total, status = '' }) {
@@ -12,7 +12,7 @@ export default function LedgerDayBar({ day, onPick, onNewer, onOlder, hasNewer, 
   return (
     <div className="w-full flex flex-col tablet:flex-row tablet:items-center gap-2 tablet:gap-4">
       <div className="flex items-center gap-2 tablet:flex-1">
-        <button type="button" onClick={onNewer} disabled={!hasNewer} className={arrow} aria-label="Newer day" title="Newer day">
+        <button type="button" onClick={onOlder} disabled={!hasOlder} className={arrow} aria-label="Previous day" title="Previous day">
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
         <DateField
@@ -24,7 +24,7 @@ export default function LedgerDayBar({ day, onPick, onNewer, onOlder, hasNewer, 
           aria-label="Date filter"
           title="Jump to date"
         />
-        <button type="button" onClick={onOlder} disabled={!hasOlder} className={arrow} aria-label="Older day" title="Older day">
+        <button type="button" onClick={onNewer} disabled={!hasNewer} className={arrow} aria-label="Next day" title="Next day">
           <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>

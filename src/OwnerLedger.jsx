@@ -15,6 +15,7 @@ import BillDetailsView from './BillDetailsView';
 import { getInventoryItemByBarcode } from './services/db';
 import { readRows } from './services/secureRead';
 import { withLegacyScrews } from './services/legacyScrews';
+import { useDayStepper } from './hooks/useDayStepper';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import PageTitleReset from './components/PageTitleReset';
 import { activatableRow } from './hooks/rowActivation';
@@ -356,18 +357,13 @@ export default function OwnerLedger({ isActive }) {
       setCustomDate(selected);
     }
   };
-  const goToNewerDay = () => {
-    setCustomDate('');
-    setDatePageIndex(p => Math.max(0, p - 1));
-  };
-  const goToOlderDay = async () => {
-    setCustomDate('');
-    // At the end of the loaded days: load older days first, then step back
-    if (datePageIndex >= availableDates.length - 1 && hasOlderDays) await loadOlderDays();
-    setDatePageIndex(p => p + 1);
-  };
-  const hasNewerDay = !(datePageIndex === 0 && (!customDate || customDate === availableDates[0]));
-  const hasOlderDay = !(availableDates.length === 0 || (datePageIndex >= availableDates.length - 1 && !hasOlderDays && (!customDate || customDate === availableDates[availableDates.length - 1])));
+  const { hasOlder: hasOlderDay, hasNewer: hasNewerDay, goOlder: goToOlderDay, goNewer: goToNewerDay } = useDayStepper({
+    currentDay,
+    dates: availableDates,
+    hasMore: hasOlderDays,
+    loadMore: loadOlderDays,
+    goTo: (index) => { setCustomDate(''); setDatePageIndex(index); },
+  });
 
   const handleOpenReturnModal = async (bill) => {
     if (bill.status === 'voided') {
@@ -924,8 +920,8 @@ export default function OwnerLedger({ isActive }) {
           {!isSearching ? (
             <>
               <button 
-                onClick={goToNewerDay}
-                disabled={!hasNewerDay}
+                onClick={goToOlderDay}
+                disabled={!hasOlderDay}
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
                 title="Previous Day"
               >
@@ -960,8 +956,8 @@ export default function OwnerLedger({ isActive }) {
               </div>
 
               <button 
-                onClick={goToOlderDay}
-                disabled={!hasOlderDay}
+                onClick={goToNewerDay}
+                disabled={!hasNewerDay}
                 className={buttonClass({ variant: 'secondary', size: 'sm', className: 'sm:px-4' })}
                 title="Next Day"
               >
