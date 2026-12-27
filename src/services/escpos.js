@@ -277,7 +277,6 @@ export function buildEscPosReceipt(receiptData, shopSettings = {}, options = {})
   // Footer Message
   addBytes(0x1B, 0x61, 0x01); // Align Center
   addText(`${String(shopSettings?.bill_footer || 'Thank you for your business').toUpperCase()}\n`);
-  addText("Goods once sold can be exchanged\nwithin 7 days with this bill.\n");
   addText(divider);
 
   // Feed 4 lines
