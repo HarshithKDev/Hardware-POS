@@ -14,3 +14,11 @@ describe('shop address on thermal receipts', () => {
     expect(hidden).toBe(print(null));
   });
 });
+
+describe('the end of a thermal receipt', () => {
+  it('says only what the shop wrote in Bill Footer Message', () => {
+    const text = new TextDecoder().decode(buildEscPosReceipt({ id: '1', total: 10, items: [] }, { bill_footer: 'Visit again' }));
+    expect(text).toContain('VISIT AGAIN');
+    expect(text).not.toMatch(/exchange|7 days/i);
+  });
+});
