@@ -624,7 +624,7 @@ function App() {
 
   return (
     <div
-      className="w-full max-w-[1920px] mx-auto h-[100vh] supports-[height:100dvh]:h-[100dvh] flex flex-col overflow-hidden relative pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
+      className="w-full max-w-[1920px] mx-auto h-[var(--app-height,100vh)] supports-[height:100dvh]:h-[var(--app-height,100dvh)] flex flex-col overflow-hidden relative pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
       {!isOnline && (
         <div role="status" className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center py-1.5 print:hidden bg-[var(--color-warning-bg)] text-[var(--color-warning)] border-b border-b-[var(--color-warning-border)]">
