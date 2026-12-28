@@ -6,6 +6,7 @@ import { useApp } from './AppContext';
 import { generateId, calculateMSP, formatINR } from './utils';
 import { playScanSuccessSound, playScanErrorSound } from './services/audio';
 import PageTitleReset from './components/PageTitleReset';
+import { buttonClass } from './components/ui';
 
 import { Camera, Check, CircleX, ShoppingCart, Trash2 } from 'lucide-react';
 export default function WorkerScanner({ cashierName }) {
@@ -311,15 +312,15 @@ export default function WorkerScanner({ cashierName }) {
       </div>
       {/* Send Button */}
       {cart.length > 0 && (
-        <div className="p-4 flex-shrink-0 bg-[var(--bg-secondary)] border-b border-b-[var(--border-medium)]">
+        <div className="p-3 md:p-4 flex justify-center flex-shrink-0 bg-[var(--bg-secondary)] border-b border-b-[var(--border-medium)]">
           <button
             onClick={handleSend}
             disabled={isSending}
-            className="w-full py-6 text-white font-bold text-xl shadow-lg rounded-lg transition-all disabled:opacity-50 flex items-center justify-center gap-3 bg-[var(--color-accent-solid)]"
+            className={buttonClass({ variant: 'primary', size: 'lg', className: 'w-full md:max-w-md' })}
           >
             {isSending ? 'Sending…' : (
               <>
-                <Check className="w-7 h-7" aria-hidden="true" />
+                <Check className="w-5 h-5" aria-hidden="true" />
                 Send {cart.length} {cart.length === 1 ? 'Item' : 'Items'}
               </>
             )}
@@ -347,7 +348,7 @@ export default function WorkerScanner({ cashierName }) {
           <div className="h-full flex flex-col items-center justify-center text-center p-6">
             <ShoppingCart className="w-20 h-20 mb-6 opacity-30" style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
             <p className="text-xl font-bold  text-[var(--text-secondary)]">List is Empty</p>
-            <p className="text-base mt-2 font-medium text-[var(--text-tertiary)]">Tap the green button below to start.</p>
+            <p className="text-base mt-2 font-medium text-[var(--text-tertiary)]">Tap Start Scanning below.</p>
           </div>
         ) : (
           cart.map((item) => (
@@ -396,25 +397,24 @@ export default function WorkerScanner({ cashierName }) {
       </div>
 
       {/* Footer / Camera Button */}
-      <div className="p-4 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] flex-shrink-0" style={{ backgroundColor: 'var(--bg-secondary)', borderTop: '2px solid var(--border-medium)' }}>
-        <div className="flex flex-col gap-4">
+      <div className="p-3 md:p-4 flex-shrink-0 bg-[var(--bg-secondary)] border-t border-t-[var(--border-medium)]">
+        <div className="flex justify-center">
           <button 
             onClick={() => {
               unlockAudio();
               setIsScanning(!isScanning);
             }}
-            className="w-full py-5 font-bold text-lg text-white shadow-md rounded-md transition-all flex items-center justify-center gap-2"
-            style={{ backgroundColor: isScanning ? 'var(--color-error)' : 'var(--color-success)' }}
+            className={buttonClass({ variant: isScanning ? 'danger-outline' : cart.length > 0 ? 'secondary' : 'primary', size: 'lg', className: 'w-full md:max-w-md' })}
           >
             {isScanning ? (
               <>
-                <CircleX className="w-6 h-6" aria-hidden="true" />
-                STOP CAMERA
+                <CircleX className="w-5 h-5" aria-hidden="true" />
+                Stop Camera
               </>
             ) : (
               <>
-                <Camera className="w-6 h-6" aria-hidden="true" />
-                START SCANNING
+                <Camera className="w-5 h-5" aria-hidden="true" />
+                Start Scanning
               </>
             )}
           </button>

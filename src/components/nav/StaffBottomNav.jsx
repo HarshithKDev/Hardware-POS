@@ -1,22 +1,17 @@
 import { useState } from 'react';
-import { LayoutDashboard, ShoppingCart, History, Receipt, Printer, Package, PackagePlus, ArrowLeftRight, Search, ScanLine, Menu } from 'lucide-react';
+import { LayoutDashboard, Menu } from 'lucide-react';
 import { Modal } from '../ui';
 import SignOutTile from './SignOutTile';
 import { splitStaffBar } from '../../services/staffRole';
+import { STAFF_ICONS as ICONS } from './staffIcons';
 
-const ICONS = {
-  dashboard: LayoutDashboard, checkout: ShoppingCart, sales: History, expenses: Receipt,
-  'print-barcode': Printer, 'screw-boxes': Package, receive: PackagePlus, transfer: ArrowLeftRight,
-  lookup: Search, scanner: ScanLine,
-};
 const SHORT = {
   dashboard: 'Dashboard', checkout: 'Checkout', sales: 'Sales', expenses: 'Expenses', 'print-barcode': 'Barcodes',
   'screw-boxes': 'Screw Boxes', receive: 'Receive', transfer: 'Move', lookup: 'Lookup', scanner: 'Scanner',
 };
 
 /**
- * Phone-only bottom navigation for staff (desktop keeps the dashboard tiles and the
- * "Back to Dashboard" button). Up to 4 screens and "More", which has the rest and Sign Out.
+ * Phone-only bottom navigation for staff (laptops have StaffSideNav). Up to 4 screens and "More", which has the rest and Sign Out.
  */
 export default function StaffBottomNav({ tabs, activeTab, onSelect }) {
   const [moreOpen, setMoreOpen] = useState(false);

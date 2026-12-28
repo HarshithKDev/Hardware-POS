@@ -74,7 +74,6 @@
   --linear-accent-hover: #2563EB;
   /* Blue 600 */
   --linear-accent-transparent: rgba(59, 130, 246, 0.1);
-  --linear-accent-text: #DBEAFE;
   /* Blue 100 */
 
   --linear-error: #EF4444;
@@ -86,7 +85,6 @@
   --bg-primary: var(--linear-bg);
   --bg-secondary: var(--linear-surface);
   --bg-tertiary: var(--linear-surface-elevated);
-  --bg-quaternary: var(--linear-surface-elevated);
   --bg-hover: var(--linear-surface-hover);
   --bg-input: var(--linear-bg);
   --bg-input-disabled: var(--linear-surface);
@@ -101,12 +99,10 @@
   --border-medium: rgba(255, 255, 255, 0.12);
   --border-heavy: rgba(255, 255, 255, 0.2);
   --border-input: rgba(255, 255, 255, 0.12);
-  --border-input-focus: var(--linear-accent);
 
   --color-accent: var(--linear-accent);
   --color-accent-hover: var(--linear-accent-hover);
   --color-accent-bg: var(--linear-accent-transparent);
-  --color-accent-fg: var(--linear-text);
   --color-success: var(--linear-success);
   --color-success-bg: var(--linear-success-bg);
   --color-error: var(--linear-error);
@@ -142,62 +138,20 @@
   --input-inset-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) inset;
 
   /* Tokens used by the shared components (step 2) */
-  --control-h-sm: 32px;
-  --control-h-md: 40px;
-  --control-h-lg: 48px;
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-md: 16px;
-  --font-size-lg: 20px;
-  --font-size-xl: 24px;
-  --font-size-2xl: 32px;
-  --z-sticky: 10;
-  --z-dropdown: 20;
-  --z-navbar: 30;
   --focus-ring: 0 0 0 2px var(--linear-bg), 0 0 0 4px var(--linear-accent);
-
-  --pos-receive-bg: rgba(34, 197, 94, 0.05);
-  --pos-transfer-bg: rgba(234, 179, 8, 0.05);
 
   --scrollbar-track: transparent;
   --scrollbar-thumb: var(--linear-border);
   --scrollbar-thumb-hover: var(--linear-border-hover);
-  --scrollbar-border: transparent;
 
   --font-family: 'Inter', sans-serif;
 
   /* Aliases to prevent immediate breakage of MD3 classes during migration */
-  --md3-primary: var(--linear-accent);
-  --md3-on-primary: var(--linear-text);
-  --md3-primary-container: var(--linear-accent-transparent);
-  --md3-on-primary-container: var(--linear-accent);
-
-  --md3-secondary-container: var(--linear-surface-elevated);
-  --md3-on-secondary-container: var(--linear-text);
-
-  --md3-error-container: var(--linear-error-bg);
-  --md3-on-error-container: var(--linear-error);
-
-  --md3-surface-container-lowest: var(--linear-bg);
-  --md3-surface-container-low: var(--linear-surface);
-  --md3-surface-container: var(--linear-surface);
-  --md3-surface-container-high: var(--linear-surface-elevated);
-  --md3-surface-container-highest: var(--linear-surface-elevated);
-
-  --md3-outline: var(--linear-border);
-  --md3-outline-variant: var(--linear-border);
 
   /* Linear Subtle Inner Glow / Elevation */
-  --linear-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-  --linear-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
   --linear-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 
   /* Alias MD3 elevations to Linear shadows */
-  --md3-elevation-1: var(--linear-shadow-sm);
-  --md3-elevation-2: var(--linear-shadow-md);
-  --md3-elevation-3: var(--linear-shadow-lg);
-  --md3-elevation-4: var(--linear-shadow-lg);
-  --md3-elevation-5: var(--linear-shadow-lg);
 }
 
 /* ---------------------------------------------------------------
@@ -223,7 +177,6 @@ html.theme-light {
   --linear-accent: #2563EB;
   --linear-accent-hover: #1D4ED8;
   --linear-accent-transparent: rgba(37, 99, 235, 0.08);
-  --linear-accent-text: #1E40AF;
 
   --linear-error: #CF1F1F; /* 4.9:1 on the page background (was 4.4:1) */
   --linear-error-bg: rgba(220, 38, 38, 0.08);
@@ -256,11 +209,6 @@ html.theme-light {
   --scroll-track-strong: rgba(15, 23, 42, 0.06);
   --input-inset-shadow: none;
 
-  --pos-receive-bg: rgba(21, 128, 61, 0.06);
-  --pos-transfer-bg: rgba(180, 83, 9, 0.06);
-
-  --linear-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
-  --linear-shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
   --linear-shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.08);
 }
 
@@ -275,8 +223,6 @@ html.theme-light {
   width: 100%;
   height: 100%;
 }
-
-
 
 html {
   font-size: 16px;
@@ -529,35 +475,9 @@ input[type="date"]::-webkit-datetime-edit-fields-wrapper {
 /* ---------------------------------------------------------------
    POS COMPONENT BACKGROUNDS
    --------------------------------------------------------------- */
-.pos-receive-bg {
-  background-color: var(--pos-receive-bg);
-}
-
-.pos-transfer-bg {
-  background-color: var(--pos-transfer-bg);
-}
-
-.pos-success-box {
-  background-color: var(--color-success-bg);
-  border: 1px solid rgba(34, 197, 94, 0.2);
-  border-radius: 8px;
-}
-
-.pos-error-box {
-  background-color: var(--color-error-bg);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 8px;
-}
-
 /* ---------------------------------------------------------------
    CUSTOM UTILITIES
    --------------------------------------------------------------- */
-.backdrop-blur-modal {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  background-color: rgba(0, 0, 0, 0.4);
-}
-
 /* ---------------------------------------------------------------
    ANIMATION UTILITIES
    --------------------------------------------------------------- */
@@ -810,28 +730,16 @@ tbody tr:hover {
   }
 }
 
-.hide-scrollbar::-webkit-scrollbar,
-.no-scrollbar::-webkit-scrollbar {
+.hide-scrollbar::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
-.hide-scrollbar,
-.no-scrollbar {
+.hide-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
 }
-
-.hide-x-scrollbar::-webkit-scrollbar:horizontal {
-  display: none;
-  height: 0;
-}
-
-.hide-x-scrollbar {
-  scrollbar-width: none;
-}
-
 
 /* ---------------------------------------------------------------
    TABLE HEADERS — 100% OPAQUE & LOCKED IN PLACE (NO RUBBER BAND)
@@ -907,8 +815,6 @@ thead:not(.thermal-receipt thead):not(#printable-receipt thead) tr th:last-child
   box-shadow: inset 0 -1px 0 var(--border-medium) !important;
 }
 
-
-
 /* ---------------------------------------------------------------
    BILL & THERMAL RECEIPT TABLE OVERRIDES
    Ensure bill headers and rows are always crisp, transparent/white, and non-sticky
@@ -981,22 +887,6 @@ tr.hover-row:hover > td {
   background-color: var(--bg-hover) !important;
 }
 
-.btn-press {
-  transition: transform 0.1s ease-out;
-}
-
-.btn-press:active {
-  transform: scale(0.97);
-}
-
-.glow-accent {
-  box-shadow: 0 0 15px var(--color-accent-border);
-  transition: box-shadow 0.2s ease;
-}
-
-.glow-accent:hover {
-  box-shadow: 0 0 25px rgba(59, 130, 246, 0.5);
-}
 /* Removed forced Courier New */
 
 @keyframes fadeInDown {
@@ -1013,7 +903,6 @@ tr.hover-row:hover > td {
 .animate-fade-in-down {
   animation: fadeInDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
-
 
 /* ---------------------------------------------------------------
    Keyboard focus — visible on every button, link, select, checkbox and

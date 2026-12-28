@@ -6,6 +6,7 @@ import OwnerStats from './OwnerStats';
 import PageTitleReset from './components/PageTitleReset';
 import { useSessionState } from './hooks/useSessionState';
 import { CloseButton, Modal } from './components/ui';
+import SideNavItem from './components/nav/SideNavItem';
 import SignOutTile from './components/nav/SignOutTile';
 
 const OwnerCatalog = lazy(() => import('./OwnerCatalog'));
@@ -34,6 +35,13 @@ export default function OwnerDashboard() {
   const shopId = localStorage.getItem('shop_id');
   const [selectedBatchBarcode, setSelectedBatchBarcode] = useSessionState(`pos_owner_batch_barcode_${shopId}`, null);
   const warehouseSubTab = searchParams.get('wsub') || 'inventory';
+  // Where the item list was when an item was opened, so Back returns there: { tab, place }
+  const [leftList, setLeftList] = useState(null);
+  const openItem = (item, place) => {
+    setLeftList({ tab: warehouseSubTab, place });
+    setSelectedBatchBarcode(item.barcode);
+  };
+  const listPlace = leftList?.tab === warehouseSubTab ? leftList.place : null;
 
   useEffect(() => {
     if (activeTab === 'warehouse') {
@@ -82,6 +90,7 @@ export default function OwnerDashboard() {
 
   const changeTab = (newTab) => {
     navigate(`/owner/${newTab}`);
+    if (!selectedBatchBarcode) setLeftList(null);
     setIsSidebarOpen(false);
     setIsMoreOpen(false);
   };
@@ -131,27 +140,9 @@ export default function OwnerDashboard() {
         </div>
 
         <div className="flex flex-col gap-0.5 md:gap-1 px-2.5 md:px-3 flex-1">
-          {navItems.map(({ key, label, icon: Icon }) => {
-            const isActive = activeTab === key;
-            return (
-              <button
-                key={key}
-                onClick={() => changeTab(key)}
-                className={`relative overflow-hidden text-left pl-3.5 pr-2.5 py-3 md:py-2 my-0.5 rounded-lg text-sm flex items-center gap-2.5 md:gap-3 transition-all duration-200 shrink-0 ${
-                  isActive 
-                    ? 'bg-[var(--bg-tertiary)] text-[var(--color-accent)] font-semibold shadow-sm' 
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-                }`}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {isActive && (
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-[var(--color-accent-solid)]" />
-                )}
-                <Icon size={18} className={isActive ? 'text-[var(--color-accent)]' : 'text-[var(--text-tertiary)]'} />
-                <span title={String(label ?? '')} className="truncate">{label}</span>
-              </button>
-            );
-          })}
+          {navItems.map(({ key, label, icon }) => (
+            <SideNavItem key={key} label={label} icon={icon} isActive={activeTab === key} onClick={() => changeTab(key)} />
+          ))}
         </div>
       </aside>
 
@@ -201,6 +192,7 @@ export default function OwnerDashboard() {
                       key={key}
                       onClick={() => {
                         setSelectedBatchBarcode(null);
+                        setLeftList(null);
                         setSearchParams({ wsub: key });
                       }}
                       className={`px-1.5 sm:px-4 max-sm:min-h-11 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold leading-tight text-balance sm:whitespace-nowrap transition-all rounded-lg sm:rounded-none relative shrink-0 cursor-pointer ${
@@ -223,7 +215,8 @@ export default function OwnerDashboard() {
                 <OwnerInventory 
                   viewType="warehouse" 
                   onFilteredChange={setInventoryFiltered}
-                  onOpenBatchDetails={(item) => setSelectedBatchBarcode(item.barcode)}
+                  listPlace={listPlace}
+                  onOpenBatchDetails={openItem}
                 />
               )}
               {warehouseSubTab === 'receive' && (
@@ -239,7 +232,8 @@ export default function OwnerDashboard() {
               {warehouseSubTab === 'recycle' && (
                 <OwnerInventory 
                   viewType="recycle" 
-                  onOpenBatchDetails={(item) => setSelectedBatchBarcode(item.barcode)}
+                  listPlace={listPlace}
+                  onOpenBatchDetails={openItem}
                 />
               )}
             </div>

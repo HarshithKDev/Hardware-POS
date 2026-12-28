@@ -25,5 +25,3 @@ export function TableSkeleton({ rows = 8, cols = 5, label = 'Loading…', classN
     </div>
   );
 }
-
-export default TableSkeleton;

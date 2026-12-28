@@ -14,5 +14,3 @@ export const table = {
   num: 'h-11 px-3 tabular-nums text-[var(--text-primary)]',
   tfoot: 'bg-[var(--bg-tertiary)] font-semibold border-t border-[var(--border-medium)]',
 };
-
-export default table;

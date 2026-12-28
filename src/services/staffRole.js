@@ -43,6 +43,10 @@ export function staffAllowedTabs(role, { isWarehouseDisabled = false } = {}) {
 // What goes on the phone's bottom bar first when there are more screens than fit
 const BAR_PRIORITY = ['dashboard', 'checkout', 'sales', 'expenses', 'receive', 'transfer', 'lookup', 'scanner', 'print-barcode', 'screw-boxes'];
 
+/** Every screen an account may open, in the order of the laptop's side menu. */
+export const staffMenuTabs = (role, options) =>
+  staffAllowedTabs(role, options).sort((a, b) => BAR_PRIORITY.indexOf(a) - BAR_PRIORITY.indexOf(b));
+
 /** Splits an account's screens (tab keys) into the phone bottom bar (at most 4, beside "More") and the "More" menu. */
 export function splitStaffBar(keys) {
   const ordered = [...keys].sort((a, b) => BAR_PRIORITY.indexOf(a) - BAR_PRIORITY.indexOf(b));

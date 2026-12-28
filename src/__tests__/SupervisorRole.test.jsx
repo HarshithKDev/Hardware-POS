@@ -95,7 +95,7 @@ describe('supervisor screens', () => {
     expect(screen.queryByText(/Receive Stock/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Move to Store/)).not.toBeInTheDocument();
     // bottom bar: only the supervisor's pages
-    const nav = screen.getByRole('navigation');
+    const nav = screen.getByRole('navigation', { name: 'Staff navigation' });
     expect(nav).not.toHaveTextContent('Lookup');
     expect(nav).toHaveTextContent('Barcodes');
     expect(nav).not.toHaveTextContent('Checkout');

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, forwardRef } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, forwardRef } from 'react';
 import { getPerformedBy, formatINR } from './utils';
 import { TableVirtuoso } from 'react-virtuoso';
 import { EmptyState, LoadFailed } from './SharedUI';
@@ -18,7 +18,7 @@ import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle } from '.
 import { useMediaQuery, usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
 import { ClipboardList, Search } from 'lucide-react';
 
-export default function OwnerInventory({ viewType, onOpenBatchDetails, onFilteredChange }) {
+export default function OwnerInventory({ viewType, onOpenBatchDetails, onFilteredChange, listPlace }) {
   // Phones: the dropdown filters and sorting open with the Filter button next to the search box
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Small laptops (under 1280px): category and sub-category go under the item name instead of in their own columns
@@ -498,6 +498,23 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
   const isPhone = usePhoneLayout();
   const rows = twoColumns ? inPairs(items) : items;
 
+  // Back from an item returns to the same place in the list. listPlace is where it was left
+  // ({ layout, state }); it is used once, so a later search still starts at the top.
+  const listRef = useRef(null);
+  const listLayout = twoColumns ? 'pairs' : 'single';
+  const [place, setPlace] = useState(listPlace || null);
+  const hasRows = rows.length > 0;
+  useEffect(() => {
+    if (!place || !hasRows) return undefined;
+    const used = setTimeout(() => setPlace(null), 1000);
+    return () => clearTimeout(used);
+  }, [place, hasRows]);
+  const openBatchDetails = (item) => {
+    let left = null;
+    listRef.current?.getState?.(state => { left = { layout: listLayout, state }; });
+    onOpenBatchDetails(item, left);
+  };
+
   const tableComponents = useMemo(() => ({
     Table: (props) => (
       <table
@@ -722,7 +739,9 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
           <EmptyState message="No items found matching the search." icon="search" />
         ) : (
           <TableVirtuoso
-            key={twoColumns ? 'pairs' : 'single'}
+            key={listLayout}
+            ref={listRef}
+            restoreStateFrom={place?.layout === listLayout ? place.state : undefined}
             data={rows}
             computeItemKey={(index, row) => (Array.isArray(row) ? row[0]?.barcode : row?.barcode) || index}
             useWindowScroll={false}
@@ -758,7 +777,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
                 onLongPress={handleLongPress}
                 onOpenBatchDetails={(targetItem) => {
                   if (onOpenBatchDetails) {
-                    onOpenBatchDetails(targetItem);
+                    openBatchDetails(targetItem);
                   } else {
                     setBatchModalBarcode(targetItem.barcode);
                   }

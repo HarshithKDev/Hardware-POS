@@ -40,18 +40,6 @@ export const markLocalCatalogPartial = () => { try { localStorage.setItem(PARTIA
 export const isLocalCatalogPartial = () => { try { return localStorage.getItem(PARTIAL_CATALOG_KEY) === '1'; } catch { return false; } };
 export const clearLocalCatalogPartial = () => { try { localStorage.removeItem(PARTIAL_CATALOG_KEY); } catch { /* storage unavailable */ } };
 
-export const setCachedInventory = (items) => {
-  cachedInventory = items ? [...items] : null;
-};
-
-export const clearInventoryCache = async () => {
-  if (typeof indexedDB !== 'undefined') {
-    const db = await initDB();
-    await db.clear('product_master');
-  }
-  cachedInventory = null;
-};
-
 export const saveInventoryBatch = async (items) => {
   if (typeof indexedDB === 'undefined') {
     cachedInventory = items ? [...items] : [];
