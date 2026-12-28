@@ -14,6 +14,7 @@ import { AppProvider } from './AppContext.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { registerSW } from 'virtual:pwa-register';
 import { isCriticalWorkInProgress } from './services/busyGuard';
+import { watchAppHeight } from './services/appHeight';
 
 // Force unregister all service workers in development mode to prevent infinite reload loops
 if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
@@ -96,6 +97,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+watchAppHeight();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

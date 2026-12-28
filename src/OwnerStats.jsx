@@ -378,7 +378,7 @@ function TopProductsList({ products }) {
           <span className="text-xs font-semibold text-[var(--color-success)]">{products.length} {products.length === 1 ? 'Item' : 'Items'}</span>
         )}
       </p>
-      <ul className="flex-1 min-h-0 overflow-y-auto modal-scroll pr-1 divide-y divide-[var(--border-light)]">
+      <ul className="flex-1 min-h-0 lg:overflow-y-auto modal-scroll pr-1 divide-y divide-[var(--border-light)]">
         {products.length === 0 ? (
           <li className="text-sm py-4 text-center text-[var(--text-tertiary)]">Not enough data.</li>
         ) : products.map((p, idx) => (
