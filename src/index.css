@@ -247,8 +247,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Only the page itself (html/body above) blocks overscroll, which stops pull-to-refresh and the
-   rubber-band bounce. Inner scroll areas must NOT set overscroll-behavior: none: on phones a list box
+/* Only the page itself (html/body above) blocks overscroll, which stops the browser's pull-to-refresh (it
+   reloads the whole app; PullToRefresh.jsx has our own) and the rubber-band bounce. Inner scroll areas must NOT set overscroll-behavior: none: on phones a list box
    that has nothing to scroll would then swallow the swipe instead of passing it to the page, and the
    page could not be scrolled at all (Sales History, Showroom Dispatches and Audit Logs had this bug). */
 
