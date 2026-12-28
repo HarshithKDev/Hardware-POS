@@ -730,7 +730,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
       )}
 
       <div 
-        className="flex-1 overflow-hidden min-h-0 max-md:min-h-[60vh] max-md:supports-[height:100dvh]:min-h-[60dvh] rounded-lg border border-[var(--border-light)] relative bg-[var(--bg-secondary)]"
+        className="flex-1 overflow-hidden min-h-0 max-md:min-h-[60vh] max-md:supports-[height:100dvh]:min-h-[60dvh] max-md:-mx-3 max-md:border-x-0 md:rounded-lg border border-[var(--border-light)] relative bg-[var(--bg-secondary)]"
       >
         {isLoading ? (
           <div className="h-full flex items-center justify-center p-8">

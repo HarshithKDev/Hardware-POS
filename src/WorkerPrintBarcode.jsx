@@ -169,11 +169,11 @@ export default function WorkerPrintBarcode() {
       <PageTitleReset title="Print Barcodes" className="mb-4 shrink-0" />
 
       {/* TWO-COLUMN WORKSPACE */}
-      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-3 min-h-0 overflow-y-auto lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-3 min-h-0 page-scroll overflow-y-auto lg:overflow-hidden">
         {/* LEFT PANEL: PRODUCT SEARCH & DIRECTORY */}
-        <div className={`lg:col-span-5 flex flex-col min-h-0 max-lg:flex-1 ${selectedProduct ? 'max-lg:hidden' : ''} rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden`}>
+        <div className={`lg:col-span-5 flex flex-col min-h-0 max-lg:flex-[1_0_auto] max-lg:overflow-clip ${selectedProduct ? 'max-lg:hidden' : ''} rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden`}>
           {/* Search Bar */}
-          <div className="p-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0">
+          <div className="p-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0 max-lg:sticky max-lg:top-0 max-lg:z-10">
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3 pointer-events-none" />
               <input
@@ -207,7 +207,7 @@ export default function WorkerPrintBarcode() {
           </div>
 
           {/* Product Directory List */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1.5 min-h-0">
+          <div className="flex-1 lg:overflow-y-auto p-2 space-y-1.5 min-h-0">
             {!debouncedSearch.trim() ? (
               <div className="flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]">
                 <Search className="w-7 h-7 mb-2 opacity-30" />

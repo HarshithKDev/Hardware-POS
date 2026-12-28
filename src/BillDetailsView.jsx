@@ -88,7 +88,7 @@ export default function BillDetailsView({
   const { datePart, timePart } = formatDateTime(currentBill.created_at);
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 animate-fade-in text-[var(--text-primary)]">
+    <div className="flex-1 max-md:flex-[1_0_auto] flex flex-col h-full max-md:h-auto min-h-0 animate-fade-in text-[var(--text-primary)]">
       {/* ROW 1: TOP NAVIGATION WITH BACK & RETURN BUTTONS */}
       <div className="flex items-center justify-between pb-3 mb-3 shrink-0">
         <button
@@ -241,7 +241,7 @@ export default function BillDetailsView({
       </div>
 
       {/* ROW 4: ITEMS LIST */}
-      <div className="flex-1 overflow-x-hidden overflow-y-auto rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-sm min-h-0 flex flex-col">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] shadow-sm min-h-0 flex flex-col">
         {isLoadingItems ? (
           <TableSkeleton rows={6} cols={6} label="Loading items…" />
         ) : itemsUnknown && itemsFailed ? (
@@ -253,7 +253,7 @@ export default function BillDetailsView({
         ) : (
           <>
             {/* MOBILE CARD VIEW (< 768px): Completely avoids horizontal scrolling */}
-            <div className="block md:hidden divide-y divide-[var(--border-medium)] p-2 space-y-2.5 flex-1 overflow-y-auto">
+            <div className="block md:hidden divide-y divide-[var(--border-medium)] p-2 space-y-2.5 flex-1">
               {items.map((it, idx) => {
                 const mrp = Number(it.selling_price || it.system_price || it.price_at_sale || 0);
                 const soldPrice = Number(it.price_at_sale || 0);

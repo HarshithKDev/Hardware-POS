@@ -225,7 +225,7 @@ export default function OwnerStaff() {
   };
 
   return (
-    <div className="flex flex-col h-full gap-6 animate-fade-in w-full">
+    <div className="flex flex-col h-full gap-6 animate-fade-in w-full page-scroll max-md:overflow-y-auto">
       <PageTitleReset
         title="Manage Staff"
       />
@@ -307,7 +307,7 @@ export default function OwnerStaff() {
         </form>
       </div>
 
-      <div className="flex-1 overflow-auto rounded-lg border border-[var(--border-light)] shadow-sm bg-[var(--bg-secondary)]">
+      <div className="flex-1 overflow-auto max-md:flex-[1_0_auto] max-md:overflow-clip rounded-lg border border-[var(--border-light)] shadow-sm bg-[var(--bg-secondary)]">
         {/* Mobile View: Card List */}
         {/* Every row has its own bottom line, the last one included (the list box is taller than the rows) */}
         <div className="md:hidden flex flex-col">

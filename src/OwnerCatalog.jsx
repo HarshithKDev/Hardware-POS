@@ -245,7 +245,7 @@ export default function OwnerCatalog() {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto gap-6 animate-fade-in pr-1">
+    <div className="flex flex-col h-full overflow-y-auto gap-6 animate-fade-in pr-1 page-scroll">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <PageTitleReset

@@ -603,7 +603,7 @@ export default function OwnerLedger({ isActive }) {
 
   if (selectedBill) {
     return (
-      <div className="h-full flex flex-col relative w-full max-md:overflow-y-auto">
+      <div key="details" className="h-full flex flex-col relative w-full page-scroll max-md:overflow-y-auto">
         <BillDetailsView
           bill={selectedBill}
           onBack={() => setSelectedBill(null)}
@@ -625,7 +625,7 @@ export default function OwnerLedger({ isActive }) {
   }
 
   return (
-    <div className="h-full flex flex-col relative w-full max-md:overflow-y-auto">
+    <div className="h-full flex flex-col relative w-full page-scroll max-md:overflow-y-auto">
       <div className="flex flex-wrap justify-between items-end gap-3 mb-4">
         <PageTitleReset
           title="Sales & Returns"

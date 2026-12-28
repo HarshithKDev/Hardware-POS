@@ -245,7 +245,7 @@ export default function OwnerCategories() {
   const fieldStyle = { border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' };
 
   return (
-    <div className="flex flex-col h-full gap-4 animate-fade-in w-full min-h-0">
+    <div className="flex flex-col h-full gap-4 animate-fade-in w-full min-h-0 page-scroll max-md:overflow-y-auto">
       <PageTitleReset
         title="Categories & Sub-categories"
         subtitle="Group your items. Pick a category to see and edit its sub-categories."
@@ -254,7 +254,7 @@ export default function OwnerCategories() {
         tooltip="Clear the search and the add fields"
       />
 
-      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(260px,340px)_1fr] gap-4">
+      <div className="flex-1 max-md:flex-[1_0_auto] min-h-0 grid grid-cols-1 md:grid-cols-[minmax(260px,340px)_1fr] gap-4">
         {/* LEFT: categories */}
         <section
           aria-label="Categories"
@@ -282,7 +282,7 @@ export default function OwnerCategories() {
             )}
           </div>
 
-          <ul className="flex-1 min-h-0 overflow-y-auto p-1.5" style={{ overscrollBehavior: 'contain' }}>
+          <ul className="flex-1 min-h-0 md:overflow-y-auto p-1.5" style={{ overscrollBehavior: 'contain' }}>
             {listState === 'loading' ? (
               <li className="p-6 text-center text-sm text-[var(--text-tertiary)]" role="status">Loading categories…</li>
             ) : listState === 'failed' ? (
@@ -370,7 +370,7 @@ export default function OwnerCategories() {
                 </form>
               </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto p-4" style={{ overscrollBehavior: 'contain' }}>
+              <div className="flex-1 min-h-0 md:overflow-y-auto p-4" style={{ overscrollBehavior: 'contain' }}>
                 {subsState === 'loading' ? (
                   <p className="text-sm text-[var(--text-tertiary)]" role="status">Loading sub-categories…</p>
                 ) : subsState === 'failed' ? (

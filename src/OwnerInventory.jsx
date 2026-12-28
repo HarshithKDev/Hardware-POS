@@ -713,7 +713,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
         </div>
       )}
 
-            <div className="flex-1 min-h-[300px] md:rounded-lg overflow-hidden flex flex-col md:border border-[var(--border-light)] bg-transparent">
+            <div className="page-scroll-list flex-1 min-h-[300px] md:rounded-lg overflow-hidden flex flex-col md:border border-[var(--border-light)] bg-transparent">
         {isLoading ? (
           <TableSkeleton rows={10} cols={6} label="Loading inventory…" />
         ) : items.length === 0 && inventoryData?.catalogUnavailable ? (

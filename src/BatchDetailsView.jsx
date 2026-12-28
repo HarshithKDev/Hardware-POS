@@ -823,7 +823,7 @@ export default function BatchDetailsView({
   ].filter(Boolean);
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 max-md:overflow-y-auto animate-fade-in">
+    <div className={`flex-1 flex flex-col h-full min-h-0 max-md:overflow-y-auto animate-fade-in ${inModal ? '' : 'page-scroll'}`}>
       {/* ROW 1: TOP NAVIGATION WITH BACK BUTTON (a pop-up closes with its X instead) */}
       {(!inModal || isPhone) && <div className={`flex items-center gap-2 pb-3 md:mb-2 shrink-0 ${inModal ? 'pr-10' : ''}`}>
         {!inModal && <button

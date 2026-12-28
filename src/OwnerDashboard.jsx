@@ -227,12 +227,12 @@ export default function OwnerDashboard() {
                 />
               )}
               {warehouseSubTab === 'receive' && (
-                <div className="flex-1 rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
+                <div className="flex-1 max-md:-mx-3 short:ml-0 md:rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
                   <WorkerBilling defaultTab="receive" hideNav={true} />
                 </div>
               )}
               {warehouseSubTab === 'transfer' && !isWarehouseDisabled && (
-                <div className="flex-1 rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
+                <div className="flex-1 max-md:-mx-3 short:ml-0 md:rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
                   <WorkerBilling defaultTab="transfer" hideNav={true} />
                 </div>
               )}
@@ -248,7 +248,7 @@ export default function OwnerDashboard() {
 
         {activeTab === 'checkout' && (
           <div className="flex flex-col flex-1 h-full min-h-0 animate-fade-in">
-            <div className="flex-1 rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
+            <div className="flex-1 max-md:-mx-3 short:ml-0 md:rounded-lg overflow-hidden bg-[var(--bg-secondary)] flex flex-col min-h-0 h-full">
               <WorkerBilling defaultTab="checkout" hideNav={true} />
             </div>
           </div>
