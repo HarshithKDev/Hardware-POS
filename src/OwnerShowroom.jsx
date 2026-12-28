@@ -3,12 +3,12 @@ import { supabase } from './supabaseClient';
 import { EmptyState, LoadFailed } from './SharedUI';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { formatDateTime, useSessionState, formatINR } from './utils';
-import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ShowroomDetailsView from './ShowroomDetailsView';
 import PageTitleReset from './components/PageTitleReset';
 import SaleContents from './components/ledger/SaleContents';
 import { fetchSaleItems } from './services/saleItems';
-import { usePhoneLayout } from './hooks/useMediaQuery';
+import { useListPlace } from './hooks/useListPlace';
 import { activatableRow } from './hooks/rowActivation';
 import { buttonClass, TableSkeleton } from './components/ui';
 
@@ -16,9 +16,14 @@ const SHOWROOM_PAGE_SIZE = 20;
 
 export default function OwnerShowroom() {
   const shopId = localStorage.getItem('shop_id');
-  const isPhone = usePhoneLayout();
   const [page, setPage] = useSessionState(`pos_showroom_page_${shopId}`, 0);
   const [selectedBill, setSelectedBill] = useSessionState(`pos_showroom_selected_${shopId}`, null);
+  // Back from a dispatch returns to the same row, not to the top of the list
+  const { listRef, remember } = useListPlace(Boolean(selectedBill));
+  const openBill = (bill) => {
+    remember();
+    setSelectedBill(bill);
+  };
 
   const handleResetShowroom = () => {
     setPage(0);
@@ -50,11 +55,11 @@ export default function OwnerShowroom() {
     staleTime: 1000 * 60,
   });
 
-  // Phones show what was sent on each card, like the Sales list
+  // What was sent is shown on each row, like the Sales list
   const { data: sentItems, isFetching: isLoadingItems, isError: itemsFailed } = useQuery({
     queryKey: ['showroom_bill_items', 'list', shopId, bills.map(b => b.id)],
     queryFn: () => fetchSaleItems(bills, { shopId, owner: true, legacyScrews: false }),
-    enabled: isPhone && bills.length > 0,
+    enabled: bills.length > 0,
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60,
   });
@@ -96,7 +101,7 @@ export default function OwnerShowroom() {
   }
 
   return (
-    <div className="h-full flex flex-col relative w-full page-scroll animate-fade-in max-md:overflow-y-auto">
+    <div ref={listRef} className="h-full flex flex-col relative w-full page-scroll animate-fade-in max-md:overflow-y-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
         <PageTitleReset
@@ -120,9 +125,9 @@ export default function OwnerShowroom() {
 
       {/* Bills list container */}
       <div className="flex-1 flex flex-col min-h-0">
-        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[300px] max-md:min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] mb-4">
+        <div data-list-scroll className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip shadow-sm min-h-[300px] max-md:min-h-0 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] mb-4">
           {isLoading ? (
-            <TableSkeleton rows={8} cols={5} label="Loading showroom dispatches…" />
+            <TableSkeleton rows={8} cols={3} label="Loading showroom dispatches…" />
           ) : isError && bills.length === 0 ? (
             <LoadFailed what="the showroom dispatches" onRetry={() => refetch()} />
           ) : bills.length === 0 ? (
@@ -131,10 +136,9 @@ export default function OwnerShowroom() {
             <table className="block md:table w-full text-left md:text-center border-collapse">
               <thead className="hidden md:table-header-group sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
                 <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                  <th className="py-3.5 px-5 text-center md:w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
-                  <th className="py-3.5 px-5 text-center md:w-[32%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Customer / Recipient</th>
-                  <th className="py-3.5 px-4 text-center md:w-[22%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Phone Number</th>
-                  <th className="py-3.5 px-6 text-center md:w-[18%]">Total Value</th>
+                  <th className="py-3.5 px-5 text-center md:w-[24%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
+                  <th className="py-3.5 px-5 text-center md:w-[56%]" style={{ borderRight: '1px solid var(--border-medium)' }}>Customer &amp; Items</th>
+                  <th className="py-3.5 px-6 text-center md:w-[20%]">Total Value</th>
                 </tr>
               </thead>
               <tbody className="block tablet:grid tablet:grid-cols-2 md:table-row-group">
@@ -144,8 +148,8 @@ export default function OwnerShowroom() {
                     <tr
                       className="md:hidden block p-4 border-b border-[var(--border-light)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
                       style={{ borderBottom: '1px solid var(--border-light)' }}
-                      onClick={() => setSelectedBill(bill)}
-                      {...activatableRow(() => setSelectedBill(bill), `Open showroom dispatch for ${bill.customer_name || 'recipient'}, ${formatDateTime(bill.created_at).full}`)}
+                      onClick={() => openBill(bill)}
+                      {...activatableRow(() => openBill(bill), `Open showroom dispatch for ${bill.customer_name || 'recipient'}, ${formatDateTime(bill.created_at).full}`)}
                     >
                       <td className="block p-0 border-none">
                         <div className="flex justify-between items-center gap-2 mb-1.5">
@@ -160,24 +164,14 @@ export default function OwnerShowroom() {
                     <tr
                       className="hidden md:table-row cursor-pointer transition-colors hover:bg-[var(--bg-hover)] border-b border-[var(--border-medium)] group"
                       style={{ borderBottom: '1px solid var(--border-medium)' }}
-                      onClick={() => setSelectedBill(bill)}
-                      {...activatableRow(() => setSelectedBill(bill), `Open showroom dispatch for ${bill.customer_name || 'recipient'}, ${formatDateTime(bill.created_at).full}`)}
+                      onClick={() => openBill(bill)}
+                      {...activatableRow(() => openBill(bill), `Open showroom dispatch for ${bill.customer_name || 'recipient'}, ${formatDateTime(bill.created_at).full}`)}
                     >
                       <td className="py-4 px-5 text-sm text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
                         <span className="font-semibold text-xs text-[var(--text-primary)] whitespace-nowrap">{formatDateTime(bill.created_at).full}</span>
                       </td>
-                      <td className="py-4 px-5 text-sm font-semibold text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
-                        {bill.customer_name || 'No name'}
-                      </td>
-                      <td className="py-4 px-4 text-sm text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
-                        {bill.customer_phone ? (
-                          <span className="inline-flex items-center justify-center gap-1.5 font-medium text-xs text-[var(--text-primary)]">
-                            <Phone className="w-3.5 h-3.5 text-[var(--color-accent)] inline shrink-0" />
-                            {bill.customer_phone}
-                          </span>
-                        ) : (
-                          <span className="text-[var(--text-tertiary)]">—</span>
-                        )}
+                      <td className="py-3 px-5 text-sm text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+                        <SaleContents bill={bill} lines={sentItems?.[bill.id]} isLoading={isLoadingItems} failed={itemsFailed} centred />
                       </td>
                       <td className="py-4 px-6 text-sm font-bold text-center align-middle tabular-nums" style={{ color: 'var(--text-primary)' }}>
                         <div className="flex items-center justify-center gap-2">

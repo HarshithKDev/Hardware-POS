@@ -23,6 +23,7 @@ import LedgerDayBar from './components/ledger/LedgerDayBar';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 import SaleContents from './components/ledger/SaleContents';
 import { fetchSaleItems } from './services/saleItems';
+import { useListPlace } from './hooks/useListPlace';
 import DayClosingModal from './components/reports/DayClosingModal';
 
 // Day closing report: hidden for now at the owner's request. Set to true to bring the button back.
@@ -135,6 +136,12 @@ export default function OwnerLedger({ isActive }) {
   const searchContainerRef = useRef(null);
 
   const [selectedBill, setSelectedBill] = useSessionState(`pos_ledger_selected_${shopId}`, null);
+  // Back from a bill returns to the same row, not to the top of the list
+  const { listRef, remember } = useListPlace(Boolean(selectedBill));
+  const openBill = (bill) => {
+    remember();
+    setSelectedBill(bill);
+  };
   const [billItemsCache, setBillItemsCache] = useState({});
   const [, setIsLoadingItems] = useState(false);
   // Not kept across a page reload: it holds a copy of the bill's lines, which another counter may
@@ -625,7 +632,7 @@ export default function OwnerLedger({ isActive }) {
   }
 
   return (
-    <div className="h-full flex flex-col relative w-full page-scroll max-md:overflow-y-auto">
+    <div ref={listRef} className="h-full flex flex-col relative w-full page-scroll max-md:overflow-y-auto">
       <div className="flex flex-wrap justify-between items-end gap-3 mb-4">
         <PageTitleReset
           title="Sales & Returns"
@@ -789,7 +796,7 @@ export default function OwnerLedger({ isActive }) {
         </div>
 
         {/* Ledger Table */}
-        <div className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip md:shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg md:border border-[var(--border-light)] mb-4 bg-transparent">
+        <div data-list-scroll className="flex-1 overflow-x-hidden overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-clip md:shadow-sm min-h-[260px] md:min-h-[400px] md:rounded-lg md:border border-[var(--border-light)] mb-4 bg-transparent">
           <div className="w-full max-w-full h-full">
             <table className={`block md:table w-full md:table-fixed text-left md:text-center border-collapse ${(isLoadingBills && bills.length === 0 || bills.length === 0) ? 'h-full' : ''}`}>
             <colgroup className="hidden md:table-column-group">
@@ -820,8 +827,8 @@ export default function OwnerLedger({ isActive }) {
               ) : sortedBills.map(bill => (
                 <tr
                   key={bill.id}
-                  onClick={() => setSelectedBill(bill)}
-                  {...activatableRow(() => setSelectedBill(bill), `Open bill ${billLabel(bill)}, ${formatDateTime(bill.created_at).full}`)}
+                  onClick={() => openBill(bill)}
+                  {...activatableRow(() => openBill(bill), `Open bill ${billLabel(bill)}, ${formatDateTime(bill.created_at).full}`)}
                   className="cursor-pointer premium-hover block md:table-row bg-[var(--bg-secondary)] md:bg-transparent rounded-lg md:rounded-none border md:border-b md:border-t-0 md:border-l-0 md:border-r-0 border-[var(--border-medium)] md:border-[var(--border-medium)] mb-3 tablet:mb-0 md:mb-0 relative md:static transition-colors"
                   style={{
                     borderBottom: '1px solid var(--border-medium)',

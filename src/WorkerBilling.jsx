@@ -1,7 +1,7 @@
 import { useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { buttonClass } from './components/ui';
 import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
@@ -9,7 +9,8 @@ import WorkerDashboardView from './WorkerDashboardView';
 import { CartProvider } from './contexts/CartContext';
 import { PageLoader } from './SharedUI';
 import StaffBottomNav from './components/nav/StaffBottomNav';
-import { staffRoleFromTag, staffTabsForRole, staffAllowedTabs } from './services/staffRole';
+import StaffSideNav from './components/nav/StaffSideNav';
+import { staffRoleFromTag, staffTabsForRole, staffAllowedTabs, staffMenuTabs } from './services/staffRole';
 
 const WorkerTerminal = lazy(() => import('./WorkerTerminal'));
 const WorkerScanner = lazy(() => import('./WorkerScanner'));
@@ -134,6 +135,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
 
   const navRole = staffRole === 'owner' ? 'billable' : staffRole;
   const tabs = staffTabsForRole(navRole, { isWarehouseDisabled }).map(key => ({ key, label: TAB_LABELS[key] || key }));
+  const menuTabs = staffMenuTabs(navRole, { isWarehouseDisabled }).map(key => ({ key, label: TAB_LABELS[key] || key }));
 
   // A page this account cannot open: a calm note, not an error
   const denied = (message) => (
@@ -151,21 +153,9 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
 
   return (
     // On phones the staff bottom bar sits under the screen, so leave room for it
-    <div style={{ fontFamily: "var(--font-family)" }} className={`h-full min-h-0 flex flex-col flex-1 ${hideNav ? '' : 'has-staff-bottom-nav pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0'}`}>
-      <div className="flex flex-col h-full w-full min-h-0 flex-1">
-        {!hideNav && activeTab !== 'dashboard' && (
-          <div className="hidden md:block pt-3 px-4 md:pt-2 md:px-0 mb-2">
-            <button
-              type="button"
-              onClick={() => handleTabSwitch('dashboard')}
-              className={buttonClass({ variant: 'secondary', size: 'sm' })}
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to Dashboard</span>
-            </button>
-          </div>
-        )}
-
+    <div style={{ fontFamily: "var(--font-family)" }} className={`h-full min-h-0 flex flex-col flex-1 ${hideNav ? '' : 'md:flex-row md:gap-4 has-staff-bottom-nav pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0'}`}>
+      {!hideNav && <StaffSideNav tabs={menuTabs} activeTab={tabKey} onSelect={handleTabSwitch} />}
+      <div className="flex flex-col h-full w-full min-w-0 min-h-0 flex-1">
         <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading…" /></div>}>
           {!canOpen ? (
             denied(DENIED_MESSAGES[tabKey] || 'Ask the shop owner if you need it.')

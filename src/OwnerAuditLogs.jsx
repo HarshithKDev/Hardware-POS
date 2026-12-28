@@ -5,6 +5,8 @@ import { supabase } from './supabaseClient';
 import { debounce, formatDateTime, formatDayHeader, escapeIlike, useSessionState } from './utils';
 import { useApp } from './AppContext';
 import { X, Calendar, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+import DayBar from './components/DayBar';
+import { usePhoneLayout } from './hooks/useMediaQuery';
 import PageTitleReset from './components/PageTitleReset';
 import { Button, buttonClass, DateField, FilterToggle, Modal, TableSkeleton } from './components/ui';
 import { groupTransactionLogs } from './services/auditGrouping';
@@ -399,6 +401,19 @@ export default function OwnerAuditLogs() {
     }[tone];
   };
 
+  const isPhone = usePhoneLayout();
+  const pickDay = (e) => {
+    const selected = e.target.value;
+    if (!selected) return;
+    const idx = availableDates.indexOf(selected);
+    if (idx >= 0) {
+      setDatePageIndex(idx);
+      setCustomDate('');
+    } else {
+      setCustomDate(selected);
+    }
+  };
+
   // every action type: the known ones plus any other found in the loaded logs
   const activeFilterCount = (activeFilter !== 'ALL' ? 1 : 0) + (selectedUser !== 'ALL' ? 1 : 0) + (sortOrder !== 'newest' ? 1 : 0);
   const FILTERS = ['ALL', ...Object.keys(ACTION_LABELS), ...[...new Set(rawLogs.map(l => l.action_type))].filter(a => a && !ACTION_LABELS[a])];
@@ -466,23 +481,24 @@ export default function OwnerAuditLogs() {
           </div>
 
           {/* Day Navigation & Date Picker */}
-          {!isSearching ? (
+          {!isSearching && isPhone ? (
+            <DayBar
+              day={currentDay}
+              onPick={pickDay}
+              onNewer={goToNewerDay}
+              onOlder={goToOlderDay}
+              hasNewer={hasNewerDay}
+              hasOlder={hasOlderDay}
+            >
+              <span className="text-[var(--text-secondary)]">{isLoading ? 'Loading…' : error ? 'Not loaded' : `${filteredLogs.length} ${filteredLogs.length === 1 ? 'log' : 'logs'}`}</span>
+            </DayBar>
+          ) : !isSearching ? (
             <div className="flex items-center gap-2 shrink-0">
-              <span className="max-md:hidden text-xs font-semibold uppercase text-[var(--text-secondary)]">Date:</span>
+              <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Date:</span>
               <DateField
                 value={currentDay}
                 max={new Date().toLocaleDateString('en-CA')}
-                onChange={(e) => {
-                  const selected = e.target.value;
-                  if (!selected) return;
-                  const idx = availableDates.indexOf(selected);
-                  if (idx >= 0) {
-                    setDatePageIndex(idx);
-                    setCustomDate('');
-                  } else {
-                    setCustomDate(selected);
-                  }
-                }}
+                onChange={pickDay}
                 aria-label="Date filter"
                 title="Jump to date"
               />
@@ -650,8 +666,8 @@ export default function OwnerAuditLogs() {
         )}
       </div>
 
-      {/* Pagination Footer */}
-      <div className="flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full bg-[var(--bg-tertiary)] border border-[var(--border-medium)]">
+      {/* Pagination Footer (on phones the day is changed above the list, so only search results have it) */}
+      <div className={`${isSearching ? '' : 'max-md:hidden'} flex flex-row justify-between items-center gap-2 p-2.5 sm:p-3 mt-auto shadow-sm rounded-lg shrink-0 w-full bg-[var(--bg-tertiary)] border border-[var(--border-medium)]`}>
         {!isSearching ? (
           <>
             <button 

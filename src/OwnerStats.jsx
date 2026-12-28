@@ -129,13 +129,21 @@ function AnimatedNumber({ valueStr, duration = 250 }) {
   return <>{isNumber ? (displayValue || valueStr) : valueStr}</>;
 }
 
-/** Reusable stat card */
+/** A profit or loss: "₹1,200.00", or "−₹1,200.00" for a loss. */
+const signedINR = (value, decimals = 2) => {
+  const text = formatINR(Math.abs(value), decimals);
+  return `${isLoss(value, decimals) ? '−' : ''}₹${text}`;
+};
+/** Below zero once rounded to what is shown (so a hair under zero is not "−₹0.00"). */
+const isLoss = (value, decimals = 2) => Math.round(Number(value) * 10 ** decimals) < 0;
+const profitColor = (value, decimals) => (isLoss(value, decimals) ? 'var(--color-error)' : 'var(--color-success)');
+
 /** "▲ 12% from yesterday" under a figure. */
 function DayChange({ figure, isToday }) {
   if (!figure) return null;
   const { current, previous } = figure;
   const than = isToday ? 'yesterday by this time' : 'the day before';
-  const amount = `${previous < 0 ? '-' : ''}₹${formatINR(Math.abs(previous), 0)}`;
+  const amount = signedINR(previous, 0);
   const pct = previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
   const Icon = current > previous ? TrendingUp : TrendingDown;
   return (
@@ -151,6 +159,7 @@ function DayChange({ figure, isToday }) {
   );
 }
 
+/** Reusable stat card */
 function StatCard({ title, value, accentColor, onClick, clickLabel, children, className = '', sizeFor, hero = false }) {
   const Tag = onClick ? 'button' : 'div';
   const strVal = String(value ?? '');
@@ -294,7 +303,7 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
     }
   }, [buckets]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const money = (v) => `${v < 0 ? '−' : ''}₹${formatINR(Math.abs(v), 0)}`;
+  const money = (v) => signedINR(v, 0);
 
   return (
     <div className="p-4 sm:p-5 rounded-lg border border-[var(--border-light)] flex flex-col h-[300px] sm:h-[340px] lg:h-auto lg:min-h-0 lg:col-span-2 min-w-0 overflow-hidden bg-[var(--bg-secondary)]">
@@ -377,8 +386,8 @@ function TopProductsList({ products }) {
               <span className="text-xs font-semibold w-5 shrink-0 text-right text-[var(--text-tertiary)]">{idx + 1}.</span>
               <span className="text-xs sm:text-sm font-medium max-md:line-clamp-2 md:truncate text-[var(--text-primary)]" title={p.name}>{p.name}</span>
             </div>
-            <span className="text-xs sm:text-sm font-bold shrink-0 tabular-nums ml-2 text-[var(--color-success)]">
-              <AnimatedNumber valueStr={`₹${formatINR(p.profit, 0)}`} duration={250} />
+            <span className="text-xs sm:text-sm font-bold shrink-0 tabular-nums ml-2" style={{ color: profitColor(p.profit, 0) }}>
+              <AnimatedNumber valueStr={signedINR(p.profit, 0)} duration={250} />
             </span>
           </li>
         ))}
@@ -1360,8 +1369,8 @@ export default function OwnerStats({ isActive }) {
         <StatCard
           hero
           title="Profit"
-          value={`₹${formatINR(tfGrossProfit, 2)}`}
-          accentColor="var(--color-success)"
+          value={signedINR(tfGrossProfit)}
+          accentColor={profitColor(tfGrossProfit)}
           onClick={() => setActiveModal('profit')}
           clickLabel="View profit details"
         >
@@ -1467,7 +1476,7 @@ export default function OwnerStats({ isActive }) {
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
               {activeModal === 'profit' && (
                 <>
-                  <div className="grid grid-cols-3 p-3 sm:p-4 shrink-0 text-center bg-[var(--color-success-bg)] border-b border-b-[var(--border-medium)]">
+                  <div className="grid grid-cols-3 p-3 sm:p-4 shrink-0 text-center border-b border-b-[var(--border-medium)]" style={{ backgroundColor: isLoss(tfGrossProfit) ? 'var(--color-error-bg)' : 'var(--color-success-bg)' }}>
                     <div className="pr-1 sm:pr-2 border-r border-r-[var(--border-medium)]">
                       <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate text-[var(--text-secondary)]">Total Cost</p>
                       <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">₹{formatINR(tfTotalCost, 2)}</p>
@@ -1477,13 +1486,13 @@ export default function OwnerStats({ isActive }) {
                       <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">₹{formatINR(tfTrueRevenue, 2)}</p>
                     </div>
                     <div className="pl-1 sm:pl-2">
-                      <p className="text-2xs sm:text-xs font-semibold uppercase mb-0.5 sm:mb-1 truncate text-[var(--color-success)]">Gross Profit</p>
-                      <p className="text-sm sm:text-xl font-bold tabular-nums text-[var(--color-success)]">₹{formatINR(tfGrossProfit, 2)}</p>
+                      <p className="text-2xs sm:text-xs font-semibold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: profitColor(tfGrossProfit) }}>Gross Profit</p>
+                      <p className="text-sm sm:text-xl font-bold tabular-nums" style={{ color: profitColor(tfGrossProfit) }}>{signedINR(tfGrossProfit)}</p>
                     </div>
                   </div>
                   <div className="flex justify-between items-center px-3 sm:px-4 py-2 text-xs sm:text-sm shrink-0 border-b border-b-[var(--border-medium)] text-[var(--text-secondary)]">
                     <span>Expenses in this period: <strong className="tabular-nums text-[var(--text-primary)]">₹{formatINR(tfExpenses, 2)}</strong></span>
-                    <span>Profit after expenses: <strong className="tabular-nums" style={{ color: (tfGrossProfit - tfExpenses) >= 0 ? 'var(--color-success)' : 'var(--color-error)' }}>₹{formatINR((tfGrossProfit - tfExpenses), 2)}</strong></span>
+                    <span>Profit after expenses: <strong className="tabular-nums whitespace-nowrap" style={{ color: profitColor(tfGrossProfit - tfExpenses) }}>{signedINR(tfGrossProfit - tfExpenses)}</strong></span>
                   </div>
                   <div className="flex-1 min-h-0 overflow-y-auto w-full modal-scroll">
                     {/* MOBILE PROFIT CARD LIST */}
@@ -1506,8 +1515,8 @@ export default function OwnerStats({ isActive }) {
                           <div key={idx} className="p-3 bg-[var(--bg-primary)] rounded-lg border border-[var(--border-light)] shadow-sm space-y-2">
                             <div className="flex items-start justify-between gap-2">
                               <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">{item.name}</span>
-                              <span className="shrink-0 whitespace-nowrap text-xs font-bold text-[var(--color-success)] tabular-nums bg-[var(--color-success-bg)] px-2 py-0.5 rounded-md border border-[var(--color-success-border)]">
-                                +₹{formatINR(item.lineProfit, 2)}
+                              <span className={`shrink-0 whitespace-nowrap text-xs font-bold tabular-nums px-2 py-0.5 rounded-md border ${isLoss(item.lineProfit) ? 'text-[var(--color-error)] bg-[var(--color-error-bg)] border-[var(--color-error-border)]' : 'text-[var(--color-success)] bg-[var(--color-success-bg)] border-[var(--color-success-border)]'}`}>
+                                {isLoss(item.lineProfit) ? '' : '+'}{signedINR(item.lineProfit)}
                               </span>
                             </div>
                             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
@@ -1553,7 +1562,7 @@ export default function OwnerStats({ isActive }) {
                             <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>{item.qty} {item.unit}</td>
                             <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineCost, 2)}</td>
                             <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineRev, 2)}</td>
-                            <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-success)' }}>₹{formatINR(item.lineProfit, 2)}</td>
+                            <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: profitColor(item.lineProfit) }}>{signedINR(item.lineProfit)}</td>
                           </tr>
                         ))}
                       </tbody>

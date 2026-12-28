@@ -5,8 +5,9 @@ import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
 import { calculateMSP, formatINR } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
-import { AlertTriangle, Camera, RefreshCw, Eye } from 'lucide-react';
+import { AlertTriangle, Camera, RefreshCw, Eye, Search } from 'lucide-react';
 import { buttonClass } from './components/ui';
+import ItemSearch from './components/lookup/ItemSearch';
 import { useLatest } from './hooks/useLatest';
 
 export default function WorkerPriceCheck() {
@@ -16,7 +17,9 @@ export default function WorkerPriceCheck() {
   const showAlertRef = useLatest(showAlert);
   const [isScanning, setIsScanning] = useState(true);
   const [scannedItem, setScannedItem] = useState(null);
-  const [, setAvailableInstances] = useState([]);
+  // Whether the camera was in use when the item was opened: if not (no camera, or it was
+  // stopped), going back for another item doesn't try to start it again
+  const [cameraWasOn, setCameraWasOn] = useState(true);
   const [revealedMsp, setRevealedMsp] = useState(false);
   
   const scannerRef = useRef(null);
@@ -223,8 +226,8 @@ export default function WorkerPriceCheck() {
         scannedCode: rawBarcode
       });
       setRevealedMsp(false);
+      setCameraWasOn(isScanning);
       setIsScanning(false);
-      setAvailableInstances([]);
     } catch (err) {
       console.error("Item lookup error:", err);
       showAlert("Failed to retrieve item information.", "Couldn't load item");
@@ -236,7 +239,7 @@ export default function WorkerPriceCheck() {
   const handleScanAnother = () => {
     setScannedItem(null);
     setRevealedMsp(false);
-    setIsScanning(true);
+    setIsScanning(cameraWasOn);
   };
 
   const displayUnit = (scannedItem?.unit || '').toUpperCase();
@@ -303,7 +306,7 @@ export default function WorkerPriceCheck() {
                 </div>
 
                 {/* MRP card */}
-                <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex items-center justify-between">
+                <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                       MRP
@@ -312,7 +315,7 @@ export default function WorkerPriceCheck() {
                       <span className="text-4xl md:text-5xl font-bold text-[var(--color-success)] tracking-tight tabular-nums">
                         ₹{formatINR(Number(price), 2)}
                       </span>
-                      <span className="text-sm text-[var(--text-tertiary)] font-semibold">
+                      <span className="text-sm whitespace-nowrap text-[var(--text-tertiary)] font-semibold">
                         {displayUnit ? `/ ${displayUnit}` : ''}
                       </span>
                     </div>
@@ -324,7 +327,7 @@ export default function WorkerPriceCheck() {
                     onClick={() => setRevealedMsp(!revealedMsp)}
                     aria-pressed={revealedMsp}
                     aria-label={revealedMsp || userRole === 'owner' ? `Minimum selling price ₹${formatINR(Number(msp), 2)}` : 'Show minimum selling price'}
-                    className="block w-full cursor-pointer text-right px-3.5 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] hover:border-[var(--color-accent)] transition-all select-none"
+                    className="block shrink-0 min-w-28 md:min-w-40 cursor-pointer text-right px-3.5 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] hover:border-[var(--color-accent)] transition-all select-none"
                     title="Tap to reveal minimum price"
                   >
                     <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center justify-end gap-1">
@@ -402,8 +405,8 @@ export default function WorkerPriceCheck() {
                 onClick={handleScanAnother}
                 className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full mt-2' })}
               >
-                <Camera className="w-5 h-5" />
-                Scan Another Item
+                {cameraWasOn ? <Camera className="w-5 h-5" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
+                {cameraWasOn ? 'Scan Another Item' : 'Look Up Another Item'}
               </button>
             </div>
           </div>
@@ -419,7 +422,7 @@ export default function WorkerPriceCheck() {
                   </span>
                   Item Lookup
                 </h1>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">Point camera at barcode to look up stock & price</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">Type a name or barcode, or scan the label, to see stock and price</p>
               </div>
               {isScanning && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
@@ -428,6 +431,14 @@ export default function WorkerPriceCheck() {
                 </span>
               )}
             </div>
+
+            <ItemSearch
+              onPick={handleLookup}
+              showStock={(item) => {
+                const stock = Number(item.stock_store || 0) + (isWarehouseDisabled ? 0 : Number(item.stock_warehouse || 0));
+                return `${stock} ${(item.unit || 'pcs').toLowerCase()}`;
+              }}
+            />
 
             {isScanning ? (
               <div className="w-full rounded-2xl overflow-hidden border-2 border-[var(--color-accent)] bg-black p-2.5 shadow-lg relative">
