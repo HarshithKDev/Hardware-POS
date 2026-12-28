@@ -7,6 +7,7 @@ import { useCart } from './contexts/CartContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { getInventoryItemByBarcode, queueOfflineTransaction, getInventoryByQuery, saveInventoryBatch } from './services/db';
 import { syncInventoryToLocal } from './services/sync';
+import { CATCH_UP_EVENT } from './services/liveRefresh';
 import { finalizeBillMetadata, buildScrewRow } from './services/billFinalize';
 import { routeReceivedStockToStore } from './services/atomicStock';
 import { beginCriticalWork } from './services/busyGuard';
@@ -301,7 +302,11 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           fetchPending();
         })
         .subscribe();
-      return () => { supabase.removeChannel(channel); };
+      window.addEventListener(CATCH_UP_EVENT, fetchPending);
+      return () => {
+        window.removeEventListener(CATCH_UP_EVENT, fetchPending);
+        supabase.removeChannel(channel);
+      };
     }
   }, [activeTab]);
 

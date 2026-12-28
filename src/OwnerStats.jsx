@@ -22,6 +22,7 @@ import { billPaymentSplit } from './services/dayClosing';
 import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
 import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButton } from './components/ui';
 import { isMissingFunctionError } from './services/posRpc';
+import { readStockFigures } from './services/stockFigures';
 import {
   billPoints, lineFigures, isScrewItem, resolveSelection, previousDay, compareWithPreviousDay, hourlyBuckets, dailyBuckets, compactINR,
 } from './services/salesAnalytics';
@@ -1051,27 +1052,9 @@ export default function OwnerStats({ isActive }) {
     // logout strips them), which made the dashboard fall back to "70% of MRP" estimates.
     // So when online, read stock + costs straight from the database; local copy only offline.
     let allStats = [];
-    const fetchRemoteStats = async () => {
-      const rows = [];
-      const pageSize = 1000;
-      for (let from = 0; ; from += pageSize) {
-        let pageQuery = supabase.from('product_master')
-          .select('barcode, name, category, sub_category, unit, price, cost_price, is_cuttable, stock_warehouse, stock_store, min_quantity_warehouse, min_quantity_store, inventory_batches(batch_id, batch_number, selling_price, stock_warehouse, stock_store, purchase_cost, is_active)')
-          .eq('is_active', true);
-        if (shopId) {
-          pageQuery = pageQuery.eq('shop_id', shopId);
-        }
-        const { data, error } = await pageQuery.order('barcode').range(from, from + pageSize - 1);
-        if (error) throw error;
-        rows.push(...(data || []));
-        if (!data || data.length < pageSize) break;
-      }
-      return rows;
-    };
-
     if (typeof navigator === 'undefined' || navigator.onLine) {
       try {
-        allStats = await fetchRemoteStats();
+        allStats = await readStockFigures(shopId);
       } catch (remoteErr) {
         console.warn('[Stats] Could not load inventory costs from the server, using this device copy:', remoteErr?.message);
         allStats = [];

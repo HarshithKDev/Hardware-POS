@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Barcode from 'react-barcode';
 import { ChevronLeft, Search, Printer, X, Check } from 'lucide-react';
-import { getInventoryByQuery } from './services/db';
+import { getInventoryByQuery, getInventoryItemByBarcode } from './services/db';
 import { useApp } from './AppContext';
 import { debounce, formatINR } from './utils';
 import BarcodeLabelSheet, { MAX_LABELS_PER_PRINT, clampLabelQty } from './components/print/BarcodeLabelSheet';
@@ -20,8 +20,27 @@ export default function WorkerPrintBarcode() {
   const [selectedBatch, setSelectedBatch] = useState(null);
   const [labelQty, setLabelQty] = useState(10);
   const [isPrinting, setIsPrinting] = useState(false);
+  // Goes up when this device gets changed items, so labels show the new price
+  const [catalogVersion, setCatalogVersion] = useState(0);
+  useEffect(() => {
+    const onSync = () => setCatalogVersion(v => v + 1);
+    window.addEventListener('inventory_sync_complete', onSync);
+    return () => window.removeEventListener('inventory_sync_complete', onSync);
+  }, []);
+  const chosenBarcode = selectedProduct?.barcode;
+  useEffect(() => {
+    if (!catalogVersion || !chosenBarcode) return undefined;
+    let alive = true;
+    getInventoryItemByBarcode(String(chosenBarcode)).then(fresh => {
+      if (!alive || !fresh) return;
+      setSelectedProduct(prev => (prev?.barcode === chosenBarcode ? { ...prev, ...fresh } : prev));
+      setSelectedBatch(prev => (prev?.batch_id && (fresh.batches || []).find(b => b.batch_id === prev.batch_id)) || prev);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [catalogVersion, chosenBarcode]);
 
   const searchInputRef = useRef(null);
+  const shownSearchRef = useRef('');
 
   // Focus search input on mount and handle '/' hotkey
   useEffect(() => {
@@ -70,7 +89,8 @@ export default function WorkerPrintBarcode() {
     }
 
     const fetchItems = async () => {
-      setIsLoading(true);
+      if (shownSearchRef.current !== query) setIsLoading(true); // a refresh keeps the list on screen
+      shownSearchRef.current = query;
       try {
         const res = await getInventoryByQuery({
           search: query,
@@ -95,7 +115,7 @@ export default function WorkerPrintBarcode() {
     return () => {
       isCancelled = true;
     };
-  }, [debouncedSearch]);
+  }, [debouncedSearch, catalogVersion]);
 
   const handleSelectProduct = (prod) => {
     setSelectedProduct(prod);

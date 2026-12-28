@@ -378,7 +378,8 @@ export default function OwnerLedger({ isActive }) {
       return;
     }
 
-    let items = billItemsCache[bill.id];
+    // Another counter may have returned some of it meanwhile, so the saved copy is only for offline
+    let items = navigator.onLine ? null : billItemsCache[bill.id];
     if (!items) {
       try {
         setIsLoadingItems(true);

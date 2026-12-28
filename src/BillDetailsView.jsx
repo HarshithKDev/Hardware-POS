@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatDateTime, formatINR, billLabel } from './utils';
 import { readRows } from './services/secureRead';
@@ -31,14 +31,26 @@ export default function BillDetailsView({
   const [isPrintOpen, setIsPrintOpen] = useState(false);
   const closePrint = React.useCallback(() => setIsPrintOpen(false), []);
   const showProfit = showProfitProp !== undefined ? showProfitProp : (userRole === 'owner');
-  const [currentBill, setCurrentBill] = useState(bill);
+  const shopId = bill.shop_id || localStorage.getItem('shop_id');
 
-  useEffect(() => {
-    setCurrentBill(bill);
-  }, [bill]);
+  // The bill as it is now: another counter may record a return while it is open here. Named
+  // 'bills' so a sale or return on any device refreshes it.
+  const { data: freshBill } = useQuery({
+    queryKey: ['bills', 'open', shopId, bill.id],
+    queryFn: async () => {
+      const { data, error } = await readRows('bills', (q) => {
+        let query = q.select('*').eq('id', bill.id);
+        if (shopId) query = query.eq('shop_id', shopId);
+        return query.maybeSingle();
+      });
+      if (error) throw error;
+      return data || null;
+    },
+    staleTime: 1000 * 30,
+  });
+  const currentBill = React.useMemo(() => (freshBill?.id === bill.id ? { ...bill, ...freshBill } : bill), [bill, freshBill]);
 
   // Fetch bill items
-  const shopId = currentBill.shop_id || localStorage.getItem('shop_id');
   const { data: loadedItems, isLoading: isLoadingItems, isError: itemsFailed, refetch: refetchItems } = useQuery({
     queryKey: ['bill_items', shopId, currentBill.id],
     queryFn: async () => {
@@ -52,6 +64,7 @@ export default function BillDetailsView({
       return data || [];
     },
     initialData: cachedItems,
+    initialDataUpdatedAt: 0, // shown at once, then checked: another counter may have changed them
     staleTime: 1000 * 30
   });
 

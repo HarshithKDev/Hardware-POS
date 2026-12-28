@@ -7,6 +7,7 @@ import { generateId } from './utils';
 import { BARCODE_START_VALUE, BARCODE_RETRY_ATTEMPTS, UNIT_TYPES, STALE_TIME_5MIN } from './constants';
 import { fetchAllShopBarcodes, nextNumericBarcode } from './services/catalog';
 import { SCREW_BOX_UNIT } from './constants';
+import { logActivity } from './services/auditLog';
 
 import { Spinner, CreatableDropdown } from './SharedUI';
 import { saveInventoryBatch, initDB, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
@@ -210,8 +211,10 @@ export default function OwnerCatalog() {
   // Hybrid Category Creation
   const handleCreateCategory = async (newCategoryName) => {
     try {
-      const { error } = await supabase.from('categories').insert([{ name: newCategoryName }]);
+      const { error } = await supabase.from('categories').insert([{ name: newCategoryName, ...(shopId ? { shop_id: shopId } : {}) }]);
       if (error) throw error;
+      // Also what tells the other devices to load the new category
+      logActivity({ action: 'CREATE', barcode: 'CATEGORY', itemName: newCategoryName, changes: `Added Category: ${newCategoryName}` });
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setForm(f => ({ ...f, category: newCategoryName, sub_category: '' }));
     } catch (err) {
@@ -222,8 +225,9 @@ export default function OwnerCatalog() {
   const handleCreateSubcategory = async (newSubcategoryName) => {
     if (!form.category) return;
     try {
-      const { error } = await supabase.from('subcategories').insert([{ name: newSubcategoryName, category_name: form.category }]);
+      const { error } = await supabase.from('subcategories').insert([{ name: newSubcategoryName, category_name: form.category, ...(shopId ? { shop_id: shopId } : {}) }]);
       if (error) throw error;
+      logActivity({ action: 'CREATE', barcode: 'SUB-CATEGORY', itemName: newSubcategoryName, changes: `Added Sub-category: ${newSubcategoryName} (under ${form.category})` });
       queryClient.invalidateQueries({ queryKey: ['subcategories'] });
       setForm(f => ({ ...f, sub_category: newSubcategoryName }));
     } catch (err) {

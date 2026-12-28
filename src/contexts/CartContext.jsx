@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { useApp } from '../AppContext';
+import { CATCH_UP_EVENT } from '../services/liveRefresh';
 import {
   mergeHeldCarts, pendingHeldCartChanges, heldCartFingerprint, readHeldSnapshot, writeHeldSnapshot, isHeldCartsUnavailable,
   fetchSharedHeldCarts, saveSharedHeldCart, deleteSharedHeldCart, subscribeToSharedHeldCarts,
@@ -209,6 +210,7 @@ export function CartProvider({ children, activeTab }) {
     try { unsubscribe = subscribeToSharedHeldCarts(shopId, soon); } catch { /* live updates unavailable */ }
     const onVisible = () => { if (document.visibilityState === 'visible') soon(); };
     window.addEventListener('online', soon);
+    window.addEventListener(CATCH_UP_EVENT, soon);
     document.addEventListener('visibilitychange', onVisible);
     const poll = setInterval(() => { if (document.visibilityState !== 'hidden') refreshHeldCarts(); }, 45000);
     return () => {
@@ -216,6 +218,7 @@ export function CartProvider({ children, activeTab }) {
       clearInterval(poll);
       unsubscribe();
       window.removeEventListener('online', soon);
+      window.removeEventListener(CATCH_UP_EVENT, soon);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [shareHeldCarts, shopId, refreshHeldCarts]);

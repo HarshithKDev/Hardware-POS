@@ -233,6 +233,26 @@ export default function WorkerPriceCheck() {
       showAlert("Failed to retrieve item information.", "Couldn't load item");
     }
   };
+  // Price or stock changed while the item is on screen: show the new numbers
+  const shownBarcode = scannedItem?.barcode;
+  useEffect(() => {
+    if (!shownBarcode) return undefined;
+    let alive = true;
+    const refresh = async () => {
+      const fresh = await getInventoryItemByBarcode(String(shownBarcode)).catch(() => null);
+      if (!alive || !fresh) return;
+      setScannedItem(prev => (prev?.barcode === shownBarcode ? {
+        ...prev,
+        ...fresh,
+        activeBatch: prev.activeBatch
+          ? (fresh.batches || []).find(b => b.batch_id === prev.activeBatch.batch_id) || prev.activeBatch
+          : prev.activeBatch,
+      } : prev));
+    };
+    window.addEventListener('inventory_sync_complete', refresh);
+    return () => { alive = false; window.removeEventListener('inventory_sync_complete', refresh); };
+  }, [shownBarcode]);
+
   // Keep the camera's lookup handler current (see lookupRef above)
   useEffect(() => { lookupRef.current = handleLookup; });
 

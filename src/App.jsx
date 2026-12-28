@@ -3,17 +3,15 @@ import { supabase } from './supabaseClient';
 import { PageLoader } from './SharedUI';
 import { MobileScannerModal, ProductInfoModal } from './AppModals';
 import { AlertDialog, ConfirmDialog } from './Dialog';
-import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from './AppContext';
 import { SIGN_OUT_REQUEST } from './services/signOutRequest';
 import { startBackgroundSync, stopBackgroundSync } from './services/sync';
 import { startLiveRefresh, stopLiveRefresh } from './services/liveRefresh';
-import { canSwipeRefresh, refreshNow } from './services/refreshNow';
-import PullToRefresh from './components/PullToRefresh';
-import { usePhoneLayout } from './hooks/useMediaQuery';
 import { logActivity } from './services/auditLog';
 import { isRoleConsistentWithEmail } from './services/roleGuard';
 import { setLoginNotice, clearLoginNotice } from './services/loginNotice';
+import { useLiveShopSettings } from './hooks/useLiveShopSettings';
 import { readStoredSession, isTemporaryAuthFailure } from './services/authSession';
 import { escapeIlike } from './utils';
 import { stripOwnerOnlyDataFromLocalInventory, getOfflineQueue } from './services/db';
@@ -59,14 +57,11 @@ function App() {
 
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const location = useLocation();
-  const isPhone = usePhoneLayout();
-  const mainRef = useRef(null);
 
   const savedShopId = localStorage.getItem('shop_id');
 
   // Periodically confirm the logged-in staff member still exists. Removing a worker in
-  // Owner > Staff now signs them out on their device within a few minutes.
+  // Owner > Staff signs them out on their device within seconds.
   // Only a successful "no such worker" answer counts — network errors are ignored so
   // offline counters keep working.
   const { data: workerExists } = useQuery({
@@ -82,9 +77,12 @@ function App() {
     },
     enabled: !!cashierName && !!userRole && userRole !== 'owner',
     retry: false,
-    refetchInterval: 5 * 60 * 1000,
+    // A removed person may no longer receive the shop's live changes, so this also asks regularly
+    refetchInterval: 15 * 1000,
     refetchIntervalInBackground: false,
   });
+
+  useLiveShopSettings({ enabled: Boolean(userRole), shopSettings, setShopSettings, userRole, setCashierName });
 
   useEffect(() => {
     if (workerExists === false && userRole && userRole !== 'owner') {
@@ -758,9 +756,7 @@ function App() {
       </nav>
 
       {/* MAIN CONTENT */}
-      <PullToRefresh containerRef={mainRef} enabled={isPhone && canSwipeRefresh(location)} onRefresh={() => refreshNow(queryClient)} />
       <main
-        ref={mainRef}
         className="flex-1 flex flex-col w-full md:px-3 md:pb-3 lg:px-4 lg:pb-4 overflow-y-auto min-h-0 relative z-10 print:static"
         role="main"
         aria-label="Application content"
