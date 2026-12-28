@@ -64,7 +64,7 @@ describe('stock figures', () => {
     expect((await readStockFigures('shop'))[0].stock_store).toBe(1);
   });
 
-  it('another shop, or a swipe down, downloads everything again', async () => {
+  it('another shop, or a deleted item, downloads everything again', async () => {
     await readStockFigures('shop');
     await readStockFigures('other');
     forgetStockFigures();

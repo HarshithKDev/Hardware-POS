@@ -738,12 +738,6 @@ const handleVisibilityOrFocusSync = () => {
   }
 };
 
-/** Sync asked for by the person: sends waiting sales, then gets changed stock. */
-export const syncNow = async () => {
-  await flushOfflineQueue(currentRole);
-  await syncInventoryToLocal(currentRole);
-};
-
 const handleOnlineSync = () => {
   console.log('[BackgroundSync] Network is back online. Flushing queue and running delta sync...');
   flushOfflineQueue(currentRole).catch(e => console.warn('[BackgroundSync] Online queue flush warning:', e?.message));

@@ -6,7 +6,7 @@ import { supabase } from '../supabaseClient';
  * The whole catalog is downloaded once; after that only the products that changed since are
  * (the database stamps updated_at on a product whenever it or one of its batches changes), so
  * the figures can follow every sale without downloading everything each time. A complete download
- * is repeated every 15 minutes, and on a swipe down to refresh.
+ * is repeated every 15 minutes, and after an item is deleted.
  */
 
 const PAGE_SIZE = 1000;
