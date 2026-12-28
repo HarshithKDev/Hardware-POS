@@ -404,7 +404,7 @@ export default function OwnerAuditLogs() {
   const FILTERS = ['ALL', ...Object.keys(ACTION_LABELS), ...[...new Set(rawLogs.map(l => l.action_type))].filter(a => a && !ACTION_LABELS[a])];
 
   return (
-    <div className="flex flex-col h-full animate-fade-in w-full max-md:overflow-y-auto">
+    <div className="flex flex-col h-full animate-fade-in w-full page-scroll max-md:overflow-y-auto">
       <div className="flex flex-col gap-3 md:gap-4 mb-3 md:mb-6">
         <PageTitleReset
           title="Audit Logs"

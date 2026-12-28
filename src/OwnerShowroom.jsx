@@ -86,7 +86,7 @@ export default function OwnerShowroom() {
 
   if (selectedBill) {
     return (
-      <div className="h-full flex flex-col relative w-full animate-fade-in max-md:overflow-y-auto">
+      <div key="details" className="h-full flex flex-col relative w-full page-scroll animate-fade-in max-md:overflow-y-auto">
         <ShowroomDetailsView
           bill={selectedBill}
           onBack={() => setSelectedBill(null)}
@@ -96,7 +96,7 @@ export default function OwnerShowroom() {
   }
 
   return (
-    <div className="h-full flex flex-col relative w-full animate-fade-in max-md:overflow-y-auto">
+    <div className="h-full flex flex-col relative w-full page-scroll animate-fade-in max-md:overflow-y-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
         <PageTitleReset

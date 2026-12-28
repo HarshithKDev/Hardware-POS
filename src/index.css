@@ -510,6 +510,22 @@ input[type="date"]::-webkit-datetime-edit-fields-wrapper {
   background: var(--scroll-thumb-strong-hover);
 }
 
+/* Phones: the part of a page that scrolls reaches the right edge of the screen, so the scroll line
+   is drawn at the very edge instead of over the content. The page's own side margin (0.75rem) moves
+   inside it. "page-scroll-list" is the same for a box around a react-virtuoso list, which ignores
+   padding on its scroller. */
+@media (max-width: 63.98rem) {
+  .page-scroll,
+  .page-scroll-list {
+    width: calc(100% + 0.75rem);
+    margin-right: -0.75rem;
+  }
+  .page-scroll,
+  .page-scroll-list [data-viewport-type] {
+    padding-right: 0.75rem;
+  }
+}
+
 /* ---------------------------------------------------------------
    POS COMPONENT BACKGROUNDS
    --------------------------------------------------------------- */
