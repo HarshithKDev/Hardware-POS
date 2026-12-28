@@ -1,5 +1,6 @@
 import { syncNow } from './sync';
-import { EXPENSES_CHANGED_EVENT } from './liveRefresh';
+import { forgetStockFigures } from './stockFigures';
+import { EXPENSES_CHANGED_EVENT, SETTINGS_CHANGED_EVENT } from './liveRefresh';
 
 const GIVE_UP_MS = 15 * 1000;
 
@@ -26,7 +27,10 @@ export async function refreshNow(queryClient) {
   let timer;
   const tooLong = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Refresh took too long')), GIVE_UP_MS); });
   try {
-    window.dispatchEvent(new CustomEvent(EXPENSES_CHANGED_EVENT)); // that list has its own loading
+    forgetStockFigures();
+    // These two load outside the shared cache
+    window.dispatchEvent(new CustomEvent(EXPENSES_CHANGED_EVENT));
+    window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED_EVENT));
     await Promise.race([
       Promise.all([syncNow(), queryClient.invalidateQueries(undefined, { throwOnError: true })]),
       tooLong,

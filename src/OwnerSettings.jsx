@@ -7,6 +7,7 @@ import { Spinner } from './SharedUI';
 import PageTitleReset from './components/PageTitleReset';
 import { logActivity } from './services/auditLog';
 import { buttonClass } from './components/ui';
+import { useLatest } from './hooks/useLatest';
 
 export default function OwnerSettings() {
   const { shopSettings, setShopSettings, showAlert, setWarehouseDisabled } = useApp();
@@ -40,8 +41,24 @@ export default function OwnerSettings() {
   const [isExporting, setIsExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
 
+  // The page follows the saved settings, also when another device changes them. While the details
+  // are being edited only the switches follow, so nothing half-typed is replaced.
+  const isEditingRef = useLatest(isEditing);
   useEffect(() => {
     if (shopSettings) {
+      setDisableWarehouse(Boolean(
+        shopSettings.disable_warehouse ??
+        (localStorage.getItem(`disable_warehouse_${shopSettings.id}`) === 'true' ||
+         localStorage.getItem('disable_warehouse') === 'true')
+      ));
+      if (shopSettings.sound_enabled !== undefined && shopSettings.sound_enabled !== null) {
+        setSoundEnabled(Boolean(shopSettings.sound_enabled));
+        setAudioEnabled(Boolean(shopSettings.sound_enabled));
+      } else {
+        setSoundEnabled(isAudioEnabled());
+      }
+      if (isEditingRef.current) return;
+
       let addr = shopSettings.shop_address || '';
       let upi = shopSettings.upi_id || '';
       let sAddr = true;
@@ -68,20 +85,9 @@ export default function OwnerSettings() {
       });
       setShowAddress(sAddr);
       setShowUpi(sUpi);
-      setDisableWarehouse(Boolean(
-        shopSettings.disable_warehouse ??
-        (localStorage.getItem(`disable_warehouse_${shopSettings.id}`) === 'true' ||
-         localStorage.getItem('disable_warehouse') === 'true')
-      ));
-      if (shopSettings.sound_enabled !== undefined && shopSettings.sound_enabled !== null) {
-        setSoundEnabled(Boolean(shopSettings.sound_enabled));
-        setAudioEnabled(Boolean(shopSettings.sound_enabled));
-      } else {
-        setSoundEnabled(isAudioEnabled());
-      }
       setLogoPreview(shopSettings.logo_url);
     }
-  }, [shopSettings]);
+  }, [shopSettings, isEditingRef]);
 
   const handleToggleWarehouse = async (checked) => {
     setDisableWarehouse(checked);

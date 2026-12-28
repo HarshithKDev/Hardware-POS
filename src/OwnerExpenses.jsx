@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { supabase } from './supabaseClient';
 import { fetchAllRows } from './services/fetchAll';
 import { useApp } from './AppContext';
-import { EXPENSES_CHANGED_EVENT } from './services/liveRefresh';
+import { EXPENSES_CHANGED_EVENT, STAFF_CHANGED_EVENT } from './services/liveRefresh';
 import { generateId, formatDateTime, formatINR } from './utils';
 import { Receipt, Plus, CheckCircle, Trash2 } from 'lucide-react';
 import { PaymentBadge, Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField } from './components/ui';
@@ -134,11 +134,16 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       }
     }
     fetchWorkers();
+    window.addEventListener(STAFF_CHANGED_EVENT, fetchWorkers);
+    return () => window.removeEventListener(STAFF_CHANGED_EVENT, fetchWorkers);
   }, [shopId]);
 
   // 2. Fetch Expenses (Supabase with localStorage fallback)
-  const fetchExpenses = async () => {
-    setIsLoading(true);
+  // `quiet`: a refresh caused by another device keeps the list on screen while it loads
+  const loadNumber = useRef(0);
+  const fetchExpenses = async ({ quiet = false } = {}) => {
+    const thisLoad = ++loadNumber.current;
+    if (!quiet) setIsLoading(true);
     let remoteData = null;
     let dbSuccess = false;
 
@@ -195,6 +200,8 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       setIsDbConnected(false);
     }
 
+    if (thisLoad !== loadNumber.current) return; // a newer load is already on its way
+
     // Load from local storage
     const storageKey = getLocalStorageKey(shopId);
     const localRaw = localStorage.getItem(storageKey);
@@ -225,7 +232,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
   // Another device added or deleted an expense: reload the list
   useEffect(() => {
-    const onChanged = () => fetchExpensesRef.current();
+    const onChanged = () => fetchExpensesRef.current({ quiet: true });
     window.addEventListener(EXPENSES_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(EXPENSES_CHANGED_EVENT, onChanged);
   }, [shopId, fetchExpensesRef]);
@@ -307,7 +314,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
       // 3. Update the list on screen
       const shown = savedRemotely ? newExpense : { ...newExpense, _pending: true };
-      setExpenses(prev => [shown, ...prev]);
+      setExpenses(prev => [shown, ...prev.filter(e => e.id !== shown.id)]);
       if (savedRemotely) {
         const cached = (() => { try { return JSON.parse(localStorage.getItem(getLocalStorageKey(shopId)) || '[]'); } catch { return []; } })();
         localStorage.setItem(getLocalStorageKey(shopId), JSON.stringify([newExpense, ...cached]));

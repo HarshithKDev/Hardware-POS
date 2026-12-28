@@ -21,6 +21,8 @@ import { routeReceivedStockToStore } from './atomicStock';
 import { processSaleAtomic, saleArgsFromPayload } from './posRpc';
 import { POS_EVENT } from './posEvents';
 import { readStoredSession } from './authSession';
+import { forgetLive, trackLive } from './liveConnection';
+import { forgetStockFigures } from './stockFigures';
 import { fetchAllRows } from './fetchAll';
 
 /**
@@ -73,9 +75,14 @@ export const syncInventoryToLocal = (userRole = 'worker', options = {}) => {
 };
 
 // Debounced sync for bursty triggers (realtime DB events, peer-terminal broadcasts).
+// Waits for a burst to settle, but never longer than 3 s after its first change.
 let debouncedSyncTimer = null;
-export const requestInventorySync = (userRole, delayMs = 1500) => {
+let debouncedSyncSince = 0;
+const MAX_SYNC_WAIT_MS = 3000;
+export const requestInventorySync = (userRole, delayMs = 1000) => {
+  const now = Date.now();
   if (debouncedSyncTimer) clearTimeout(debouncedSyncTimer);
+  else debouncedSyncSince = now;
   debouncedSyncTimer = setTimeout(async () => {
     debouncedSyncTimer = null;
     try {
@@ -83,7 +90,7 @@ export const requestInventorySync = (userRole, delayMs = 1500) => {
     } catch (e) {
       console.warn('[Sync] Debounced sync warning:', e?.message);
     }
-  }, delayMs);
+  }, Math.max(0, Math.min(delayMs, debouncedSyncSince + MAX_SYNC_WAIT_MS - now)));
 };
 
 const runInventorySync = async (userRole = 'worker', options = {}) => {
@@ -667,6 +674,7 @@ export const startRealtimeSync = (userRole = 'worker') => {
 
   const onCatalogChange = async ({ kind, op, ref }) => {
     if (kind === 'product' && op === 'DELETE' && ref) {
+      forgetStockFigures(); // a deleted item is not in the list of changed ones
       await deleteInventoryItemByBarcode(ref, currentShopId);
       await reconcileDeletedItems(userRole);
       window.dispatchEvent(new CustomEvent('inventory_sync_complete', { detail: { event: 'DELETE', barcode: ref } }));
@@ -691,7 +699,7 @@ export const startRealtimeSync = (userRole = 'worker') => {
           if (ev.kind === 'product' || ev.kind === 'batch') await onCatalogChange(ev);
         }
       )
-      .subscribe();
+      .subscribe(trackLive('pos_events'));
     return;
   }
 
@@ -711,6 +719,7 @@ export const stopRealtimeSync = () => {
   }
   if (posEventsChannel) {
     supabase.removeChannel(posEventsChannel);
+    forgetLive('pos_events');
     posEventsChannel = null;
   }
 };
