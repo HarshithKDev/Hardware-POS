@@ -83,29 +83,6 @@ export async function connectUsbPrinter() {
 }
 
 /**
- * Disconnect current thermal printer
- */
-export async function disconnectThermalPrinter() {
-  if (activeSerialPort) {
-    try {
-      await activeSerialPort.close();
-    } catch (e) {
-      console.warn("Error closing serial port:", e);
-    }
-    activeSerialPort = null;
-  }
-  if (activeUsbDevice) {
-    try {
-      await activeUsbDevice.close();
-    } catch (e) {
-      console.warn("Error closing USB device:", e);
-    }
-    activeUsbDevice = null;
-    activeUsbEndpoint = null;
-  }
-}
-
-/**
  * Returns connection status of thermal printer
  */
 export function getThermalPrinterStatus() {

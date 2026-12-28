@@ -46,7 +46,3 @@ export async function readRows(table, build, { owner = isOwnerSession() } = {}) 
   }
   return res;
 }
-
-/** Table/view name a staff or owner read should use (for code that needs the name only). */
-export const readSourceFor = (table, owner = isOwnerSession()) =>
-  (owner || !STAFF_VIEW[table] || unavailableViews.has(STAFF_VIEW[table])) ? table : STAFF_VIEW[table];

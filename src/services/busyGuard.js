@@ -17,13 +17,3 @@ export function beginCriticalWork() {
 export function isCriticalWorkInProgress() {
   return busyCount > 0;
 }
-
-/** Wraps an async function so it counts as critical work while running. */
-export async function runCritical(fn) {
-  const end = beginCriticalWork();
-  try {
-    return await fn();
-  } finally {
-    end();
-  }
-}

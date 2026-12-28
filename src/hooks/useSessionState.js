@@ -68,5 +68,3 @@ export function useSessionState(key, defaultValue) {
 
   return [state, setState, clearState];
 }
-
-export default useSessionState;

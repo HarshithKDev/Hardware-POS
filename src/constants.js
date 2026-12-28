@@ -7,7 +7,6 @@
 // --- Inventory Thresholds ---
 export const STORE_LOW_STOCK_THRESHOLD = 10;
 export const WAREHOUSE_LOW_STOCK_THRESHOLD = 20;
-export const DEAD_STOCK_ALARM_VALUE = 5000;
 
 // --- Pagination ---
 export const INV_PER_PAGE = 50;
