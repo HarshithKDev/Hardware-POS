@@ -21,6 +21,9 @@ const OwnerExpenses = lazy(() => import('./OwnerExpenses'));
 const WorkerPrintBarcode = lazy(() => import('./WorkerPrintBarcode'));
 const ScrewBoxesView = lazy(() => import('./ScrewBoxesView'));
 
+// The same panel as the owner's pages
+const STAFF_PANEL = 'h-full min-h-0 flex-1 bg-[var(--bg-secondary)] md:rounded-lg md:border md:border-[var(--border-light)] md:shadow-sm';
+
 const TAB_LABELS = {
   dashboard: 'Dashboard',
   checkout: 'Checkout',
@@ -164,22 +167,28 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
           ) : tabKey === 'dashboard' ? (
             <WorkerDashboardView isBillable={isBillable} staffRole={staffRole} />
           ) : tabKey === 'scanner' ? (
-            <WorkerScanner cashierName={cashierName} />
+            <div className={`${STAFF_PANEL} overflow-hidden flex flex-col`}>
+              <WorkerScanner cashierName={cashierName} />
+            </div>
           ) : tabKey === 'lookup' ? (
-            <WorkerPriceCheck />
+            <div className={`${STAFF_PANEL} p-3 md:p-4 overflow-y-auto`}>
+              <WorkerPriceCheck />
+            </div>
           ) : tabKey === 'screw-boxes' ? (
-            <ScrewBoxesView />
+            <div className={`${STAFF_PANEL} p-3 md:p-4 overflow-y-auto`}>
+              <ScrewBoxesView />
+            </div>
           ) : tabKey === 'expenses' ? (
             // Same page margins as the other staff screens (it had none on phones)
-            <div className="h-full min-h-0 flex-1 flex flex-col p-3 md:p-4 overflow-y-auto">
+            <div className={`${STAFF_PANEL} flex flex-col p-3 md:p-4 overflow-y-auto`}>
               <OwnerExpenses isOwner={false} cashierName={cashierName} />
             </div>
           ) : tabKey === 'sales' ? (
-            <div className="h-full p-3 md:p-4 overflow-y-auto">
+            <div className={`${STAFF_PANEL} p-3 md:p-4 overflow-y-auto`}>
               <OwnerLedger isActive={true} />
             </div>
           ) : tabKey === 'print-barcode' ? (
-            <div className="h-full p-3 md:p-4 overflow-hidden flex flex-col flex-1 min-h-0">
+            <div className={`${STAFF_PANEL} p-3 md:p-4 overflow-hidden flex flex-col`}>
               <WorkerPrintBarcode />
             </div>
           ) : (tabKey === 'checkout' || tabKey === 'receive' || tabKey === 'transfer') ? (

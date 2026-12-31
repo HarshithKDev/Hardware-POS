@@ -7,7 +7,7 @@ import { useApp } from './AppContext';
 import { PageLoader, EmptyState, LoadFailed } from './SharedUI';
 import { TableVirtuoso, Virtuoso } from 'react-virtuoso';
 import { usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
-import { ilikeAny, debounce, useSessionState, formatINR } from './utils';
+import { ilikeAny, debounce, useSessionState, formatINR, stockUnit } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE, STALE_TIME_5MIN } from './constants';
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
@@ -22,6 +22,10 @@ const minStore = (i) => Number(i.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD
 const minWarehouse = (i) => Number(i.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD);
 const isLowStore = (i) => Number(i.stock_store || 0) < minStore(i);
 const isLowWarehouse = (i) => Number(i.stock_warehouse || 0) < minWarehouse(i);
+
+const StockQty = ({ value, unit }) => (
+  <>{value} <span className="text-xs font-normal text-[var(--text-secondary)]">{stockUnit(unit)}</span></>
+);
 
 export default function WorkerDashboardView({ isBillable = true, staffRole = null }) {
   const isSupervisor = staffRole === 'supervisor';
@@ -610,7 +614,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         title="Dashboard"
         tag="h2"
         onReset={handleResetWorkerDashboard}
-        className="mb-3 md:mb-4 hidden md:flex"
+        className="mb-1 md:mb-4"
         tooltip="Reset inventory search, category, and sub-category filters to default"
       />
       
@@ -771,10 +775,10 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-lg font-bold leading-none tabular-nums" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>{stockStore}</p>
+                    <p className="text-lg font-bold leading-none tabular-nums" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}><StockQty value={stockStore} unit={item.unit} /></p>
                     <p className="mt-1 text-xs text-[var(--text-tertiary)]">{isWarehouseDisabled ? 'in stock' : 'store'}</p>
                     {!isWarehouseDisabled && (
-                      <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} warehouse</p>
+                      <p className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-secondary)' }}>{stockWarehouse} {stockUnit(item.unit)} in warehouse</p>
                     )}
                   </div>
                 </div>
@@ -821,9 +825,9 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   </td>
                   <td className="p-1.5 md:p-3 align-middle font-semibold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>₹{formatINR(mrp, 2)}</td>
                   {!isWarehouseDisabled && (
-                    <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{stockWarehouse}</td>
+                    <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}><StockQty value={stockWarehouse} unit={item.unit} /></td>
                   )}
-                  <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)', borderBottom: '1px solid var(--border-medium)' }}>{stockStore}</td>
+                  <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)', borderBottom: '1px solid var(--border-medium)' }}><StockQty value={stockStore} unit={item.unit} /></td>
                 </>
               );
             }}
@@ -909,7 +913,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                     <div key={item.id} className="p-3 border rounded-lg flex max-[379px]:flex-col max-[379px]:items-stretch justify-between items-center gap-3 shadow-sm border-[var(--border-light)] bg-[var(--bg-primary)]">
                       <div className="flex flex-col gap-1">
                         <span className="font-semibold text-sm leading-tight text-[var(--text-primary)]">{item.name}</span>
-                        <span className="font-mono  text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start text-[var(--color-accent)]">#{item.barcode}</span>
+                        <span className="font-mono  text-xs bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-md self-start text-[var(--color-accent)]">{item.barcode}</span>
                         {(item.category || item.sub_category) && (
                           <span className="text-xs text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                         )}

@@ -1,4 +1,5 @@
 // What each sale contained, for the Sales list: read for the whole page of bills at once.
+import { unitText } from '../utils';
 import { readRows } from './secureRead';
 import { withLegacyScrews, isScrewLine } from './legacyScrews';
 import { looseGrams } from './looseItems';
@@ -46,7 +47,7 @@ export function saleQuantity(line) {
   const grams = looseGrams({ ...line, quantity });
   if (grams !== null) return `${grams} g`;
   const unit = String(line.unit || '').trim().toUpperCase();
-  return /^(PCS?|PIECES?|NOS?|SET|)$/.test(unit) ? `× ${quantity}` : `× ${quantity} ${unit}`;
+  return /^(PCS?|PIECES?|NOS?|SET|)$/.test(unit) ? `× ${quantity}` : `× ${quantity} ${unitText(unit)}`;
 }
 
 /**

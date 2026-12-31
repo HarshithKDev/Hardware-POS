@@ -2,7 +2,7 @@ import React from 'react';
 import { isLooseByWeight } from '../../services/looseItems';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { buttonClass } from '../ui/Button';
-import { formatINR } from '../../utils';
+import { formatINR, unitText } from '../../utils';
 
 import { useCart } from '../../contexts/CartContext';
 import { useApp } from '../../AppContext';
@@ -13,17 +13,6 @@ export const emptyCartTitle = (activeTab) => (
   activeTab === 'receive' ? 'No items to receive yet' : activeTab === 'transfer' ? 'No items to move yet' : 'Cart is empty'
 );
 
-export const formatUnitBadge = (unit) => {
-  if (!unit) return 'pcs';
-  const u = String(unit).trim().toUpperCase();
-  if (u === 'GRAMS' || u === 'GRAM' || u === 'G' || u === 'GM') return 'g';
-  if (u === 'KG' || u === 'KGS' || u === 'KILOGRAM' || u === 'KILOGRAMS') return 'kg';
-  if (u === 'METER' || u === 'METERS' || u === 'M') return 'm';
-  if (u === 'PIECES' || u === 'PIECE' || u === 'PCS') return 'pcs';
-  if (u === 'SQFT') return 'sqft';
-  if (u === 'FEET' || u === 'FOOT' || u === 'FT') return 'ft';
-  return u.length > 3 ? u.substring(0, 3).toLowerCase() : u.toLowerCase();
-};
 
 const CartTable = React.memo(function CartTable({ 
   activeTab, 
@@ -67,7 +56,7 @@ const CartTable = React.memo(function CartTable({
               className={buttonClass({ variant: 'secondary', size: 'md' })}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Back to Local Cart
+              Back to Current Bill
             </button>
           </div>
         </div>
@@ -143,7 +132,7 @@ const CartTable = React.memo(function CartTable({
                 <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
                   <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</p>
                   {item.pieceLength && (
-                    <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {item.unit}</p>
+                    <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {unitText(item.unit)}</p>
                   )}
                   {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
                     <div className="flex justify-center gap-2 mt-1">
@@ -203,7 +192,7 @@ const CartTable = React.memo(function CartTable({
                         <div className="h-8 flex items-center justify-center">
                           <div className="inline-flex items-center h-8 px-3 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-medium)] shadow-sm">
                             <span className="text-sm font-semibold text-[var(--text-primary)]">
-                              {safeQty} {formatUnitBadge((item.unit === 'SQFT' || item.is_cuttable) && activeTab !== 'checkout' ? 'PCS' : item.unit)}
+                              {safeQty} {unitText((item.unit === 'SQFT' || item.is_cuttable) && activeTab !== 'checkout' ? 'PCS' : item.unit)}
                             </span>
                           </div>
                         </div>
@@ -288,7 +277,7 @@ const CartTable = React.memo(function CartTable({
                           </div>
                           <div className="h-4 flex items-center justify-center mt-1">
                             <span className="text-sm text-[var(--text-secondary)] font-medium leading-none">
-                              {formatUnitBadge(item.unit)}
+                              {unitText(item.unit)}
                             </span>
                           </div>
                         </>
@@ -366,7 +355,7 @@ const CartTable = React.memo(function CartTable({
                       {hasSubtext && (
                         <div className="h-4 flex items-center justify-center mt-1">
                           {safeQty !== billableQty ? (
-                            <span className="text-sm text-[var(--text-secondary)] font-normal leading-none">Billed: {billableQty} {item.unit}</span>
+                            <span className="text-sm text-[var(--text-secondary)] font-normal leading-none">Billed: {billableQty} {unitText(item.unit)}</span>
                           ) : null}
                         </div>
                       )}

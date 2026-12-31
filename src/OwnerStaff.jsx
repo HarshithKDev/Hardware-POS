@@ -368,7 +368,7 @@ export default function OwnerStaff() {
         </form>
       </div>
 
-      <div className="flex-1 overflow-auto max-md:flex-[1_0_auto] max-md:overflow-clip rounded-lg border border-[var(--border-light)] shadow-sm bg-[var(--bg-secondary)]">
+      <div className="flex-1 overflow-auto max-md:flex-none max-md:overflow-clip rounded-lg border border-[var(--border-light)] shadow-sm bg-[var(--bg-secondary)]">
         {/* Mobile View: Card List */}
         {/* Every row has its own bottom line, the last one included (the list box is taller than the rows) */}
         <div className="md:hidden flex flex-col">
@@ -379,7 +379,7 @@ export default function OwnerStaff() {
           ) : staffList.length === 0 ? (
             <div className="p-8 text-center text-sm font-semibold text-[var(--text-tertiary)]">No staff members added yet</div>
           ) : staffList.map(staff => (
-            <div key={staff.id} className="p-4 flex items-center justify-between gap-3 border-b border-[var(--border-medium)]">
+            <div key={staff.id} className="p-4 flex items-center justify-between gap-3 border-b last:border-b-0 border-[var(--border-medium)]">
               <div className="flex flex-col gap-1 min-w-0">
                 <span title={String(staff.name ?? '')} className="font-bold text-base truncate text-[var(--text-primary)]">{staff.name}</span>
                 <div>

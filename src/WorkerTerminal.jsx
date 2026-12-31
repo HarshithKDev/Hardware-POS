@@ -15,12 +15,12 @@ import { buildTransactionItems } from './services/transactionPayload';
 import { processSaleAtomic, saleArgsFromPayload, atomicSaleKnownAvailable } from './services/posRpc';
 import { isNetworkishError } from './services/roleGuard';
 import { useApp } from './AppContext';
-import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo, maxFinalAmount } from './utils';
+import { generateId, formatDateTime, calculateMSP, formatINR, offlineReceiptNo, maxFinalAmount, unitText } from './utils';
 import { SCAN_TIMEOUT_MS } from './constants';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 
 import { ScanLine, Check, Plus, Search, Trash2, WifiOff, X } from 'lucide-react';
-import CartTable, { formatUnitBadge } from './components/cart/CartTable';
+import CartTable from './components/cart/CartTable';
 import CartMobileView from './components/cart/CartMobileView';
 import { playScanSuccessSound, playScanErrorSound, playPaymentSuccessSound } from './services/audio';
 import {
@@ -115,13 +115,13 @@ function getQuickTenderOptions(total) {
 /** One row of the search list: name and barcode, with the price and the stock left. */
 function SuggestionInfo({ item, activeTab, isWarehouseDisabled }) {
   const { minPrice, maxPrice, stock, place, inWarehouse } = productSummary(item, { activeTab, isWarehouseDisabled });
-  const unit = formatUnitBadge(item.unit);
+  const unit = unitText(item.unit);
   const price = (n) => `₹${formatINR(n, Number.isInteger(n) ? 0 : 2)}`;
   return (
     <>
       <span className="min-w-0 pr-3">
         <span title={String(item.name ?? '')} className="block line-clamp-2 break-words font-medium text-[var(--text-primary)]">{item.name}</span>
-        <span className="font-mono text-xs text-[var(--color-accent)]">#{item.barcode}</span>
+        <span className="font-mono text-xs text-[var(--color-accent)]">{item.barcode}</span>
       </span>
       <span className="shrink-0 text-right tabular-nums">
         {minPrice !== null && (
@@ -136,6 +136,11 @@ function SuggestionInfo({ item, activeTab, isWarehouseDisabled }) {
     </>
   );
 }
+
+/** The question before emptying the list, as arguments for showConfirm. */
+const clearQuestion = (activeTab, onYes) => (activeTab === 'checkout'
+  ? ['Cancel this sale? All its items will be removed.', onYes, 'Cancel Sale', 'Cancel Sale', 'Keep Sale', true]
+  : ['Remove all items from this list?', onYes, 'Clear Items', 'Clear Items', 'Keep Items', true]);
 
 export default function WorkerTerminal({ activeTab, shopSettings, cashierName }) {
   const { showAlert, showConfirm, closeAlert, alertConfig, confirmConfig, userRole, isWarehouseDisabled, showToast } = useApp();
@@ -329,7 +334,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       onCartConflict: ({ item, remainingStoreStock }) => {
         playScanErrorSound();
         showAlertRef.current?.(
-          `Another counter terminal just sold units of "${item.name}". Remaining store stock is now ${remainingStoreStock} ${item.unit}. Please check the cart quantities.`,
+          `Another counter terminal just sold units of "${item.name}". Remaining store stock is now ${remainingStoreStock} ${unitText(item.unit)}. Please check the cart quantities.`,
           "Stock Depleted by Other Terminal"
         );
       }
@@ -346,7 +351,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
   const handleHoldCart = () => {
     if (cart.length === 0) return;
     if (activeCartTab !== 'local') {
-      showAlertRef.current("You can only hold the Local Cart.", "Notice");
+      showAlertRef.current("You can only hold the current bill.", "Notice");
       return;
     }
     const newHeld = {
@@ -2109,12 +2114,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         e.preventDefault();
         if (cart.length > 0) {
           showConfirm(
-            "Clear all items?",
-            handleCancelSale,
-            activeTab === 'checkout' ? 'Cancel Sale' : 'Clear Items',
-            'Clear',
-            'Cancel',
-            true
+            ...clearQuestion(activeTab, handleCancelSale)
           );
         }
         return;
@@ -2394,7 +2394,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                 border: `1px solid ${activeCartTab === 'local' ? 'var(--color-accent-solid)' : 'var(--border-medium)'}`
               }}
             >
-              Local Cart
+              Current Bill
             </button>
             {heldCarts.map(hc => {
               const isActive = activeCartTab === hc.id;
@@ -2449,7 +2449,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
         <div className="p-3 short:p-2 md:p-4 shrink-0 flex flex-col short:flex-row short:items-center md:flex-row justify-between gap-3 md:gap-4 border-b border-b-[var(--border-medium)] bg-[var(--bg-tertiary)]">
           <div className="flex flex-col w-full min-w-0 md:w-auto flex-1 md:flex-none">
-            <h2 className="short:sr-only text-base md:text-2xl font-semibold leading-tight text-[var(--text-primary)]">
+            <h2 className="short:sr-only text-xl sm:text-2xl font-semibold leading-tight text-[var(--text-primary)]">
               {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move to Store' : 'Checkout'}
             </h2>
             
@@ -2661,7 +2661,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               ) : (
                 <button
                   type="button"
-                  onClick={() => showConfirm("Clear all items?", handleCancelSale, activeTab === 'checkout' ? 'Cancel Sale' : 'Clear Items', 'Clear', 'Cancel', true)}
+                  onClick={() => showConfirm(...clearQuestion(activeTab, handleCancelSale))}
                   className={buttonClass({ variant: 'danger-outline', size: 'lg', className: 'flex-1 short:h-10! sm:flex-none max-md:px-3' })}
                   title="Shortcut: F8"
                 >

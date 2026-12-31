@@ -269,7 +269,7 @@ export default function WorkerPrintBarcode() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-mono text-xs font-semibold text-[var(--color-accent)] bg-[var(--color-accent-solid)]/10 px-1.5 py-0.5 rounded-md border border-[var(--color-accent)]/20">
-                          #{prod.barcode}
+                          {prod.barcode}
                         </span>
                         <span title={String(prod.name ?? '')} className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] line-clamp-2 break-words">
                           {prod.name}
@@ -323,7 +323,7 @@ export default function WorkerPrintBarcode() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-semibold px-1.5 py-0.5 rounded-md bg-[var(--color-accent-solid)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20">
-                      #{selectedProduct.barcode}
+                      {selectedProduct.barcode}
                     </span>
                     <span className="text-xs text-[var(--text-secondary)] truncate">
                       {selectedProduct.category || 'General'}
@@ -470,7 +470,7 @@ export default function WorkerPrintBarcode() {
               </div>
 
               {/* Print Action Button */}
-              <div className="mt-auto pt-3 max-lg:pb-3 max-lg:-mb-4 max-lg:sticky short:static! max-lg:bottom-0 bg-[var(--bg-secondary)] border-t border-[var(--border-light)]">
+              <div className="mt-auto pt-3 max-lg:pb-3 max-lg:-mb-4 max-lg:sticky short:static! max-lg:bottom-0 bg-[var(--bg-secondary)] outline-1 outline-[var(--bg-secondary)] border-t border-[var(--border-light)]">
                 <button
                   type="button"
                   onClick={handlePrint}

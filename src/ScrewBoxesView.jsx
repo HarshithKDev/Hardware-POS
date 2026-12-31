@@ -75,7 +75,7 @@ export default function ScrewBoxesView() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto p-3 md:p-4 animate-fade-in">
+    <div className="flex-1 flex flex-col h-full min-h-0 overflow-y-auto animate-fade-in">
       <div className="w-full flex flex-col gap-4">
         <PageTitleReset
           title="Screw Boxes"
@@ -106,15 +106,15 @@ export default function ScrewBoxesView() {
               const count = storeBoxCount(item, isWarehouseDisabled);
               const isOpening = openingBarcode === item.barcode;
               return (
-                <div key={item.barcode} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)]">
+                <div key={item.barcode} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[var(--border-light)] bg-[var(--bg-tertiary)]">
                   <div className="min-w-0">
                     <p title={String(item.name ?? '')} className="font-semibold text-sm text-[var(--text-primary)] leading-snug line-clamp-2 break-words">{item.name}</p>
                     <p className="text-xs text-[var(--text-secondary)]">
-                      <span className="font-mono">#{item.barcode}</span> · <span className={count < 1 ? 'text-[var(--color-error)] font-semibold' : ''}>{count} {count === 1 ? 'box' : 'boxes'} in store</span>
+                      <span className="font-mono">{item.barcode}</span> · <span className={count < 1 ? 'text-[var(--color-error)] font-semibold' : ''}>{count} {count === 1 ? 'box' : 'boxes'} in store</span>
                     </p>
                   </div>
                   <Button
-                    variant="success"
+                    variant="primary"
                     size="sm"
                     onClick={() => handleOpen(item)}
                     disabled={count < 1}

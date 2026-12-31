@@ -44,7 +44,7 @@ describe('reading the items of the listed sales', () => {
     h.loose = ['Nails'];
     h.rows = [line({ name: 'Nails', unit: 'KG', quantity: 0.25, price_at_sale: 80 }), line({ name: 'Cement', unit: 'KG', quantity: 2 })];
     const items = await fetchSaleItems([{ id: 'b1', total_amount: 40 }]);
-    expect(items.b1.map(saleQuantity)).toEqual(['250 g', '× 2 KG']);
+    expect(items.b1.map(saleQuantity)).toEqual(['250 g', '× 2 kg']);
   });
 });
 

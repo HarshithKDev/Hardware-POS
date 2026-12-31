@@ -3,23 +3,27 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { getInventoryItemByBarcode } from './services/db';
 import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
-import { calculateMSP, formatINR, ilikeAny, orValue } from './utils';
+import { calculateMSP, formatINR, ilikeAny, orValue, stockUnit, cameraErrorText } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
+import PageTitleReset from './components/PageTitleReset';
 import { AlertTriangle, Camera, RefreshCw, Eye, Search } from 'lucide-react';
 import { buttonClass } from './components/ui';
 import ItemSearch from './components/lookup/ItemSearch';
 import { useLatest } from './hooks/useLatest';
+
+// Phones and tablets are pointed at labels; a counter PC often has no camera, so there it waits for the button
+const startsWithCamera = () => Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
 export default function WorkerPriceCheck() {
   const { showAlert, userRole, isWarehouseDisabled } = useApp();
   // The camera (started once per scan session) calls these, so they must be the current versions
   const lookupRef = useRef(null);
   const showAlertRef = useLatest(showAlert);
-  const [isScanning, setIsScanning] = useState(true);
+  const [isScanning, setIsScanning] = useState(startsWithCamera);
   const [scannedItem, setScannedItem] = useState(null);
   // Whether the camera was in use when the item was opened: if not (no camera, or it was
   // stopped), going back for another item doesn't try to start it again
-  const [cameraWasOn, setCameraWasOn] = useState(true);
+  const [cameraWasOn, setCameraWasOn] = useState(startsWithCamera);
   const [revealedMsp, setRevealedMsp] = useState(false);
   
   const scannerRef = useRef(null);
@@ -136,7 +140,7 @@ export default function WorkerPriceCheck() {
       } catch (err) {
         console.error("Lookup camera startup error:", err);
         if (active) {
-          showAlertRef.current(err.message || "Failed to access camera. Please check camera permissions.", "Camera Error");
+          showAlertRef.current(cameraErrorText(err, 'Type the name or barcode instead.'), "Camera not available");
           setIsScanning(false);
         }
       }
@@ -262,7 +266,7 @@ export default function WorkerPriceCheck() {
     setIsScanning(cameraWasOn);
   };
 
-  const displayUnit = (scannedItem?.unit || '').toUpperCase();
+  const displayUnit = scannedItem?.unit ? stockUnit(scannedItem.unit) : '';
   const activeBatch = scannedItem?.activeBatch;
   const price = activeBatch?.selling_price ?? (scannedItem?.price || 0);
   const msp = calculateMSP(activeBatch, scannedItem);
@@ -288,17 +292,27 @@ export default function WorkerPriceCheck() {
   const totalStock = isWarehouseDisabled ? Number(storeStock || 0) : (Number(storeStock || 0) + Number(whseStock || 0));
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[var(--bg-primary)] overflow-y-auto px-3 pb-6 pt-3 md:px-6 md:pb-6 md:pt-2 animate-fade-in">
-      <div className="max-w-2xl w-full mx-auto flex-1 flex flex-col gap-4">
+    <div className="min-h-full flex flex-col animate-fade-in">
+      <div className="w-full flex-1 flex flex-col gap-4">
+        <PageTitleReset
+          title="Item Lookup"
+          subtitle="Type a name or barcode, or scan the label, to see stock and price"
+          extra={isScanning && !scannedItem && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--color-success)]"></span>
+              Scanning
+            </span>
+          )}
+        />
         
         {scannedItem ? (
           /* Scanned Item Details View (Full Page, Prominent, Phone-Optimized) */
           <div className="flex-1 flex flex-col justify-between gap-4 animate-fade-in">
             {/* Main Product Card - Simple, Clean, Full Page */}
-            <div className="flex-1 flex flex-col justify-between bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-2xl p-6 md:p-8 shadow-sm gap-6">
-              <div className="flex flex-col gap-6">
+            <div className="flex-1 flex flex-col justify-between bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-lg p-4 md:p-6 shadow-sm gap-4 md:gap-6">
+              <div className="flex flex-col gap-4 md:gap-6">
                 {/* Barcode inside the box - Big & Clear */}
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--border-light)]">
+                <div className="flex items-center justify-between pb-2 md:pb-3 border-b border-[var(--border-light)]">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Barcode
                   </span>
@@ -325,14 +339,15 @@ export default function WorkerPriceCheck() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                 {/* MRP card */}
-                <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-wrap items-center justify-between gap-3">
+                <div className="p-4 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-1">
                       MRP
                     </span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl md:text-5xl font-bold text-[var(--color-success)] tracking-tight tabular-nums">
+                      <span className="text-4xl md:text-5xl font-bold text-[var(--text-primary)] tracking-tight tabular-nums">
                         ₹{formatINR(Number(price), 2)}
                       </span>
                       <span className="text-sm whitespace-nowrap text-[var(--text-tertiary)] font-semibold">
@@ -361,10 +376,10 @@ export default function WorkerPriceCheck() {
                 </div>
 
                 {/* Stock in ST & WH */}
-                <div className="p-5 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-col gap-4">
+                <div className="p-4 md:p-6 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-light)] flex flex-col gap-4">
                   <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
                     <span>Stock Availability</span>
-                    <span>Total: <strong className="text-[var(--text-primary)] font-bold text-sm tabular-nums">{totalStock}</strong> {displayUnit || 'pcs'}</span>
+                    <span>Total: <strong className="text-[var(--text-primary)] font-bold text-sm tabular-nums">{totalStock}</strong> <span className="normal-case">{displayUnit || 'pcs'}</span></span>
                   </div>
 
                   <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
@@ -417,13 +432,14 @@ export default function WorkerPriceCheck() {
                     )}
                   </div>
                 </div>
+                </div>
               </div>
 
               {/* Big Bottom Action Button */}
               <button
                 type="button"
                 onClick={handleScanAnother}
-                className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full mt-2' })}
+                className={buttonClass({ variant: 'primary', size: 'md', className: 'w-full md:w-auto md:self-start mt-2' })}
               >
                 {cameraWasOn ? <Camera className="w-5 h-5" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
                 {cameraWasOn ? 'Scan Another Item' : 'Look Up Another Item'}
@@ -433,35 +449,16 @@ export default function WorkerPriceCheck() {
         ) : (
           /* Camera View Mode (Shown when scanning) */
           <div className="flex flex-col gap-4 animate-fade-in">
-            {/* Header Bar */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-xl sm:text-2xl font-semibold leading-tight text-[var(--text-primary)] flex items-center gap-2">
-                  <span className="p-2 rounded-lg bg-[var(--color-accent-bg)] text-[var(--color-accent)]">
-                    <Camera className="w-5 h-5" />
-                  </span>
-                  Item Lookup
-                </h1>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">Type a name or barcode, or scan the label, to see stock and price</p>
-              </div>
-              {isScanning && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-success-bg)] text-[var(--color-success)] border border-[var(--color-success-border)]">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-success)]"></span>
-                  Scanning
-                </span>
-              )}
-            </div>
-
             <ItemSearch
               onPick={handleLookup}
               showStock={(item) => {
                 const stock = Number(item.stock_store || 0) + (isWarehouseDisabled ? 0 : Number(item.stock_warehouse || 0));
-                return `${stock} ${(item.unit || 'pcs').toLowerCase()}`;
+                return `${stock} ${stockUnit(item.unit)}`;
               }}
             />
 
             {isScanning ? (
-              <div className="w-full rounded-2xl overflow-hidden border-2 border-[var(--color-accent)] bg-black p-2.5 shadow-lg relative">
+              <div className="w-full md:max-w-2xl rounded-lg overflow-hidden border-2 border-[var(--color-accent)] bg-black p-2.5 shadow-lg relative">
                 <style>{`
                   #price-check-reader { width: 100% !important; border: none !important; }
                   #price-check-reader video { width: 100% !important; max-height: 340px !important; object-fit: cover !important; border-radius: 12px; }
@@ -474,13 +471,13 @@ export default function WorkerPriceCheck() {
                 </div>
               </div>
             ) : (
-              <div className="w-full rounded-2xl p-8 bg-[var(--bg-secondary)] border border-[var(--border-light)] text-center flex flex-col items-center justify-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center text-[var(--text-secondary)]">
+              <div className="w-full rounded-lg p-8 bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-center flex flex-col items-center justify-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center text-[var(--text-secondary)]">
                   <Camera className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm text-[var(--text-primary)]">Camera is inactive</p>
-                  <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Camera access was paused or stopped.</p>
+                  <p className="font-semibold text-sm text-[var(--text-primary)]">Camera is off</p>
+                  <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Start it to scan a label</p>
                 </div>
                 <button
                   type="button"
@@ -491,7 +488,7 @@ export default function WorkerPriceCheck() {
                   className={buttonClass({ variant: 'primary', size: 'md' })}
                 >
                   <RefreshCw className="w-4 h-4" />
-                  Start Camera Scanner
+                  Start Camera
                 </button>
               </div>
             )}

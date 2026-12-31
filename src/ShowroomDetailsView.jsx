@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
-import { formatDateTime, formatINR } from './utils';
+import { formatDateTime, formatINR, unitText } from './utils';
 import {
   ArrowLeft,
   Phone
@@ -134,7 +134,7 @@ export default function ShowroomDetailsView({
                       <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
                         <span className="text-2xs text-[var(--text-secondary)] uppercase block">Qty Deducted</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
-                          {qty} <span className="text-2xs uppercase font-normal">{it.unit || 'PCS'}</span>
+                          {qty} <span className="text-xs font-normal">{unitText(it.unit)}</span>
                         </span>
                       </div>
 
@@ -181,7 +181,7 @@ export default function ShowroomDetailsView({
 
                         <td className="py-3 px-4 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
                           <span className="font-semibold text-sm text-[var(--text-primary)] tabular-nums">{qty}</span>
-                          <span className="text-xs font-normal text-[var(--text-secondary)] uppercase ml-1">{it.unit || 'PCS'}</span>
+                          <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">{unitText(it.unit)}</span>
                         </td>
 
                         <td className="py-3 px-4 text-center font-medium text-sm text-[var(--text-secondary)] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { getPerformedBy } from './utils';
+import { getPerformedBy, unitText } from './utils';
 import { supabase } from './supabaseClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
@@ -270,7 +270,7 @@ export default function OwnerCatalog() {
       <form onSubmit={handleSubmit} className="p-0 md:px-6 md:pt-6 rounded-lg md:shadow-sm flex flex-col flex-1 gap-4 md:bg-[var(--bg-secondary)] md:border md:border-[var(--border-medium)]">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="md:col-span-2 lg:col-span-4">
-            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-name">Item Name</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-name">Item Name <span className="text-[var(--color-error)]">*</span></label>
             <input id="item-name" type="text" autoFocus required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. PVC Pipe 1 inch" className="w-full h-10 px-3 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
           </div>
 
@@ -290,7 +290,7 @@ export default function OwnerCatalog() {
           </div>
 
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-cat">Category</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-cat">Category <span className="text-[var(--color-error)]">*</span></label>
             <CreatableDropdown
               value={form.category}
               onChange={(val) => setForm({ ...form, category: val, sub_category: '' })}
@@ -303,7 +303,7 @@ export default function OwnerCatalog() {
           </div>
 
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-subcat">Sub-category</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-subcat">Sub-category <span className="text-[var(--color-error)]">*</span></label>
             <CreatableDropdown
               value={form.sub_category}
               onChange={(val) => setForm({ ...form, sub_category: val })}
@@ -324,7 +324,7 @@ export default function OwnerCatalog() {
           </div>
 
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-type">Item Type</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-type">Item Type <span className="text-[var(--color-error)]">*</span></label>
             <div className="relative">
               <select id="item-type" required value={form.item_type} onChange={(e) => {
                 const newType = e.target.value;
@@ -345,7 +345,7 @@ export default function OwnerCatalog() {
             </div>
           </div>
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-unit">Unit Type</label>
+            <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-unit">Unit Type <span className="text-[var(--color-error)]">*</span></label>
             <div className="relative">
               <select id="item-unit" required disabled={form.item_type === 'screw_box'} value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md appearance-none cursor-pointer" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                 {form.item_type === 'screw_box'
@@ -367,24 +367,24 @@ export default function OwnerCatalog() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 lg:col-span-2">
             {!isWarehouseDisabled && (
               <div className="flex-1">
-                <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-min-qty-whse">Min Qty (Warehouse)</label>
+                <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-min-qty-whse">Min Qty (Warehouse) <span className="text-[var(--color-error)]">*</span></label>
                 <div className="relative">
                   <input id="item-min-qty-whse" type="number" inputMode="decimal" required step="any" min="0" value={form.min_quantity_warehouse} onChange={(e) => setForm({ ...form, min_quantity_warehouse: e.target.value })} placeholder={form.item_type === 'cuttable' ? (form.unit === 'SQFT' ? 'e.g. 500' : 'e.g. 50') : 'e.g. 10'} className="w-full h-10 pl-3 pr-16 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
-                  <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{form.unit === 'METER' ? 'M' : (form.unit || 'PCS')}</span>
+                  <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-[var(--text-tertiary)]">{unitText(form.unit)}</span>
                 </div>
               </div>
             )}
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-min-qty-store">{isWarehouseDisabled ? 'Min Stock Alert' : 'Min Qty (Store)'}</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-min-qty-store">{isWarehouseDisabled ? 'Min Stock Alert' : 'Min Qty (Store)'} <span className="text-[var(--color-error)]">*</span></label>
               <div className="relative">
                 <input id="item-min-qty-store" type="number" inputMode="decimal" required step="any" min="0" value={form.min_quantity_store} onChange={(e) => setForm({ ...form, min_quantity_store: e.target.value })} placeholder={form.item_type === 'cuttable' ? (form.unit === 'SQFT' ? 'e.g. 100' : 'e.g. 24') : 'e.g. 5'} className="w-full h-10 pl-3 pr-16 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }} />
-                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">{form.unit === 'METER' ? 'M' : (form.unit || 'PCS')}</span>
+                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-[var(--text-tertiary)]">{unitText(form.unit)}</span>
               </div>
             </div>
           </div>
           
           <div className="lg:col-span-2">
-             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-bill-method">Billing Method</label>
+             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-bill-method">Billing Method <span className="text-[var(--color-error)]">*</span></label>
              <div className="relative">
                <select
                  id="item-bill-method"
@@ -405,7 +405,7 @@ export default function OwnerCatalog() {
         <div className="flex-1" />
 
         {/* Save stays visible at the bottom while scrolling the form */}
-        <div className="flex justify-end items-center mt-auto py-3 sticky bottom-0 z-10 bg-[var(--bg-secondary)] border-t border-t-[var(--border-light)]">
+        <div className="flex justify-end items-center mt-auto py-3 sticky bottom-0 z-10 bg-[var(--bg-secondary)] outline-1 outline-[var(--bg-secondary)] border-t border-t-[var(--border-light)]">
           <button
             type="submit"
             disabled={addItemMutation.isPending || !nextBarcode}

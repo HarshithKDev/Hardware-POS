@@ -15,6 +15,12 @@ export default function OwnerSettings() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const profileFormRef = useRef(null);
+  // Phones: the form is far below the button, so bring it into view (Save stays at the top)
+  const startEditing = () => {
+    setIsEditing(true);
+    if (window.matchMedia?.('(max-width: 1023px)').matches) profileFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const [formData, setFormData] = useState({
     shop_name: '',
     owner_name: '',
@@ -342,7 +348,7 @@ export default function OwnerSettings() {
       <div className="w-full mx-auto flex flex-col gap-4 lg:gap-3">
 
         {/* TOP BAR / PAGE HEADER */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-light)] shrink-0">
+        <div className={`flex items-center justify-between pb-2.5 border-b border-[var(--border-light)] shrink-0 bg-[var(--bg-secondary)] ${isEditing ? 'max-lg:sticky max-lg:-top-3 max-lg:z-10 max-lg:pt-1' : ''}`}>
           <PageTitleReset
             title="Shop Settings"
           />
@@ -350,7 +356,7 @@ export default function OwnerSettings() {
             {!isEditing ? (
               <button 
                 type="button"
-                onClick={() => setIsEditing(true)}
+                onClick={startEditing}
                 className={buttonClass({ variant: 'secondary', size: 'sm' })}
               >
                 <Edit2 size={14} /> Edit Profile
@@ -582,7 +588,7 @@ export default function OwnerSettings() {
               </div>
 
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                One Excel file with separate sheets for products &amp; inventory, sales &amp; invoices, line items, expenses, staff and activity logs.
+                One Excel file with separate sheets for products &amp; inventory, sales &amp; invoices, line items, returns, held carts, expenses, staff and activity logs.
               </p>
 
               {exportStatus && isExporting && (
@@ -618,7 +624,7 @@ export default function OwnerSettings() {
           {/* RIGHT COLUMN: Profile Editing & Shop Information         */}
           {/* ======================================================== */}
           <div className="lg:col-span-7 flex flex-col gap-4">
-            <form onSubmit={handleSave} className="p-4 md:p-5 rounded-lg border shadow-sm flex flex-col gap-3.5 bg-[var(--bg-secondary)] border-[var(--border-light)]">
+            <form ref={profileFormRef} onSubmit={handleSave} className="max-lg:scroll-mt-16 p-4 md:p-5 rounded-lg border shadow-sm flex flex-col gap-3.5 bg-[var(--bg-secondary)] border-[var(--border-light)]">
               
               <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-light)] shrink-0">
                 <h2 className="text-xs font-semibold  text-[var(--text-primary)]">

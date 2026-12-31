@@ -234,3 +234,26 @@ export function maxFinalAmount(systemTotal) {
   const cents = Math.round((Number(systemTotal) || 0) * 100);
   return Math.ceil(cents / 1000) * 10;
 }
+
+/** How a unit is written on screen: always small letters ("pcs", "kg", "ft", "sqft", "m", "box"). */
+export function unitText(unit) {
+  const u = String(unit || 'pcs').trim().toLowerCase();
+  if (['grams', 'gram', 'g', 'gm'].includes(u)) return 'g';
+  if (['kg', 'kgs', 'kilogram', 'kilograms'].includes(u)) return 'kg';
+  if (['meter', 'meters', 'm'].includes(u)) return 'm';
+  if (['pieces', 'piece', 'pcs', 'pc'].includes(u)) return 'pcs';
+  if (['feet', 'foot', 'ft'].includes(u)) return 'ft';
+  return u;
+}
+
+/** The unit beside a stock figure: items sold in grams are stocked in kg. */
+export const stockUnit = (unit) => (unitText(unit) === 'g' ? 'kg' : unitText(unit));
+
+/** Why the camera could not be opened, in plain words. */
+export function cameraErrorText(err, otherWay) {
+  const reason = `${err?.name || ''} ${err?.message || err || ''}`;
+  if (/NotAllowed|permission|denied/i.test(reason)) return `The camera is blocked. Allow the camera for this site in the browser settings, then try again. ${otherWay}`;
+  if (/NotReadable|in use|could not start/i.test(reason)) return `The camera is being used by another app. Close that app and try again. ${otherWay}`;
+  if (/NotFound|not found|no camera/i.test(reason)) return `No camera found on this device. ${otherWay}`;
+  return `The camera could not be started. ${otherWay}`;
+}

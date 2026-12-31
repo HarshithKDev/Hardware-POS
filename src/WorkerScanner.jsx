@@ -3,13 +3,13 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { getInventoryItemByBarcode } from './services/db';
 import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
-import { generateId, calculateMSP, formatINR } from './utils';
+import { generateId, calculateMSP, formatINR, cameraErrorText } from './utils';
 import { playScanSuccessSound, playScanErrorSound } from './services/audio';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass } from './components/ui';
 import { useLatest } from './hooks/useLatest';
 
-import { Camera, Check, CircleX, ShoppingCart, Trash2 } from 'lucide-react';
+import { Camera, Check, CircleX, Trash2 } from 'lucide-react';
 const SAME_CODE_AWAY_MS = 1200;
 
 export default function WorkerScanner({ cashierName }) {
@@ -123,7 +123,7 @@ export default function WorkerScanner({ cashierName }) {
       } catch (err) {
         console.error("Camera startup error:", err);
         if (active) {
-          showAlert(err.message || "Failed to access camera. Please check camera permissions.", "Camera Error");
+          showAlert(cameraErrorText(err, 'You can add the items at the checkout counter instead.'), "Camera not available");
           setIsScanning(false);
         }
       }
@@ -343,8 +343,8 @@ export default function WorkerScanner({ cashierName }) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-primary)] overflow-hidden">
-      <div className="px-4 pt-3 md:pt-4 pb-2 shrink-0">
+    <div className="flex flex-col h-full overflow-hidden">
+      <div className="px-3 md:px-4 pt-3 md:pt-4 pb-2 shrink-0">
         <PageTitleReset title="Floor Scanner" subtitle="Scan items, then send the list to the checkout counter." />
       </div>
       {/* Send Button */}
@@ -383,13 +383,12 @@ export default function WorkerScanner({ cashierName }) {
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
         {cart.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6">
-            <ShoppingCart className="w-20 h-20 mb-6 opacity-30" style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
-            <p className="text-xl font-bold  text-[var(--text-secondary)]">List is Empty</p>
-            <p className="text-base mt-2 font-medium text-[var(--text-tertiary)]">Tap Start Scanning below.</p>
+            <p className="text-sm font-semibold mb-1 text-[var(--text-secondary)]">No items scanned yet</p>
+            <p className="text-xs text-[var(--text-tertiary)]">Press Start Scanning below</p>
           </div>
         ) : (
           cart.map((item) => (
-            <div key={item.id} className="p-5 flex flex-col shadow-md rounded-lg" style={{ backgroundColor: 'var(--bg-secondary)', border: '2px solid var(--border-medium)' }}>
+            <div key={item.id} className="p-5 flex flex-col shadow-md rounded-lg" style={{ backgroundColor: 'var(--bg-tertiary)', border: '2px solid var(--border-medium)' }}>
               <div className="flex justify-between items-start mb-4 gap-4">
                 <div className="flex flex-col flex-1">
                   <span className="font-bold text-xl leading-tight text-[var(--text-primary)]">{item.name}</span>
