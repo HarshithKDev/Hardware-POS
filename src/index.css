@@ -52,6 +52,7 @@
   --z-panel-tooltip: 10002;  /* batch breakdown shown over those panels */
   --z-batch-details: 10040;
   --z-print-labels: 10600;
+  --z-picker: 20000;         /* dropdown lists and calendars: above any pop-up they are opened from */
   --z-alert: 30000;          /* alert / confirm dialogs */
   --z-toast: 99999;          /* toasts and hover previews */
 
@@ -256,7 +257,7 @@ body {
    Phones and tablets (touch, no mouse) both need 16px: iOS zooms into smaller fields. */
 @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]),
-  select,
+  .app-select,
   textarea {
     font-size: 16px !important;
   }
@@ -268,7 +269,7 @@ html { touch-action: manipulation; }
 /* Phones: fields and dropdowns are at least 44px tall (comfortable to tap), and dropdowns get
    enough height that their 16px text is never cut off at the bottom. */
 @media (max-width: 1023px) {
-  select {
+  .app-select {
     min-height: 44px;
     padding-top: 0.5rem !important;
     padding-bottom: 0.5rem !important;
@@ -339,7 +340,7 @@ input.rupee-field {
   padding: 0 0.5rem 0 1.5rem;
 }
 
-select {
+.app-select {
   background-color: var(--bg-input);
   color: var(--text-input);
   border: 1px solid var(--border-medium);
@@ -356,10 +357,26 @@ select {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 1.25em 1.25em;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+/* A field, not a push button: no fade or shrink when pointed at or pressed */
+.app-select.app-select:hover,
+.app-select.app-select:active {
+  opacity: 1;
+  transform: none;
+}
+.app-select.app-select:disabled {
+  opacity: 0.7;
 }
 
 input:focus,
-select:focus,
+.app-select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--color-accent);
@@ -367,12 +384,12 @@ textarea:focus {
 }
 
 input:hover:not(:disabled, :focus),
-select:hover:not(:disabled, :focus) {
+.app-select:hover:not(:disabled, :focus) {
   border-color: var(--border-heavy);
 }
 
 input:disabled,
-select:disabled,
+.app-select:disabled,
 textarea:disabled {
   background-color: var(--bg-input-disabled);
   color: var(--text-input-disabled);
@@ -912,7 +929,7 @@ tr.hover-row:hover > td {
    --------------------------------------------------------------- */
 button:focus-visible,
 a:focus-visible,
-select:focus-visible,
+.app-select:focus-visible,
 summary:focus-visible,
 [role="button"]:focus-visible,
 [role="tab"]:focus-visible,

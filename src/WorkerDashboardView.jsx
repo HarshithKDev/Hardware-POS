@@ -13,7 +13,7 @@ import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSu
 import PageTitleReset from './components/PageTitleReset';
 import { staffTabsForRole, splitStaffBar } from './services/staffRole';
 import { useDialogFocus } from './hooks/useDialogFocus';
-import { useSort, SortControl, SortTh, ModalCloseButton, FilterToggle } from './components/ui';
+import { useSort, SortControl, SortTh, ModalCloseButton, FilterToggle, Select } from './components/ui';
 
 import { ArrowLeftRight, Package, Printer, Receipt, ScanBarcode, Search, ShoppingCart, Undo2, Upload } from 'lucide-react';
 // Each product's own minimum (set in the catalogue), falling back to the shop-wide default,
@@ -180,7 +180,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         return;
       }
 
-      const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT';
+      const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.getAttribute?.('role') === 'combobox';
 
       if (e.key === 'F2') {
         e.preventDefault();
@@ -679,7 +679,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         </div>
 
         <div className={`w-full ${filtersOpen ? '' : 'max-md:hidden'}`}>
-          <select
+          <Select
             value={selectedCategory}
             onChange={(e) => handleCategoryChange(e.target.value)}
             aria-label="Filter by category"
@@ -692,11 +692,11 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                 {catName}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className={`w-full ${filtersOpen ? '' : 'max-md:hidden'}`}>
-          <select
+          <Select
             value={selectedSubcategory}
             onChange={(e) => setSelectedSubcategory(e.target.value)}
             aria-label="Filter by sub-category"
@@ -712,7 +712,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                 {sub.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -859,7 +859,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             
             {!isModalLoading && (modalItems?.length || 0) > 0 && (
               <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 items-center md:flex md:items-center gap-2 border-b border-[var(--border-light)]">
-                <select
+                <Select
                   value={activeLowCat}
                   onChange={(e) => { setLowCat(e.target.value); setLowSub(''); }}
                   className={`${lowFiltersOpen ? '' : 'max-md:hidden'} max-sm:col-span-2 w-full md:w-48 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate`}
@@ -870,8 +870,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                   {[...lowCategories.keys()].sort((a, b) => a.localeCompare(b)).map(c => (
                     <option key={c || '_none'} value={c}>{c || 'No category'}</option>
                   ))}
-                </select>
-                <select
+                </Select>
+                <Select
                   value={activeLowSub}
                   onChange={(e) => setLowSub(e.target.value)}
                   disabled={lowSubOptions.length === 0}
@@ -881,7 +881,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                 >
                   <option value="">All Sub-categories</option>
                   {lowSubOptions.map(sc => <option key={sc} value={sc}>{sc}</option>)}
-                </select>
+                </Select>
                 <SortControl
                   options={[
                     { key: 'qty', label: isWarehouseDisabled || lowStockModal.type === 'store' ? 'Stock qty' : 'Warehouse qty', dir: 'asc' },

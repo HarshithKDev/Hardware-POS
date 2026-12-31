@@ -5,7 +5,7 @@ import { useApp } from './AppContext';
 import { EXPENSES_CHANGED_EVENT, STAFF_CHANGED_EVENT } from './services/liveRefresh';
 import { generateId, formatDateTime, formatINR } from './utils';
 import { Receipt, Plus, CheckCircle, Trash2, Pencil } from 'lucide-react';
-import { PaymentBadge, Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField } from './components/ui';
+import { PaymentBadge, Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField, Select } from './components/ui';
 
 const EXPENSE_SORT = {
   date: (e) => new Date(e.created_at).getTime() || 0,
@@ -415,14 +415,14 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
         />
 
         <div className="flex items-center gap-2 flex-wrap shrink-0 w-full sm:w-auto sm:justify-end">
-          <select
+          <Select
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
             aria-label="Show expenses for"
             className="h-11 md:h-10 pl-3 pr-8 text-sm font-medium flex-1 sm:flex-none min-w-[9rem] rounded-md cursor-pointer focus:outline-none bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-input)] focus:border-[var(--color-accent)]"
           >
             {PERIODS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-          </select>
+          </Select>
           {period === 'date' && (
             <DateField value={pickedDate} onChange={(e) => setPickedDate(e.target.value)} max={daysAgoKey(0)} aria-label="Expense date" className="md:h-10" />
           )}
@@ -670,7 +670,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                 <label htmlFor="expense-paid-to" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
                   Staff / Paid To (Optional)
                 </label>
-                <select
+                <Select
                   id="expense-paid-to"
                   value={selectedWorkerId}
                   onChange={(e) => setSelectedWorkerId(e.target.value)}
@@ -685,14 +685,14 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                       {w.name} (Staff)
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Category & payment mode */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="expense-category" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Category</label>
-                  <select
+                  <Select
                   id="expense-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
@@ -701,18 +701,18 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                     <option value="">{selectedWorkerId && selectedWorkerId !== 'GENERAL' ? 'Staff Advance' : 'Other'} (auto)</option>
                     {category && !EXPENSE_CATEGORIES.includes(category) && <option value={category}>{category}</option>}
                     {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label htmlFor="expense-paid-by" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Paid By</label>
-                  <select
+                  <Select
                   id="expense-paid-by"
                     value={paymentMode}
                     onChange={(e) => setPaymentMode(e.target.value)}
                     className="w-full h-10 px-2 text-sm font-medium rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     {PAYMENT_MODES.map(m => <option key={m} value={m}>{m}</option>)}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

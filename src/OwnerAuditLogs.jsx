@@ -8,7 +8,7 @@ import { X, Calendar, ChevronLeft, ChevronRight, Search, SlidersHorizontal } fro
 import DayBar from './components/DayBar';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 import PageTitleReset from './components/PageTitleReset';
-import { Button, buttonClass, DateField, FilterToggle, Modal, TableSkeleton } from './components/ui';
+import { Button, buttonClass, DateField, FilterToggle, Modal, TableSkeleton, Select } from './components/ui';
 import { groupTransactionLogs } from './services/auditGrouping';
 import { useDayStepper } from './hooks/useDayStepper';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
@@ -154,23 +154,23 @@ function AuditFilterSheet({ values, filters, users, onApply, onClose }) {
       <div className="grid gap-4 short:grid-cols-3">
         <label className="block text-xs font-semibold text-[var(--text-secondary)]">
           <span className="block mb-1.5">Action</span>
-          <select value={draft.action} onChange={set('action')} className={sheetSelect}>
+          <Select value={draft.action} onChange={set('action')} className={sheetSelect}>
             {filters.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All actions' : (ACTION_LABELS[f] || f)}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="block text-xs font-semibold text-[var(--text-secondary)]">
           <span className="block mb-1.5">Done by</span>
-          <select value={draft.user} onChange={set('user')} className={sheetSelect}>
+          <Select value={draft.user} onChange={set('user')} className={sheetSelect}>
             <option value="ALL">Everyone</option>
             {users.map(u => <option key={u} value={u}>{u}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="block text-xs font-semibold text-[var(--text-secondary)]">
           <span className="block mb-1.5">Order</span>
-          <select value={draft.order} onChange={set('order')} className={sheetSelect}>
+          <Select value={draft.order} onChange={set('order')} className={sheetSelect}>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
-          </select>
+          </Select>
         </label>
       </div>
     </Modal>
@@ -541,29 +541,29 @@ export default function OwnerAuditLogs() {
             <div className="flex-1">
               <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Action Type</label>
               <div>
-                <select value={activeFilter} onChange={e => setActiveFilter(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
+                <Select value={activeFilter} aria-label="Action type" onChange={e => setActiveFilter(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All Actions' : (ACTION_LABELS[f] || f)}</option>)}
-                </select>
+                </Select>
               </div>
             </div>
             
             <div className="flex-1">
               <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Performed By</label>
               <div>
-                <select value={selectedUser} onChange={e => setSelectedUser(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
+                <Select value={selectedUser} aria-label="User" onChange={e => setSelectedUser(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   <option value="ALL">All Users</option>
                   {uniqueUsers.map(u => <option key={u} value={u} className="capitalize">{u}</option>)}
-                </select>
+                </Select>
               </div>
             </div>
 
             <div className="flex-1">
               <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Sort Order</label>
               <div>
-                <select value={sortOrder} onChange={e => setSortOrder(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
+                <Select value={sortOrder} aria-label="Sort order" onChange={e => setSortOrder(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
-                </select>
+                </Select>
               </div>
             </div>
           </div>

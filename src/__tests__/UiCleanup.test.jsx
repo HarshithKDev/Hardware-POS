@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({ db: null }));
 vi.mock('../supabaseClient', () => ({ supabase: new Proxy({}, { get: (_t, key) => h.db[key] }) }));
 
 import OwnerExpenses from '../OwnerExpenses';
+import { pickOption } from './helpers/pickOption';
 
 describe('Expenses', () => {
   const at = (daysAgo) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); return d.toISOString(); };
@@ -32,12 +33,12 @@ describe('Expenses', () => {
     expect(within(table).getByText('₹5,350.00')).toBeInTheDocument();
 
     const dates = screen.getByLabelText('Show expenses for');
-    fireEvent.change(dates, { target: { value: 'today' } });
+    pickOption(dates, 'Today');
     expect(within(table).getByText('Tea today')).toBeInTheDocument();
     expect(within(table).queryByText('Auto yesterday')).toBeNull();
     expect(within(table).getByText(/Total \(1 expense\)/)).toBeInTheDocument();
 
-    fireEvent.change(dates, { target: { value: 'week' } });
+    pickOption(dates, /7 days|week/i);
     expect(within(table).getByText('Auto yesterday')).toBeInTheDocument();
     expect(within(table).queryByText('Old rent')).toBeNull();
     expect(within(table).getByText('₹350.00')).toBeInTheDocument();

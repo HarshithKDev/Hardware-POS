@@ -13,7 +13,7 @@ import { getInventoryItemByBarcode, saveInventoryBatch } from './services/db';
 import PrintBatchModal from './PrintBatchModal';
 import CreateBatchModal from './CreateBatchModal';
 import { ConfirmDialog } from './Dialog';
-import { Modal, buttonClass } from './components/ui';
+import { Modal, buttonClass, Select } from './components/ui';
 import { usePhoneLayout } from './hooks/useMediaQuery';
 import { useSessionState } from './hooks/useSessionState';
 import { 
@@ -1072,7 +1072,7 @@ export default function BatchDetailsView({
       {isPhone && batches.length > 1 && (
         <label className="block shrink-0 mb-3 text-xs font-semibold text-[var(--text-secondary)]">
           <span className="block mb-1.5">Batch ({batches.length})</span>
-          <select
+          <Select
             value={activeBatch?.batch_id || ''}
             onChange={(e) => setActiveBatchId(batches.find(b => String(b.batch_id) === e.target.value)?.batch_id)}
             className="w-full h-11 pl-3 pr-8 text-sm font-semibold rounded-md border border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-input)]"
@@ -1080,7 +1080,7 @@ export default function BatchDetailsView({
             {withCodes(item, batches).map(({ batch, code, stock }) => (
               <option key={batch.batch_id} value={batch.batch_id}>{code} · {stock} {displayUnit} in stock</option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
 

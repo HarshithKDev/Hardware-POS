@@ -6,6 +6,7 @@ import {
   mergeHeldCarts, pendingHeldCartChanges, heldCartFingerprint,
 } from '../services/heldCartsSync';
 import { SortControl, useSort } from '../components/ui/sort';
+import { pickOption } from './helpers/pickOption';
 
 // ---------------------------------------------------------------------------
 // Held carts: three-way merge between this device and the shared copy
@@ -195,11 +196,11 @@ describe('SortControl', () => {
   it('sorts by the chosen column and reverses the order', () => {
     render(<SortedList />);
     expect(screen.getByTestId('order')).toHaveTextContent('bac');
-    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'name' } });
+    pickOption(screen.getByLabelText('Sort by'), 'Sort: Name');
     expect(screen.getByTestId('order')).toHaveTextContent('abc');
     fireEvent.click(screen.getByRole('button', { name: /Ascending/ }));
     expect(screen.getByTestId('order')).toHaveTextContent('cba');
-    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'value' } });
+    pickOption(screen.getByLabelText('Sort by'), 'Sort: Value');
     expect(screen.getByTestId('order')).toHaveTextContent('abc'); // highest value first
     fireEvent.click(screen.getByRole('button', { name: /Descending/ }));
     expect(screen.getByTestId('order')).toHaveTextContent('cba');
@@ -251,9 +252,9 @@ describe('staff dashboard low stock filters', () => {
     const catSelect = await screen.findByLabelText('Filter low stock by category');
     // lowest stock first by default
     await waitFor(() => expect(screen.getByRole('dialog')).toHaveTextContent(/PVC Pipe[\s\S]*PVC Elbow[\s\S]*LED Bulb/));
-    fireEvent.change(catSelect, { target: { value: 'Plumbing' } });
+    pickOption(catSelect, 'Plumbing');
     expect(screen.getByRole('dialog')).not.toHaveTextContent('LED Bulb');
-    fireEvent.change(screen.getByLabelText('Filter low stock by sub-category'), { target: { value: 'Fittings' } });
+    pickOption(screen.getByLabelText('Filter low stock by sub-category'), 'Fittings');
     expect(screen.getByRole('dialog')).toHaveTextContent('PVC Elbow');
     expect(screen.getByRole('dialog')).not.toHaveTextContent('PVC Pipe');
     expect(screen.getByRole('dialog')).toHaveTextContent('1 item');

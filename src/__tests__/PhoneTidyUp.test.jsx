@@ -19,9 +19,10 @@ describe('day bar above the phone Sales list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Older day' }));
     expect(props.onOlder).toHaveBeenCalledTimes(1);
     // Right is older, like Next on every other list
-    expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Newer day', 'Older day']);
-    fireEvent.change(screen.getByLabelText('Date filter'), { target: { value: '2026-12-20' } });
-    expect(props.onPick).toHaveBeenCalled();
+    expect(screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Newer day', 'Date filter: Fri, 25 Dec 2026', 'Older day']);
+    fireEvent.click(screen.getByLabelText(/^Date filter/));
+    fireEvent.click(screen.getByRole('button', { name: /20 December 2026/ }));
+    expect(props.onPick).toHaveBeenCalledWith({ target: { value: '2026-12-20' } });
   });
   it('shows no total while the sales are not known', () => {
     render(<LedgerDayBar {...props} count={0} total={0} status="Not loaded" />);
