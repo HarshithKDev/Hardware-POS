@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient';
 import { Spinner, EyeIcon, EyeSlashIcon } from './SharedUI';
 import { ArrowLeft } from 'lucide-react';
 import { getWorkerEmail, getLegacyWorkerEmail } from './constants';
-import { buttonClass, CloseButton } from './components/ui';
+import { buttonClass, CloseButton, Select } from './components/ui';
 import { generateId, escapeIlike } from './utils';
 import { readLoginNotice, clearLoginNotice } from './services/loginNotice';
 import { setAuthPersistence } from './services/authSession';
@@ -570,7 +570,8 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               {role === 'worker' ? (
                 workersList.length > 0 ? (
                   <div className="relative">
-                    <select
+                    <Select
+                      aria-label="Your name"
                       value={operatorId}
                       onChange={(e) => setOperatorId(e.target.value)}
                       className="w-full h-12 px-3 focus:outline-none text-lg cursor-pointer"
@@ -580,7 +581,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                       {workersList.map((w, idx) => (
                         <option key={idx} value={w.name}>{w.name}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 ) : (
                   <input

@@ -3,7 +3,7 @@ import { formatINR, stockUnit } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
 import { createPortal } from 'react-dom';
 import { useApp } from './AppContext';
-import { buttonClass } from './components/ui';
+import { buttonClass, Select } from './components/ui';
 
 import { ChevronRight, Plus, SquarePen, Undo2 } from 'lucide-react';
 export default function InventoryRow({ 
@@ -364,16 +364,16 @@ export default function InventoryRow({
   if (isGlobalEditMode && isSelected && viewType === 'warehouse') {
     const data = editData || item;
     const categorySelect = (
-      <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+      <Select value={data.category || ''} aria-label="Category" onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
             <option value="">None</option>
             {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
-          </select>
+          </Select>
     );
     const subcategorySelect = (
-      <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+      <Select value={data.sub_category || ''} aria-label="Sub-category" onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-auto py-1.5 pl-2 pr-8 w-full text-xs focus:outline-none truncate cursor-pointer rounded-md disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
             <option value="">None</option>
             {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
-          </select>
+          </Select>
     );
 
     return (
@@ -392,17 +392,17 @@ export default function InventoryRow({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Category</label>
-                <select value={data.category || ''} onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+                <Select value={data.category || ''} aria-label="Category" onChange={e=>{onEditChange(item.barcode, 'category', e.target.value); onEditChange(item.barcode, 'sub_category', '');}} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {categories?.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="text-2xs font-semibold text-[var(--text-tertiary)] block mb-1">Sub-category</label>
-                <select value={data.sub_category || ''} onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
+                <Select value={data.sub_category || ''} aria-label="Sub-category" onChange={e=>onEditChange(item.barcode, 'sub_category', e.target.value)} disabled={!data.category} className="h-10 px-2 w-full text-xs rounded-md focus:outline-none disabled:opacity-50" style={{ border: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>
                   <option value="">None</option>
                   {availableSubcategories.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
-                </select>
+                </Select>
               </div>
             </div>
             <div className={`grid ${isWarehouseDisabled ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>

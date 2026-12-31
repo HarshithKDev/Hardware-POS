@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
+import { useCallback, useState, useEffect, useRef, useMemo } from 'react';
 import { localToUtcIso, formatINR, unitText, stockUnit } from './utils';
 import { createPortal } from 'react-dom';
 import { supabase } from './supabaseClient';
@@ -14,13 +14,13 @@ import {
   WAREHOUSE_LOW_STOCK_THRESHOLD,
   STALE_TIME_5MIN,
 } from './constants';
-import { AlertTriangle, Calendar, ArrowUpRight, TrendingDown, TrendingUp, RotateCcw, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AlertTriangle, Calendar, ArrowUpRight, TrendingDown, TrendingUp, RotateCcw, ChevronDown } from 'lucide-react';
 import { useSessionState } from './hooks/useSessionState';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
 import { billPaymentSplit } from './services/dayClosing';
 import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
-import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButton } from './components/ui';
+import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButton, Select, MonthCalendar, PickerPopup } from './components/ui';
 import { isMissingFunctionError } from './services/posRpc';
 import { readStockFigures } from './services/stockFigures';
 import {
@@ -419,34 +419,7 @@ function DashboardDateFilter({
   // Two tabs: a single day (today is just the default day) or a date range
   const tabFor = (tf) => (tf === 'range' ? 'range' : 'date');
   const [activeTab, setActiveTab] = useState(tabFor(timeframe));
-  const popoverRef = useRef(null);
-  // Keep the calendar inside the screen: on phones the button can sit at either edge, and a
-  // calendar pinned to one side of it ran off the screen.
-  const calendarRef = useRef(null);
-  const [calendarShift, setCalendarShift] = useState(0);
-  useLayoutEffect(() => {
-    if (!isOpen) return undefined;
-    const place = () => {
-      const el = calendarRef.current;
-      const anchor = el?.offsetParent;
-      if (!el || !anchor) return;
-      // offsetLeft / offsetWidth ignore the opening animation and any shift already applied
-      const naturalLeft = anchor.getBoundingClientRect().left + el.offsetLeft;
-      const margin = 8;
-      const maxLeft = Math.max(margin, window.innerWidth - el.offsetWidth - margin);
-      setCalendarShift(Math.round(Math.min(Math.max(naturalLeft, margin), maxLeft) - naturalLeft));
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [isOpen]);
-
-  // Calendar view navigation (month and year)
-  const [viewDate, setViewDate] = useState(() => {
-    const dStr = timeframe === 'date' ? customDate : (timeframe === 'range' ? endDate : new Date().toLocaleDateString('en-CA'));
-    const [y, m] = (dStr || '').split('-');
-    return y && m ? new Date(Number(y), Number(m) - 1, 1) : new Date();
-  });
+  const triggerRef = useRef(null);
 
   // Local range selection state while picker is open
   const [rangeStart, setRangeStart] = useState(startDate);
@@ -460,34 +433,8 @@ function DashboardDateFilter({
     setRangeStart(startDate);
     setRangeEnd(endDate);
     setRangeSelecting(false);
-    const dStr = timeframe === 'date' ? customDate : (timeframe === 'range' ? endDate : new Date().toLocaleDateString('en-CA'));
-    const [y, m] = (dStr || '').split('-');
-    if (y && m) setViewDate(new Date(Number(y), Number(m) - 1, 1));
     setIsOpen(true);
   };
-
-  // Click outside to close; Esc closes too and puts keyboard focus back on the date button
-  const triggerRef = useRef(null);
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    };
-    const handleEscape = (e) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      setIsOpen(false);
-      triggerRef.current?.focus();
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isOpen]);
 
   const todayIso = new Date().toLocaleDateString('en-CA');
 
@@ -508,59 +455,6 @@ function DashboardDateFilter({
     }
     return 'Today';
   };
-
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth();
-
-  const isCurrentOrFutureMonth = 
-    viewDate.getFullYear() > currentYear || 
-    (viewDate.getFullYear() === currentYear && viewDate.getMonth() >= currentMonth);
-
-  const prevMonth = () => {
-    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1));
-  };
-  const nextMonth = () => {
-    if (isCurrentOrFutureMonth) return;
-    setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1));
-  };
-
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-  const monthName = viewDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const startOffset = (firstDay + 6) % 7;
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-  const calendarDays = [];
-  for (let i = startOffset - 1; i >= 0; i--) {
-    const day = daysInPrevMonth - i;
-    const prevMonthDate = new Date(year, month - 1, day);
-    calendarDays.push({
-      day,
-      dateIso: prevMonthDate.toLocaleDateString('en-CA'),
-      isCurrentMonth: false,
-    });
-  }
-  for (let d = 1; d <= daysInMonth; d++) {
-    const curDate = new Date(year, month, d);
-    calendarDays.push({
-      day: d,
-      dateIso: curDate.toLocaleDateString('en-CA'),
-      isCurrentMonth: true,
-    });
-  }
-  const remaining = (7 - (calendarDays.length % 7)) % 7;
-  for (let d = 1; d <= remaining; d++) {
-    const nextMonthDate = new Date(year, month + 1, d);
-    calendarDays.push({
-      day: d,
-      dateIso: nextMonthDate.toLocaleDateString('en-CA'),
-      isCurrentMonth: false,
-    });
-  }
 
   const handleSelectToday = () => {
     setTimeframe('today');
@@ -607,7 +501,7 @@ function DashboardDateFilter({
   };
 
   return (
-    <div className="relative inline-flex items-center gap-2 self-start sm:self-auto" ref={popoverRef}>
+    <div className="relative inline-flex items-center gap-2 self-start sm:self-auto">
       {!isTodaySelected && (
         <button
           type="button"
@@ -624,7 +518,7 @@ function DashboardDateFilter({
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => (isOpen ? setIsOpen(false) : openPicker())}
+        onClick={openPicker}
         className={buttonClass({ variant: 'secondary', size: 'md', className: 'bg-[var(--bg-secondary)]' })}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
@@ -634,18 +528,9 @@ function DashboardDateFilter({
         <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-tertiary)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
-      {/* Calendar Popover Modal */}
       {isOpen && (
-        <div
-          ref={calendarRef}
-          className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-[320px] sm:w-84 rounded-lg shadow-2xl p-3.5 z-50 flex flex-col gap-3 animate-scale-in"
-          style={{
-            translate: `${calendarShift}px 0`,
-            backgroundColor: 'var(--bg-secondary)',
-            border: '1px solid var(--border-medium)',
-            color: 'var(--text-primary)',
-          }}
-        >
+        <PickerPopup anchorRef={triggerRef} onClose={() => setIsOpen(false)} title="Choose dates" align="right" width={336}>
+          <div className="p-3.5 flex flex-col gap-3 overflow-y-auto">
           {/* Day or date range */}
           <div
             className="grid grid-cols-2 p-1 rounded-lg gap-1 text-xs font-semibold bg-[var(--bg-tertiary)]"
@@ -669,117 +554,12 @@ function DashboardDateFilter({
             ))}
           </div>
 
-          {/* Calendar for a day or a date range */}
-            <div className="flex flex-col gap-2.5">
-              {/* Calendar Month Header & Nav */}
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                  {monthName}
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={prevMonth}
-                    className="p-1 max-md:w-11 max-md:h-11 flex items-center justify-center rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                    title="Previous month"
-                  >
-                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextMonth}
-                    disabled={isCurrentOrFutureMonth}
-                    className={`p-1 max-md:w-11 max-md:h-11 flex items-center justify-center rounded-md transition-colors ${
-                      isCurrentOrFutureMonth
-                        ? 'opacity-20 cursor-not-allowed text-[var(--text-tertiary)]'
-                        : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'
-                    }`}
-                    title={isCurrentOrFutureMonth ? 'Future months unavailable' : 'Next month'}
-                  >
-                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Day of Week Header */}
-              <div className="grid grid-cols-7 text-center">
-                {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
-                  <span key={d} className="text-2xs font-semibold uppercase text-[var(--text-tertiary)]">
-                    {d}
-                  </span>
-                ))}
-              </div>
-
-              {/* Calendar Days Grid */}
-              <div className="grid grid-cols-7 md:gap-y-1">
-                {calendarDays.map((item, idx) => {
-                  const { day, dateIso, isCurrentMonth } = item;
-                  const isToday = dateIso === todayIso;
-                  const isFuture = dateIso > todayIso;
-
-                  let isSelected = false;
-                  let isInRange = false;
-                  let isRangeStart = false;
-                  let isRangeEnd = false;
-
-                  if (activeTab === 'date') {
-                    isSelected = dateIso === selectedDay;
-                  } else if (activeTab === 'range') {
-                    const s = rangeStart;
-                    const e = rangeEnd;
-                    if (s && e) {
-                      const minD = s < e ? s : e;
-                      const maxD = s < e ? e : s;
-                      isInRange = dateIso >= minD && dateIso <= maxD;
-                      isRangeStart = dateIso === minD;
-                      isRangeEnd = dateIso === maxD;
-                      isSelected = isRangeStart || isRangeEnd;
-                    } else if (s) {
-                      isSelected = dateIso === s;
-                    }
-                  }
-
-                  let cellBg = 'transparent';
-                  let cellColor = isCurrentMonth ? 'var(--text-primary)' : 'var(--text-tertiary)';
-                  let borderRadius = 'rounded-md';
-
-                  if (isSelected) {
-                    cellBg = 'var(--color-accent-solid)';
-                    cellColor = 'var(--text-on-solid)';
-                  } else if (isInRange) {
-                    cellBg = 'var(--color-accent-border)';
-                    cellColor = 'var(--text-primary)';
-                    borderRadius = isRangeStart ? 'rounded-l-md' : isRangeEnd ? 'rounded-r-md' : 'rounded-none';
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={isFuture}
-                      onClick={() => !isFuture && handleDayClick(dateIso)}
-                      className={`h-11 short:h-9 md:h-8 text-sm md:text-xs font-semibold flex items-center justify-center transition-colors relative ${borderRadius} ${
-                        isFuture
-                          ? 'cursor-not-allowed opacity-20 select-none'
-                          : `cursor-pointer ${!isSelected && !isInRange ? 'hover:bg-[var(--bg-tertiary)]' : ''}`
-                      }`}
-                      style={{
-                        backgroundColor: cellBg,
-                        color: isFuture ? 'var(--text-tertiary)' : cellColor,
-                        opacity: isFuture ? 0.25 : (isCurrentMonth ? 1 : 0.4),
-                      }}
-                      title={isFuture ? 'Future dates are unselectable' : undefined}
-                    >
-                      {day}
-                      {isToday && !isSelected && (
-                        <span
-                          className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--color-accent-solid)]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+            <MonthCalendar
+              start={activeTab === 'range' ? rangeStart : selectedDay}
+              end={activeTab === 'range' ? rangeEnd : selectedDay}
+              max={todayIso}
+              onPick={handleDayClick}
+            />
 
               {/* Range Information & Apply button */}
               {activeTab === 'range' && (
@@ -815,8 +595,8 @@ function DashboardDateFilter({
                   </div>
                 </div>
               )}
-            </div>
-        </div>
+          </div>
+        </PickerPopup>
       )}
     </div>
   );
@@ -1606,7 +1386,7 @@ export default function OwnerStats({ isActive }) {
                 const shown = isDead ? filteredDeadStock : filteredLowStock;
                 return (
                 <div className="shrink-0 p-2.5 md:px-4 md:py-3 grid grid-cols-2 items-center md:flex md:items-center gap-2 border-b border-[var(--border-medium)]">
-                  <select
+                  <Select
                     value={activeStockCat}
                     onChange={(e) => { setStockCat(e.target.value); setStockSub(''); }}
                     className={`${stockFiltersOpen ? '' : 'max-md:hidden'} max-sm:col-span-2 w-full md:w-52 h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate`}
@@ -1617,8 +1397,8 @@ export default function OwnerStats({ isActive }) {
                     {[...stockCategories.keys()].sort((a, b) => a.localeCompare(b)).map(c => (
                       <option key={c || '_none'} value={c}>{c || 'No category'}</option>
                     ))}
-                  </select>
-                  <select
+                  </Select>
+                  <Select
                     value={activeStockSub}
                     onChange={(e) => setStockSub(e.target.value)}
                     disabled={stockSubOptions.length === 0}
@@ -1628,7 +1408,7 @@ export default function OwnerStats({ isActive }) {
                   >
                     <option value="">All Sub-categories</option>
                     {stockSubOptions.map(sc => <option key={sc} value={sc}>{sc}</option>)}
-                  </select>
+                  </Select>
                   <SortControl
                     options={options}
                     sort={current}

@@ -1,6 +1,6 @@
 import { stockUnit } from '../../utils';
 import { useState } from 'react';
-import { Modal, Button, Input, FieldLabel } from '../ui';
+import { Modal, Button, Input, FieldLabel, Select } from '../ui';
 
 /**
  * "Scrap" for one batch: the owner enters how much to write off (e.g. 10 ft of offcuts,
@@ -60,10 +60,10 @@ export default function ScrapStockModal({ isOpen, item, batch, isWarehouseDisabl
         {!isWarehouseDisabled && (
           <div>
             <FieldLabel htmlFor="scrap-location">From</FieldLabel>
-            <select id="scrap-location" value={location} onChange={(e) => { setLocation(e.target.value); setError(''); }} className={selectClass}>
+            <Select id="scrap-location" value={location} onChange={(e) => { setLocation(e.target.value); setError(''); }} className={selectClass}>
               <option value="store">Store ({store} {unit})</option>
               <option value="warehouse">Warehouse ({whse} {unit})</option>
-            </select>
+            </Select>
           </div>
         )}
 

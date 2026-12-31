@@ -15,7 +15,7 @@ import { productEditChanges } from './services/productEdit';
 import { STALE_TIME_5MIN } from './constants';
 import InventoryRow from './InventoryRow';
 import BatchDetailsModal from './BatchDetailsModal';
-import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle } from './components/ui';
+import { buttonClass, TableSkeleton, SortControl, SortTh, FilterToggle, Select } from './components/ui';
 import { useMediaQuery, usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
 import { ClipboardList, Search } from 'lucide-react';
 
@@ -501,7 +501,8 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
             ...(isEdit ? { backgroundColor: 'var(--bg-tertiary)' } : {})
           }}
           onClick={() => {
-            if (context?.isSelectionMode && item?.barcode) {
+            // While a row is being edited, clicking its boxes must not untick it
+            if (context?.isSelectionMode && !isEdit && item?.barcode) {
               context.toggleSelect(item.barcode);
             }
           }}
@@ -606,7 +607,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
             
             <div id="inventory-filters" className={`${filtersOpen ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 md:flex gap-2 w-full md:w-auto`}>
               <div className="w-full md:w-48 lg:w-52 shrink-0">
-                <select
+                <Select
                   value={filterCategory}
                   onChange={handleCategoryChange}
                   className="w-full h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate"
@@ -619,11 +620,11 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
                     if (!name) return null;
                     return <option key={name} value={name}>{name}</option>;
                   })}
-                </select>
+                </Select>
               </div>
 
               <div className="w-full md:w-48 lg:w-52 shrink-0">
-                <select
+                <Select
                   value={filterSubcategory}
                   onChange={(e) => setFilterSubcategory(e.target.value)}
                   className="w-full h-11 md:h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer truncate disabled:opacity-50"
@@ -639,7 +640,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
                     if (!name) return null;
                     return <option key={name} value={name}>{name}</option>;
                   })}
-                </select>
+                </Select>
               </div>
             </div>
 

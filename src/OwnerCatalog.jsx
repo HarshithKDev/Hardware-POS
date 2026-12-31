@@ -12,7 +12,7 @@ import { logActivity } from './services/auditLog';
 import { Spinner, CreatableDropdown } from './SharedUI';
 import { saveInventoryBatch, initDB, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
-import { buttonClass } from './components/ui';
+import { buttonClass, Select } from './components/ui';
 
 const EMPTY_FORM = {
   name: '', category: '', sub_category: '', description: '', cost_price: '',
@@ -326,7 +326,7 @@ export default function OwnerCatalog() {
           <div className="lg:col-span-2">
             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-type">Item Type <span className="text-[var(--color-error)]">*</span></label>
             <div className="relative">
-              <select id="item-type" required value={form.item_type} onChange={(e) => {
+              <Select id="item-type" required value={form.item_type} onChange={(e) => {
                 const newType = e.target.value;
                 setForm(prev => ({ 
                   ...prev, 
@@ -341,17 +341,17 @@ export default function OwnerCatalog() {
                 <option value="loose">Loose / Bulk Box (Prompt Qty)</option>
                 <option value="cuttable">Cuttable Stock (Pipes/Mesh)</option>
                 <option value="screw_box">Screw Box (sold by the box, can be opened for loose sale)</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div className="lg:col-span-2">
             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-unit">Unit Type <span className="text-[var(--color-error)]">*</span></label>
             <div className="relative">
-              <select id="item-unit" required disabled={form.item_type === 'screw_box'} value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md appearance-none cursor-pointer" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
+              <Select id="item-unit" required disabled={form.item_type === 'screw_box'} value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="w-full h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md appearance-none cursor-pointer" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
                 {form.item_type === 'screw_box'
                   ? <option value={SCREW_BOX_UNIT}>Boxes</option>
                   : UNIT_TYPES.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -386,7 +386,7 @@ export default function OwnerCatalog() {
           <div className="lg:col-span-2">
              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-bill-method">Billing Method <span className="text-[var(--color-error)]">*</span></label>
              <div className="relative">
-               <select
+               <Select
                  id="item-bill-method"
                  required
                  value={form.billing_method}
@@ -396,7 +396,7 @@ export default function OwnerCatalog() {
                >
                  <option value="exact">Exact (No rounding)</option>
                  <option value="round_up">Round Up to 0.5 (e.g. 4.2 → 4.5, 4.6 → 5.0)</option>
-               </select>
+               </Select>
              </div>
           </div>
         </div>

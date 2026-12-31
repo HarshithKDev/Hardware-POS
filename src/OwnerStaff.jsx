@@ -9,7 +9,7 @@ import { staffRoleFromTag, staffRoleLabel, staffTagForRole } from './services/st
 import { Spinner, LoadFailed } from './SharedUI';
 import { Pencil, Trash2 } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
-import { buttonClass, Modal, Button, Input, TableSkeleton } from './components/ui';
+import { buttonClass, Modal, Button, Input, TableSkeleton, Select } from './components/ui';
 
 const ROLE_BADGE_COLORS = {
   billable: { backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success)' },
@@ -345,7 +345,7 @@ export default function OwnerStaff() {
           <div className="w-full md:flex-1">
             <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-type">Account Type</label>
             <div className="relative">
-              <select
+              <Select
                 id="staff-type"
                 value={newStaffRole}
                 onChange={(e) => setNewStaffRole(e.target.value)}
@@ -353,7 +353,7 @@ export default function OwnerStaff() {
                 style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
               >
                 {STAFF_TYPE_OPTIONS}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="w-full md:w-auto">
@@ -476,14 +476,14 @@ export default function OwnerStaff() {
           <div className="flex flex-col gap-4">
             <div>
               <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]" htmlFor="edit-staff-type">Account Type</label>
-              <select
+              <Select
                 id="edit-staff-type"
                 value={editRole}
                 onChange={(e) => setEditRole(e.target.value)}
                 className="w-full h-10 px-3 text-sm focus:outline-none rounded-md cursor-pointer border border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-input)]"
               >
                 {STAFF_TYPE_OPTIONS}
-              </select>
+              </Select>
             </div>
             <Input
               id="edit-staff-password"

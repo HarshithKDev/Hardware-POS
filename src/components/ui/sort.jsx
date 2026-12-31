@@ -1,5 +1,6 @@
 import { useMemo, useState, useCallback } from 'react';
 import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
+import Select from './Select';
 
 const collator = new Intl.Collator('en-IN', { numeric: true, sensitivity: 'base' });
 
@@ -86,7 +87,7 @@ export function SortControl({ options, sort, onChange, defaultLabel = null, labe
   const fieldStyle = { border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)' };
   return (
     <div className={`flex items-center gap-2 min-w-0 ${className}`}>
-      <select
+      <Select
         value={key}
         onChange={(e) => {
           const nextKey = e.target.value || null;
@@ -99,7 +100,7 @@ export function SortControl({ options, sort, onChange, defaultLabel = null, labe
       >
         {defaultLabel !== null && <option value="">{`${label}: ${defaultLabel}`}</option>}
         {options.map(o => <option key={o.key} value={o.key}>{`${label}: ${o.label}`}</option>)}
-      </select>
+      </Select>
       {/* Nothing to reverse until something is picked, so the button only shows then */}
       {key && (
         <button
