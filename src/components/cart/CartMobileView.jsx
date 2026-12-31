@@ -41,7 +41,7 @@ const CartMobileView = React.memo(function CartMobileView({
               className={buttonClass({ variant: 'danger', size: 'lg', fullWidth: true })}
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
-              {isWorkerCart ? 'Discard Worker Cart' : 'Cancel & Delete Held Cart'}
+              {isWorkerCart ? 'Discard Staff Cart' : 'Cancel & Delete Held Cart'}
             </button>
             <button
               type="button"

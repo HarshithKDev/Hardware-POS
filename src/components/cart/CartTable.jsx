@@ -48,7 +48,7 @@ const CartTable = React.memo(function CartTable({
               className={buttonClass({ variant: 'danger', size: 'md' })}
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
-              {isWorkerCart ? 'Discard Worker Cart' : 'Cancel & Delete Held Cart'}
+              {isWorkerCart ? 'Discard Staff Cart' : 'Cancel & Delete Held Cart'}
             </button>
             <button
               type="button"

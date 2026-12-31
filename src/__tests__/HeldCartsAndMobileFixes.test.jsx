@@ -279,7 +279,7 @@ describe('empty worker cart', () => {
     render(<FreshCartProvider activeTab="checkout"><OpenWorkerCart /></FreshCartProvider>);
     fireEvent.click(screen.getByText('open worker cart'));
     expect(screen.getByText('This Staff Cart is Empty')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Discard Worker Cart'));
+    fireEvent.click(screen.getByText('Discard Staff Cart'));
     expect(onDiscardWorkerCart).toHaveBeenCalled();
   });
 });
