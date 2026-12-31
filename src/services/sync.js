@@ -24,6 +24,7 @@ import { readStoredSession } from './authSession';
 import { forgetLive, trackLive } from './liveConnection';
 import { forgetStockFigures } from './stockFigures';
 import { fetchAllRows } from './fetchAll';
+import { uploadPendingExpenses } from './expenses';
 
 /**
  * Nothing to sync without a signed-in login on this device. A copy of the app left open after
@@ -213,18 +214,15 @@ async function fetchBatchesForBarcodes({ barcodes, currentShopId, allowCost }) {
   for (let i = 0; i < barcodes.length; i += BATCH_CHUNK_SIZE) {
     const slice = barcodes.slice(i, i + BATCH_CHUNK_SIZE);
     const batchTable = usedCostTable ? 'inventory_batches' : 'inventory_batches_public';
-    let batchQuery = supabase.from(batchTable).select('*').in('barcode', slice).eq('is_active', true);
-    if (currentShopId) {
-      batchQuery = batchQuery.eq('shop_id', currentShopId);
-    }
-    let { data: batches, error: batchError } = await batchQuery;
+    const readBatches = (table) => fetchAllRows(() => {
+      let q = supabase.from(table).select('*').in('barcode', slice).eq('is_active', true);
+      if (currentShopId) q = q.eq('shop_id', currentShopId);
+      return q.order('batch_id');
+    });
+    let { data: batches, error: batchError } = await readBatches(batchTable);
 
     if (batchTable === 'inventory_batches' && (batchError || !batches || batches.length === 0)) {
-      let pubBatchQuery = supabase.from('inventory_batches_public').select('*').in('barcode', slice).eq('is_active', true);
-      if (currentShopId) {
-        pubBatchQuery = pubBatchQuery.eq('shop_id', currentShopId);
-      }
-      const pubRes = await pubBatchQuery;
+      const pubRes = await readBatches('inventory_batches_public');
       if (!pubRes.error && pubRes.data && pubRes.data.length > 0) {
         batches = pubRes.data;
         batchError = null;
@@ -247,24 +245,20 @@ async function performDeltaSync({ tableName, userRole, currentShopId, lastSync }
   const effectiveTimestamp = new Date(Math.max(0, lastSyncDate.getTime() - CLOCK_SKEW_BUFFER_MS)).toISOString();
 
   let effectiveTable = tableName;
-  let prodQuery = supabase.from(effectiveTable).select('*');
-  if (currentShopId) {
-    prodQuery = prodQuery.eq('shop_id', currentShopId);
-  }
-  // Filter by updated_at greater than the buffered previous sync timestamp
-  prodQuery = prodQuery.gt('updated_at', effectiveTimestamp);
+  // Everything changed since the buffered previous sync, in pages: one answer holds at most
+  // 1,000 products, and a bulk edit can change more than that
+  const readChanged = (table) => fetchAllRows(() => {
+    let q = supabase.from(table).select('*');
+    if (currentShopId) q = q.eq('shop_id', currentShopId);
+    return q.gt('updated_at', effectiveTimestamp).order('barcode');
+  });
 
-  let { data: changedProducts, error: prodError } = await prodQuery;
+  let { data: changedProducts, error: prodError } = await readChanged(effectiveTable);
 
   // Fall back to the public view only if the owner table could not be read. (It also retried
   // whenever nothing had changed - nearly every minute - doubling the owner's requests.)
   if (prodError && effectiveTable === 'product_master') {
-    let fallbackQuery = supabase.from('product_master_public').select('*');
-    if (currentShopId) {
-      fallbackQuery = fallbackQuery.eq('shop_id', currentShopId);
-    }
-    fallbackQuery = fallbackQuery.gt('updated_at', effectiveTimestamp);
-    const fallbackRes = await fallbackQuery;
+    const fallbackRes = await readChanged('product_master_public');
     if (!fallbackRes.error && fallbackRes.data && fallbackRes.data.length > 0) {
       effectiveTable = 'product_master_public';
       changedProducts = fallbackRes.data;
@@ -353,7 +347,7 @@ async function performFullSync({ tableName, userRole, currentShopId }) {
     if (currentShopId) {
       prodQuery = prodQuery.eq('shop_id', currentShopId);
     }
-    let { data: products, error: prodError } = await prodQuery.range(offset, offset + PAGE_SIZE - 1);
+    let { data: products, error: prodError } = await prodQuery.order('barcode').range(offset, offset + PAGE_SIZE - 1);
     
     // Fallback to public view if raw table is restricted by RLS
     if ((!products || products.length === 0 || prodError) && effectiveTable === 'product_master' && offset === 0) {
@@ -361,7 +355,7 @@ async function performFullSync({ tableName, userRole, currentShopId }) {
       if (currentShopId) {
         pubQuery = pubQuery.eq('shop_id', currentShopId);
       }
-      const pubRes = await pubQuery.range(offset, offset + PAGE_SIZE - 1);
+      const pubRes = await pubQuery.order('barcode').range(offset, offset + PAGE_SIZE - 1);
       if (!pubRes.error && pubRes.data && pubRes.data.length > 0) {
         effectiveTable = 'product_master_public';
         usedCostTables = false;
@@ -421,6 +415,8 @@ async function performFullSync({ tableName, userRole, currentShopId }) {
 let flushInFlight = null;
 const FLUSH_LOCK_NAME = 'hardware-pos-offline-queue-flush';
 
+const MAX_AUTO_RETRIES = 5;
+
 const UNCERTAIN_SYNC_MESSAGE =
   'Sync was interrupted while sending this sale, so it may already be recorded. ' +
   'Check the Sales ledger for this sale before pressing Retry, otherwise it could be billed twice.';
@@ -443,6 +439,7 @@ export const flushOfflineQueue = (userRole = 'worker') => {
         reachable = await flushOfflineQueueUnlocked();
       }
       if (!reachable) return; // Offline, skip inventory sync (same as before)
+      await uploadPendingExpenses(localStorage.getItem('shop_id'));
       // Trigger consolidated delta sync after flushing queue
       await syncInventoryToLocal(userRole);
     } catch (err) {
@@ -523,6 +520,8 @@ async function flushOfflineQueueUnlocked() {
         if (!claimed) continue;
       }
 
+      let saved = false;       // the server has this sale
+      let usedOldPath = false; // sent through the older functions, which cannot spot a repeat
       try {
         let usedAtomic = false;
         let triedAtomic = false;
@@ -543,6 +542,7 @@ async function flushOfflineQueueUnlocked() {
         }
 
         if (!rpcResult) {
+          usedOldPath = true;
           const rpcPayload = {
             p_action: tx.p_action,
             p_location: tx.p_location,
@@ -572,6 +572,7 @@ async function flushOfflineQueueUnlocked() {
         }
 
         // The sale is recorded on the server: remove it from the queue FIRST so nothing can resend it.
+        saved = true;
         await deleteOfflineTransaction(tx.id);
         console.log(`Successfully synced offline transaction ${tx.id}`);
 
@@ -627,6 +628,13 @@ async function flushOfflineQueueUnlocked() {
         }
       } catch (e) {
         console.error('Exception while flushing transaction:', e);
+        if (saved) continue; // only a follow-up step failed; the sale itself is recorded
+        const attempts = (Number(tx.attempts) || 0) + 1;
+        if (tx.client_ref && !usedOldPath && attempts < MAX_AUTO_RETRIES) {
+          // The database recognises this sale's reference, so sending it again is safe
+          await requeueTransaction(tx.id, attempts);
+          continue;
+        }
         await markTransactionFailed(tx.id, `${UNCERTAIN_SYNC_MESSAGE} (${e.message || 'Unknown exception'})`);
         await reportFailedSync(tx, e.message || 'Unknown exception');
       }

@@ -64,7 +64,13 @@ export function createFakeSupabase(tables) {
 
   return {
     from,
+    // Like the real client, the answer can also be read in pages (.range)
     rpc: (name, args = {}) => {
+      const answer = (res) => Object.assign(Promise.resolve(res), { range: (f, t) => Promise.resolve({ ...res, data: res.data?.slice?.(f, t + 1) ?? res.data }) });
+      if (name === 'pos_return_adjustments') {
+        if (!tables.return_adjustments) return answer({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.pos_return_adjustments' } });
+        return answer({ data: tables.return_adjustments.filter(r => r.created_at >= args.p_since), error: null });
+      }
       // Products sold since a time (same rules as the SQL function in 20261116_dashboard_speed.sql)
       if (name === 'pos_sold_since') {
         const since = args.p_since;
@@ -79,7 +85,7 @@ export function createFakeSupabase(tables) {
         });
         return Promise.resolve({ data: [...seen.values()], error: null });
       }
-      return Promise.resolve({ data: null, error: null });
+      return answer({ data: null, error: null });
     },
     auth: { getUser: () => Promise.resolve({ data: { user: { email: 'owner@example.com' } } }) },
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),

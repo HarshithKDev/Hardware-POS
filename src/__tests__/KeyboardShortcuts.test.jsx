@@ -21,7 +21,6 @@ function CartTestConsumer({ selectedCartIndex, onSelectCartIndex }) {
       selectedCartIndex={selectedCartIndex}
       onSelectCartIndex={onSelectCartIndex}
       onUpdateQuantity={vi.fn()}
-      onUpdateDimensions={vi.fn()}
       onCustomPriceChange={vi.fn()}
       onCustomTotalChange={vi.fn()}
       onCustomPriceBlur={vi.fn()}

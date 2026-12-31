@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { deleteBatch, withoutBatch } from './services/deleteBatch';
 import { getPerformedBy, priceInputValue, formatINR } from './utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
@@ -359,9 +360,16 @@ export default function BatchDetailsView({
 
 
   // Batch Pricing and Stock update mutation
+  const isNewest = (batchId) => {
+    const active = batches.filter(b => b.is_active !== false);
+    const edited = active.find(b => b.batch_id === batchId);
+    return !edited || active.every(b => (Number(b.batch_number) || 0) <= (Number(edited.batch_number) || 0));
+  };
+
   const updateBatchMutation = useMutation({
     mutationFn: async ({ batch_id, wholesaler, cost, msp, mrp, stock_store, stock_warehouse }) => {
       const oldBatch = batches.find(b => b.batch_id === batch_id);
+      const isNewestBatch = isNewest(batch_id);
       const effectiveMrp = mrp !== undefined ? Number(mrp) : Number(oldBatch?.selling_price ?? item?.price ?? 0);
       const updatePayload = {
         supplier: wholesaler !== undefined ? (wholesaler?.trim() || null) : undefined,
@@ -387,14 +395,14 @@ export default function BatchDetailsView({
       const { error } = await batchQuery;
       if (error) throw error;
 
-      // Bump product_master directly so delta sync captures the update and product-level cost and price are updated
+      // Bump product_master so other devices pick the change up. The product's own cost and
+      // price follow its newest batch only: correcting an old batch must not reprice the item.
       try {
         const bumpPayload = { 
-          cost_price: Number(cost),
-          msp: Number(msp),
+          ...(isNewestBatch ? { cost_price: Number(cost), msp: Number(msp) } : {}),
           updated_at: new Date().toISOString() 
         };
-        if (mrp !== undefined) {
+        if (isNewestBatch && mrp !== undefined) {
           bumpPayload.price = Number(mrp);
         }
         let bumpQuery = supabase
@@ -440,10 +448,10 @@ export default function BatchDetailsView({
       try {
         const localItem = await getInventoryItemByBarcode(item.barcode);
         if (localItem) {
-          localItem.cost_price = Number(variables.cost);
-          localItem.msp = Number(variables.msp);
-          if (variables.mrp !== undefined) {
-            localItem.price = Number(variables.mrp);
+          if (isNewest(variables.batch_id)) {
+            localItem.cost_price = Number(variables.cost);
+            localItem.msp = Number(variables.msp);
+            if (variables.mrp !== undefined) localItem.price = Number(variables.mrp);
           }
           if (localItem.batches) {
             const bIndex = localItem.batches.findIndex(b => b.batch_id === variables.batch_id);
@@ -670,66 +678,11 @@ export default function BatchDetailsView({
     if (!batchToDelete) return;
     const deletingId = batchToDelete;
     try {
-      // 1. Delete from remote Supabase (attempt hard delete first, fallback to soft delete)
-      let deletedRemotely = false;
-      try {
-        let delQuery = supabase.from('inventory_batches').delete().eq('batch_id', deletingId);
-        if (shopId) delQuery = delQuery.eq('shop_id', shopId);
-        const { error: delErr } = await delQuery;
-        if (!delErr) deletedRemotely = true;
-      } catch (e) {
-        console.warn('Hard delete failed, falling back to soft delete', e);
-      }
-
-      if (!deletedRemotely) {
-        let updateQuery = supabase
-          .from('inventory_batches')
-          .update({ is_active: false, stock_store: 0, stock_warehouse: 0 })
-          .eq('batch_id', deletingId);
-        if (shopId) updateQuery = updateQuery.eq('shop_id', shopId);
-        const { error: updErr } = await updateQuery;
-        if (updErr) throw updErr;
-      }
-
-      // Bump product_master.updated_at directly so delta sync captures the deletion
-      try {
-        let bumpQuery = supabase
-          .from('product_master')
-          .update({ updated_at: new Date().toISOString() })
-          .eq('barcode', item.barcode);
-        if (shopId) bumpQuery = bumpQuery.eq('shop_id', shopId);
-        await bumpQuery;
-      } catch (e) {}
-
-      const oldBatch = batches.find(b => b.batch_id === deletingId);
-      const removedStock = Number(oldBatch?.stock_store || 0) + Number(oldBatch?.stock_warehouse || 0);
-      await supabase.from('audit_logs').insert([{
-        shop_id: shopId,
-        action_type: 'DELETE',
-        barcode: item.barcode,
-        item_name: item.name,
-        changes: `Deleted Batch #${oldBatch?.batch_number || 1}${removedStock > 0 ? ` (removed ${removedStock} ${displayUnit} stock)` : ''}`,
-        performed_by: getPerformedBy()
-      }]);
-
-      // 2. Immediately update local IndexedDB cache
-      try {
-        const localItem = await getInventoryItemByBarcode(item.barcode);
-        if (localItem && localItem.batches) {
-          localItem.batches = localItem.batches.filter(b => b.batch_id !== deletingId && b.is_active !== false);
-          await saveInventoryBatch([localItem]);
-        }
-      } catch (e) {
-        console.error('Failed to update IDB on batch delete', e);
-      }
+      await deleteBatch({ item, batch: batches.find(b => b.batch_id === deletingId), batchId: deletingId, shopId, unit: displayUnit });
 
       // 3. Update React Query memory caches immediately so UI updates with 0 latency
       queryClient.setQueriesData({ queryKey: ['inventory_item'] }, (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          batches: (old.batches || []).filter(b => b.batch_id !== deletingId && b.is_active !== false)
-        };
+        return withoutBatch(old, deletingId);
       });
 
       // 4. Switch activeBatchId immediately to the first remaining batch

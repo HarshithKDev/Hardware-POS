@@ -290,71 +290,6 @@ export function CartProvider({ children, activeTab }) {
     }
   }, [activeCartTab, shopId, activeTab]);
 
-  const calculateBillableQuantity = useCallback((actualQty, method = 'exact') => {
-    let qty = Number(actualQty) || 0;
-    if (method === 'round_up') {
-      qty = Math.round(qty);
-    }
-    // Handle floating point precision issues (e.g. 6.500000001)
-    return Math.round(qty * 1000) / 1000;
-  }, []);
-
-  const updateQuantity = useCallback((id, newQty) => {
-    // Basic validation to prevent negative values or NaN strings
-    if (newQty !== '' && (isNaN(newQty) || Number(newQty) < 0)) return;
-    
-    setCart(prev => prev.map(item => {
-      if (item.id === id) {
-        const actualQty = newQty;
-        const method = item.billing_method || 'exact';
-        const billableQty = calculateBillableQuantity(actualQty, method);
-        return { ...item, quantity: actualQty, billableQuantity: billableQty };
-      }
-      return item;
-    }));
-  }, [calculateBillableQuantity]);
-
-  const updateDimensions = useCallback((id, field, value) => {
-    setCart(prev => prev.map(item => {
-      if (item.id === id) {
-        return { ...item, [field]: value };
-      }
-      return item;
-    }));
-  }, []);
-
-  const customPriceChange = useCallback((id, val) => {
-    if (val !== '' && (isNaN(val) || Number(val) < 0)) return;
-    setCart(prev => prev.map(i => i.id === id ? { ...i, customPriceInput: val } : i));
-  }, []);
-
-  const customPriceBlur = useCallback((id) => {
-    setCart(prev => prev.map(i => {
-      if (i.id === id && (i.customPriceInput === '' || i.customPriceInput === undefined)) {
-        return { ...i, customPriceInput: i.price };
-      }
-      return i;
-    }));
-  }, []);
-
-  const customPriceChangeGroup = useCallback((groupKey, val) => {
-    if (val !== '' && (isNaN(val) || Number(val) < 0)) return;
-    setCart(prev => prev.map(i => {
-      const iKey = i.barcode + '_' + (i.batch_id || 'default');
-      return (iKey === groupKey && i.is_cuttable) ? { ...i, customPriceInput: val } : i;
-    }));
-  }, []);
-
-  const customPriceBlurGroup = useCallback((groupKey) => {
-    setCart(prev => prev.map(i => {
-      const iKey = i.barcode + '_' + (i.batch_id || 'default');
-      if (iKey === groupKey && i.is_cuttable && (i.customPriceInput === '' || i.customPriceInput === undefined)) {
-        return { ...i, customPriceInput: i.price };
-      }
-      return i;
-    }));
-  }, []);
-
   const removeItem = useCallback((id) => {
     setCart(prev => {
       const itemToRemove = prev.find(i => i.id === id);
@@ -381,12 +316,6 @@ export function CartProvider({ children, activeTab }) {
     heldCarts, setHeldCarts,
     cancelHeldCart,
     clearCart,
-    updateQuantity,
-    updateDimensions,
-    customPriceChange,
-    customPriceBlur,
-    customPriceChangeGroup,
-    customPriceBlurGroup,
     removeItem,
     calculateTotal,
     calculateTotalUnits

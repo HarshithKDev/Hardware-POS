@@ -1,4 +1,5 @@
 import React from 'react';
+import { isLooseByWeight } from '../../services/looseItems';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { buttonClass } from '../ui/Button';
 import { formatINR } from '../../utils';
@@ -113,16 +114,7 @@ const CartTable = React.memo(function CartTable({
             const sellPrice = item.customPriceInput !== undefined && item.customPriceInput !== '' ? Number(item.customPriceInput) : Number(item.price || 0);
             const itemMsp = Number(item.msp_price) || Number(item.msp) || Number(item.cost_price) || 0;
             const isItemBelowMsp = !item.is_screw && item.barcode !== 'SCREWS' && activeTab === 'checkout' && itemMsp > 0 && sellPrice < itemMsp;
-            const isLooseKg = Boolean(
-              item.is_loose_item && (
-                item.unit?.toUpperCase() === 'KG' || 
-                item.unit?.toUpperCase() === 'KGS' || 
-                item.unit?.toUpperCase() === 'GRAMS' || 
-                item.unit?.toUpperCase() === 'GRAM' || 
-                item.unit?.toUpperCase() === 'G' || 
-                item.unit?.toUpperCase() === 'GM'
-              )
-            );
+            const isLooseKg = isLooseByWeight(item);
             const hasQtySubtext = Boolean(
               item.is_cuttable ||
               (!item.instance_barcode && !item.is_screw && item.barcode !== 'SCREWS')

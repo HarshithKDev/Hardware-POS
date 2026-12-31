@@ -24,14 +24,15 @@ export default function PrintBatchModal({ isOpen, onClose, item, selectedBatch }
 
   const handlePrint = async () => {
     setIsPrinting(true);
-    logActivity({
-      action: 'PRINT',
-      barcode: item.barcode,
-      itemName: item.name,
-      changes: `Printed ${clampLabelQty(qty)} barcode label${clampLabelQty(qty) === 1 ? '' : 's'} (Batch ${batchNumberStr})`,
-    });
     setTimeout(() => {
       window.print();
+      // The browser never says whether Print or Cancel was pressed
+      logActivity({
+        action: 'PRINT',
+        barcode: item.barcode,
+        itemName: item.name,
+        changes: `Opened the print window for ${clampLabelQty(qty)} barcode label${clampLabelQty(qty) === 1 ? '' : 's'} (Batch ${batchNumberStr})`,
+      });
       setIsPrinting(false);
       onClose();
     }, 500);

@@ -228,6 +228,35 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
     console.warn('Local expense parse error:', err);
   }
 
+  onProgress?.('Fetching returns and held carts…');
+  const returns = mustRead('returns', await fetchAllRowsWithExportSize(() => {
+    let q = supabase.from('returns')
+      .select('id, original_bill_id, cashier_name, reason, refund_method, refund_amount, created_at')
+      .order('created_at', { ascending: false }).order('id');
+    if (shopId) q = q.eq('shop_id', shopId);
+    return q;
+  }));
+  const returnedItems = [];
+  for (let i = 0; i < returns.length; i += 100) {
+    const ids = returns.slice(i, i + 100).map(r => r.id);
+    returnedItems.push(...mustRead('returned items', await fetchAllRowsWithExportSize(() =>
+      supabase.from('return_items').select('return_id, barcode, name, quantity, price_at_sale, unit')
+        .in('return_id', ids).order('return_id').order('barcode'))));
+  }
+  const itemsByReturn = new Map();
+  returnedItems.forEach(it => {
+    const list = itemsByReturn.get(it.return_id);
+    if (list) list.push(it); else itemsByReturn.set(it.return_id, [it]);
+  });
+  const heldRes = await fetchAllRowsWithExportSize(() => {
+    let q = supabase.from('held_carts').select('*').order('created_at').order('id');
+    if (shopId) q = q.eq('shop_id', shopId);
+    return q;
+  });
+  // A database without the shared held carts table has none to export
+  const noHeldTable = heldRes.error && ['42P01', 'PGRST205'].includes(heldRes.error.code);
+  const heldCarts = noHeldTable ? [] : mustRead('held carts', heldRes);
+
   onProgress?.('Fetching categories & sub-categories…');
   const categories = mustRead('categories', await fetchAllRowsWithExportSize(() => {
     let q = supabase.from('categories').select('*').order('name').order('id');
@@ -1039,6 +1068,90 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   expTotalRow.getCell('amount').numFmt = INR_EXCEL_FORMAT;
   applyTotalRowStyle(expTotalRow, 'FFFEE2E2');
   autoFitColumns(expSheet, 14, 40);
+
+  // -------------------------------------------------------------
+  // Returns: one row per returned item; the refund total is on the first row of each return
+  // -------------------------------------------------------------
+  onProgress?.('Exporting Returns Sheet…');
+  const returnSheet = workbook.addWorksheet('Returns', { views: [{ showGridLines: true }] });
+  returnSheet.columns = [
+    { header: 'Returned On', key: 'date', width: 20 },
+    { header: 'Bill', key: 'bill', width: 16 },
+    { header: 'Bill Date', key: 'bill_date', width: 20 },
+    { header: 'Type', key: 'reason', width: 18 },
+    { header: 'Barcode', key: 'barcode', width: 16 },
+    { header: 'Item', key: 'name', width: 34 },
+    { header: 'Quantity', key: 'quantity', width: 12 },
+    { header: 'Unit', key: 'unit', width: 10 },
+    { header: 'Price (₹)', key: 'price', width: 14 },
+    { header: 'Value (₹)', key: 'value', width: 14 },
+    { header: 'Refund Total (₹)', key: 'refund', width: 16 },
+    { header: 'Refund By', key: 'method', width: 12 },
+    { header: 'Done By', key: 'by', width: 18 }
+  ];
+  applyHeaderStyle(returnSheet.getRow(1), CRIMSON_HEADER);
+  let returnRowCount = 0;
+  returns.forEach((ret) => {
+    const bill = billMap.get(ret.original_bill_id);
+    const lines = itemsByReturn.get(ret.id) || [{}];
+    lines.forEach((it, idx) => {
+      const quantity = Number(it.quantity) || 0;
+      const price = Number(it.price_at_sale) || 0;
+      const row = returnSheet.addRow({
+        date: formatDateTime(ret.created_at).full,
+        bill: bill?.bill_no ? `#${bill.bill_no}` : String(ret.original_bill_id || '--').split('-')[0],
+        bill_date: bill?.created_at ? formatDateTime(bill.created_at).full : '--',
+        reason: ret.reason || '--',
+        barcode: it.barcode || '--',
+        name: it.name || '--',
+        quantity,
+        unit: it.unit || '--',
+        price,
+        value: Math.round(quantity * price * 100) / 100,
+        refund: idx === 0 ? Number(ret.refund_amount) || 0 : '--',
+        method: ret.refund_method || '--',
+        by: ret.cashier_name || '--'
+      });
+      ['price', 'value', 'refund'].forEach(k => { row.getCell(k).numFmt = INR_EXCEL_FORMAT; });
+      applyRowStyle(row, returnRowCount % 2 === 0);
+      returnRowCount += 1;
+    });
+  });
+  if (returnRowCount === 0) applyRowStyle(returnSheet.addRow({ date: 'No returns yet' }), false);
+  autoFitColumns(returnSheet, 12, 40);
+
+  // -------------------------------------------------------------
+  // Held carts: one row per item still waiting in a held cart
+  // -------------------------------------------------------------
+  const heldSheet = workbook.addWorksheet('Held Carts', { views: [{ showGridLines: true }] });
+  heldSheet.columns = [
+    { header: 'Cart', key: 'cart', width: 24 },
+    { header: 'Held On', key: 'date', width: 20 },
+    { header: 'Held By', key: 'by', width: 18 },
+    { header: 'Barcode', key: 'barcode', width: 16 },
+    { header: 'Item', key: 'name', width: 34 },
+    { header: 'Quantity', key: 'quantity', width: 12 },
+    { header: 'Unit', key: 'unit', width: 10 }
+  ];
+  applyHeaderStyle(heldSheet.getRow(1), INDIGO_HEADER);
+  let heldRowCount = 0;
+  heldCarts.forEach((cart) => {
+    (Array.isArray(cart.items) && cart.items.length > 0 ? cart.items : [{}]).forEach((it) => {
+      const row = heldSheet.addRow({
+        cart: cart.name || 'Held cart',
+        date: cart.created_at ? formatDateTime(cart.created_at).full : '--',
+        by: cart.held_by || '--',
+        barcode: it.barcode || '--',
+        name: it.name || '--',
+        quantity: Number(it.quantity) || 0,
+        unit: it.unit || '--'
+      });
+      applyRowStyle(row, heldRowCount % 2 === 0);
+      heldRowCount += 1;
+    });
+  });
+  if (heldRowCount === 0) applyRowStyle(heldSheet.addRow({ cart: 'No held carts' }), false);
+  autoFitColumns(heldSheet, 12, 40);
 
   // -------------------------------------------------------------
   // SHEET 7: Categories & Subcategories

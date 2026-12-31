@@ -1,5 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
 import { readStoredSession, authStorage } from './services/authSession'
+import { setLoginNotice } from './services/loginNotice'
+
+// The "reset password" email opens the app with #...&type=recovery. Noted here, before the
+// Supabase library reads and removes it.
+export const openedFromPasswordLink = typeof window !== 'undefined' && /[#&]type=recovery(&|$)/.test(window.location?.hash || '');
+if (typeof window !== 'undefined' && /[#&]error_code=/.test(window.location?.hash || '')) {
+  setLoginNotice('That link has expired or was already used. Use "Forgot password?" to get a new one.');
+}
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY

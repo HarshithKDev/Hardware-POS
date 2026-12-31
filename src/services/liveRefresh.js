@@ -1,5 +1,5 @@
 import { supabase } from '../supabaseClient';
-import { POS_EVENT } from './posEvents';
+import { EXPENSES_CHANGED_EVENT, POS_EVENT } from './posEvents';
 import { readStoredSession } from './authSession';
 import { requestInventorySync } from './sync';
 import { checkLiveConnection, forgetLive, isLiveDown, setReconnectListener, trackLive } from './liveConnection';
@@ -25,7 +25,7 @@ const CATALOG_QUERY_KEYS = [
 ];
 const STOCK_FIGURES_KEY = 'dashboard-inventory-stats';
 
-export const EXPENSES_CHANGED_EVENT = 'pos_expenses_changed';
+export { EXPENSES_CHANGED_EVENT };
 export const SETTINGS_CHANGED_EVENT = 'pos_settings_changed';
 export const STAFF_CHANGED_EVENT = 'pos_staff_changed';
 /** Something may have been missed (phone was locked, internet was away): load again. */

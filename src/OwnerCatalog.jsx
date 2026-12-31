@@ -193,6 +193,7 @@ export default function OwnerCatalog() {
       // Track in Audit Logs
       try {
         await supabase.from('audit_logs').insert([{
+          shop_id: shopId,
           action_type: 'CREATE',
           barcode: savedItem.barcode,
           item_name: savedItem.name,

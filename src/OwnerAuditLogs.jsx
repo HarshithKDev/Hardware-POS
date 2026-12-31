@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { localToUtcIso, formatINR } from './utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
-import { debounce, formatDateTime, formatDayHeader, escapeIlike, useSessionState } from './utils';
+import { debounce, formatDateTime, formatDayHeader, ilikeAny, useSessionState } from './utils';
 import { useApp } from './AppContext';
 import { X, Calendar, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 import DayBar from './components/DayBar';
@@ -50,6 +50,7 @@ const ACTION_LABELS = {
   RESTORE: 'Restored',
   EXPENSE: 'Expenses',
   EXPENSE_DELETED: 'Expenses deleted',
+  EXPENSE_EDITED: 'Expenses edited',
   'CART CLEARED': 'Carts cleared without billing',
   PRINT: 'Labels printed',
   'DAY CLOSING': 'Day closing',
@@ -58,17 +59,18 @@ const ACTION_LABELS = {
   LOGOUT: 'Sign out',
   EXPORT: 'Data downloads',
   SYNC_FAILED: 'Failed syncs',
+  APP_ERROR: 'App problems',
 };
 const ACTION_TONE = {
   BILL: 'purple', SALE: 'purple', SHOWROOM: 'warning', 'STOCK IN': 'success', TRANSFER: 'accent',
   RETURN: 'error', VOID: 'error', SCRAP: 'warning', BOX_OPENED: 'accent', CREATE: 'accent',
-  UPDATE: 'warning', DELETE: 'error', RESTORE: 'success', EXPENSE: 'warning', EXPENSE_DELETED: 'error',
+  UPDATE: 'warning', DELETE: 'error', RESTORE: 'success', EXPENSE: 'warning', EXPENSE_DELETED: 'error', EXPENSE_EDITED: 'warning',
   'CART CLEARED': 'error', PRINT: 'neutral', 'DAY CLOSING': 'success', SETTINGS: 'accent',
-  LOGIN: 'neutral', LOGOUT: 'neutral', EXPORT: 'neutral', SYNC_FAILED: 'error',
+  LOGIN: 'neutral', LOGOUT: 'neutral', EXPORT: 'neutral', SYNC_FAILED: 'error', APP_ERROR: 'error',
 };
 
 /** Popup title for each action type. */
-const ACTION_TITLE = { SALE: 'Sale', BILL: 'Bill', SHOWROOM: 'Showroom dispatch', 'STOCK IN': 'Stock received', TRANSFER: 'Moved to store', RETURN: 'Return', VOID: 'Bill fully returned', SCRAP: 'Scrap', BOX_OPENED: 'Screw box opened', CREATE: 'Created', UPDATE: 'Updated', DELETE: 'Deleted', RESTORE: 'Restored', EXPENSE: 'Expense', EXPENSE_DELETED: 'Expense deleted', 'CART CLEARED': 'Cart cleared without billing', PRINT: 'Labels printed', 'DAY CLOSING': 'Day closing', SETTINGS: 'Settings changed', LOGIN: 'Signed in', LOGOUT: 'Signed out', EXPORT: 'Data download', SYNC_FAILED: 'Failed sync' };
+const ACTION_TITLE = { SALE: 'Sale', BILL: 'Bill', SHOWROOM: 'Showroom dispatch', 'STOCK IN': 'Stock received', TRANSFER: 'Moved to store', RETURN: 'Return', VOID: 'Bill fully returned', SCRAP: 'Scrap', BOX_OPENED: 'Screw box opened', CREATE: 'Created', UPDATE: 'Updated', DELETE: 'Deleted', RESTORE: 'Restored', EXPENSE: 'Expense', EXPENSE_DELETED: 'Expense deleted', EXPENSE_EDITED: 'Expense edited', APP_ERROR: 'App problem', 'CART CLEARED': 'Cart cleared without billing', PRINT: 'Labels printed', 'DAY CLOSING': 'Day closing', SETTINGS: 'Settings changed', LOGIN: 'Signed in', LOGOUT: 'Signed out', EXPORT: 'Data download', SYNC_FAILED: 'Failed sync' };
 
 /**
  * One short, readable line per log entry, plus the remaining details (shown when the row
@@ -290,9 +292,8 @@ export default function OwnerAuditLogs() {
       if (isSearching) {
         // GLOBAL SEARCH: Search all available data across all history
         const raw = debouncedSearch.trim();
-        const cleanQ = escapeIlike(raw);
         auditQuery = auditQuery
-          .or(`barcode.ilike.%${cleanQ}%,item_name.ilike.%${cleanQ}%,performed_by.ilike.%${cleanQ}%,action_type.ilike.%${cleanQ}%`)
+          .or(ilikeAny(['barcode', 'item_name', 'performed_by', 'action_type'], raw))
           .order('created_at', { ascending: sortOrder === 'oldest' })
           .range(searchPage * AUDIT_SEARCH_PER_PAGE, (searchPage + 1) * AUDIT_SEARCH_PER_PAGE - 1);
       } else {

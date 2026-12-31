@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
-import { supabase } from './supabaseClient';
+import { supabase, openedFromPasswordLink } from './supabaseClient';
+import { Modal } from './components/ui';
 import { PageLoader } from './SharedUI';
 import { MobileScannerModal, ProductInfoModal } from './AppModals';
 import { AlertDialog, ConfirmDialog } from './Dialog';
@@ -15,12 +16,14 @@ import { useLiveShopSettings } from './hooks/useLiveShopSettings';
 import { readStoredSession, isTemporaryAuthFailure } from './services/authSession';
 import { escapeIlike } from './utils';
 import { stripOwnerOnlyDataFromLocalInventory, getOfflineQueue } from './services/db';
-import { WifiOff, Moon, Sun, LogOut, Wifi, RefreshCw, CloudUpload } from 'lucide-react';
+import { WifiOff, Moon, Sun, LogOut, Wifi, RefreshCw, CloudUpload, TriangleAlert } from 'lucide-react';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const WorkerBilling = lazy(() => import('./WorkerBilling'));
 const OwnerDashboard = lazy(() => import('./OwnerDashboard'));
+const FailedSyncs = lazy(() => import('./OwnerFailedSyncsModal'));
+const ResetPassword = lazy(() => import('./ResetPassword'));
 const EntryFlow = lazy(() => import('./EntryFlow'));
 
 function App() {
@@ -42,6 +45,8 @@ function App() {
     return !localStorage.getItem('cached_shop_settings') || storedRole === 'owner';
   });
   const [isSetupNeeded, setIsSetupNeeded] = useState(false);
+  // Opened from the "reset password" email: ask for the new password before anything else
+  const [isResettingPassword, setIsResettingPassword] = useState(openedFromPasswordLink);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   useEffect(() => {
     const ask = () => setShowLogoutConfirm(true);
@@ -103,14 +108,24 @@ function App() {
 
   // Sales saved on this device and not yet sent (shown in the top bar)
   const [pendingCount, setPendingCount] = useState(0);
+  // ...and the ones the server refused: somebody has to look at them
+  const [failedSales, setFailedSales] = useState([]);
+  const [showFailedSales, setShowFailedSales] = useState(false);
+  const refreshQueueRef = useRef(() => {});
   useEffect(() => {
     if (!userRole) return undefined;
     let alive = true;
     const refresh = () => {
       getOfflineQueue()
-        .then(q => { if (alive) setPendingCount(q.filter(t => !t.status || t.status === 'pending' || t.status === 'submitting').length); })
+        .then(q => {
+          if (!alive) return;
+          setPendingCount(q.filter(t => !t.status || t.status === 'pending' || t.status === 'submitting').length);
+          const failed = q.filter(t => t.status === 'failed');
+          setFailedSales(prev => (prev.length === 0 && failed.length === 0 ? prev : failed));
+        })
         .catch(() => {});
     };
+    refreshQueueRef.current = refresh;
     refresh();
     const timer = setInterval(refresh, 10000);
     window.addEventListener('queue_sync_end', refresh);
@@ -602,6 +617,27 @@ function App() {
     );
   }
 
+  if (isResettingPassword) {
+    return (
+      <Suspense fallback={<div className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center bg-[var(--bg-tertiary)]"><PageLoader text="Loading…" /></div>}>
+        <ResetPassword
+          onDone={async (message) => {
+            expectedSignOutRef.current = true;
+            sessionStorage.removeItem('posUserRole');
+            localStorage.removeItem('posUserRole');
+            try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* signed out below anyway */ }
+            queryClient.clear();
+            setUserRole(null);
+            setCashierName('');
+            if (message) setLoginNotice(message);
+            navigate('/', { replace: true });
+            setIsResettingPassword(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   if (isSetupNeeded || !userRole) {
     return (
       <Suspense fallback={<div className="w-full min-h-[100vh] supports-[height:100dvh]:min-h-[100dvh] flex items-center justify-center bg-[var(--bg-tertiary)]"><PageLoader text="Loading…" /></div>}>
@@ -638,6 +674,30 @@ function App() {
           <span>Sending {syncCount} saved sale{syncCount !== 1 ? 's' : ''} to the server…</span>
         </div>
       )}
+      {failedSales.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowFailedSales(true)}
+          className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-center px-3 py-1.5 print:hidden bg-[var(--color-error-bg)] text-[var(--color-error)] border-0 cursor-pointer"
+        >
+          <TriangleAlert size={15} className="shrink-0" aria-hidden="true" />
+          <span>{failedSales.length} sale{failedSales.length !== 1 ? 's' : ''} made on this device could not be saved. <span className="underline">Review</span></span>
+        </button>
+      )}
+      <Modal
+        isOpen={showFailedSales}
+        onClose={() => setShowFailedSales(false)}
+        title="Sales not saved"
+        subtitle="These were made on this device. Press Retry after fixing the reason shown."
+        titleId="failed-sales-title"
+        size="xl"
+        zIndex={90}
+        bodyClassName="p-0"
+      >
+        <Suspense fallback={<div className="p-8"><PageLoader text="Loading…" /></div>}>
+          <FailedSyncs failedSyncs={failedSales} onChanged={() => refreshQueueRef.current()} />
+        </Suspense>
+      </Modal>
       {/* SHARED DIALOGS — rendered from context state */}
       <AlertDialog
         isOpen={alertConfig.isOpen}

@@ -35,6 +35,7 @@ const createChainableQuery = (data = [], error = null) => {
   query.eq = vi.fn().mockReturnValue(query);
   query.in = vi.fn().mockReturnValue(query);
   query.gt = vi.fn().mockReturnValue(query);
+  query.order = vi.fn().mockReturnValue(query);
   query.range = vi.fn().mockReturnValue(query);
   query.limit = vi.fn().mockReturnValue(query);
   return query;

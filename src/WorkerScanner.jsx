@@ -7,11 +7,29 @@ import { generateId, calculateMSP, formatINR } from './utils';
 import { playScanSuccessSound, playScanErrorSound } from './services/audio';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass } from './components/ui';
+import { useLatest } from './hooks/useLatest';
 
 import { Camera, Check, CircleX, ShoppingCart, Trash2 } from 'lucide-react';
+const SAME_CODE_AWAY_MS = 1200;
+
 export default function WorkerScanner({ cashierName }) {
   const { showAlert, userRole } = useApp();
-  const [cart, setCart] = useState([]);
+  // The list is kept on this device until it is sent, so leaving the page does not lose it
+  const listKey = `pos_floor_scan_${localStorage.getItem('shop_id') || 'default'}_${cashierName || ''}`;
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(listKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    try {
+      if (cart.length > 0) localStorage.setItem(listKey, JSON.stringify(cart));
+      else localStorage.removeItem(listKey);
+    } catch { /* storage full */ }
+  }, [cart, listKey]);
+  const cartRef = useLatest(cart);
+  const handleScanRef = useRef(null); // the camera keeps calling the newest version
   const [isScanning, setIsScanning] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const scannerRef = useRef(null);
@@ -58,10 +76,21 @@ export default function WorkerScanner({ cashierName }) {
         };
 
         let isProcessing = false;
+        let lastCode = '';
+        let lastSeenAt = 0;
         const onDecoded = async (decodedText) => {
+          // Holding the camera on one label adds it once: move away and back to add another
+          const now = Date.now();
+          const stillInView = decodedText === lastCode && now - lastSeenAt < SAME_CODE_AWAY_MS;
+          if (stillInView) {
+            lastSeenAt = now;
+            return;
+          }
           if (!isProcessing && active) {
             isProcessing = true;
-            await handleScan(decodedText);
+            lastCode = decodedText;
+            lastSeenAt = now;
+            await handleScanRef.current(decodedText);
             setTimeout(() => {
               isProcessing = false;
             }, 400);
@@ -158,10 +187,12 @@ export default function WorkerScanner({ cashierName }) {
         try {
           const { initDB } = await import('./services/db');
           const db = await initDB();
-          const allItems = await db.getAll('inventory');
+          const shopId = localStorage.getItem('shop_id');
+          const allItems = (await db.getAll('product_master')).filter(i => !shopId || !i.shop_id || i.shop_id === shopId);
           
           const cleanSearch = searchBarcode.replace(/^0+/, '');
-          item = allItems.find(i => i.barcode.replace(/^0+/, '') === cleanSearch);
+          item = allItems.find(i => String(i.barcode).replace(/^0+/, '') === cleanSearch) || null;
+          if (item) searchBarcode = item.barcode;
         } catch (dbErr) {
           console.error("Fallback search failed:", dbErr);
         }
@@ -176,11 +207,15 @@ export default function WorkerScanner({ cashierName }) {
       // Check Stock Limits
       let maxStock = 0;
       instanceBatchId = null;
+      // No batch on the label: the first batch that still has some left beside what is on the list
+      const inStock = (item.batches || []).filter(b => Number(b.stock_store || 0) > 0);
+      const onList = (b) => cartRef.current.filter(i => i.batch_id === b.batch_id).reduce((n, i) => n + (Number(i.quantity) || 0), 0);
+      const nextBatch = inStock.find(b => onList(b) + 1 <= Number(b.stock_store)) || inStock[0] || (item.batches || [])[0];
       if (item.is_cuttable) {
         if (scannedBatchNumber !== null && item.batches) {
           batch = item.batches.find(b => b.batch_number === scannedBatchNumber) || null;
         } else if (item.batches && item.batches.length > 0) {
-          batch = item.batches.find(b => Number(b.stock_store || 0) > 0) || item.batches[0];
+          batch = nextBatch;
         }
         if (batch) {
           maxStock = Number(batch.stock_store || 0);
@@ -201,9 +236,9 @@ export default function WorkerScanner({ cashierName }) {
           }
         } else {
           if (item.batches && item.batches.length > 0) {
-            batch = item.batches.find(b => Number(b.stock_store || 0) > 0) || item.batches[0];
+            batch = nextBatch;
             instanceBatchId = batch ? batch.batch_id : null;
-            maxStock = item.batches.reduce((acc, b) => acc + Number(b.stock_store || 0), 0);
+            maxStock = Number(batch?.stock_store || 0);
           } else {
             maxStock = Number(item.stock_store || 0);
           }
@@ -266,6 +301,8 @@ export default function WorkerScanner({ cashierName }) {
       showAlert("Error processing scan", "Couldn't add item");
     }
   };
+
+  useEffect(() => { handleScanRef.current = handleScan; });
 
   const updateQuantity = (id, val) => {
     let newQty = val === '' ? '' : Math.max(0, Number(val));
@@ -359,7 +396,7 @@ export default function WorkerScanner({ cashierName }) {
                   {item.instance_barcode && <span className="font-mono text-sm mt-1 text-[var(--color-accent)]">Piece #{item.instance_barcode}</span>}
                   <div className="flex gap-2 mt-2">
                     <span className="text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)] tabular-nums">
-                      MRP: ₹{formatINR(Number(item.price || 0), 2)}
+                      MRP: ₹{formatINR(Number(item.selling_price ?? item.price ?? 0), 2)}
                     </span>
                     <span tabIndex={-1} className="outline-none text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded-md group/msp cursor-help bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-medium)] tabular-nums">
                       MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline tabular-nums">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}</span></span>}

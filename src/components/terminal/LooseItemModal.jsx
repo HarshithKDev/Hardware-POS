@@ -1,5 +1,6 @@
 import { formatINR } from '../../utils';
 import { Modal, Button, Input } from '../ui';
+import { isLooseByWeight } from '../../services/looseItems';
 
 export default function LooseItemModal({
   isOpen,
@@ -12,20 +13,12 @@ export default function LooseItemModal({
 }) {
   if (!isOpen || !looseItemModal?.item) return null;
 
-  const item = looseItemModal.item;
-  const isLooseKg = Boolean(
-    item.is_loose_item && (
-      item.unit?.toUpperCase() === 'KG' ||
-      item.unit?.toUpperCase() === 'KGS' ||
-      item.unit?.toUpperCase() === 'GRAMS' ||
-      item.unit?.toUpperCase() === 'GRAM' ||
-      item.unit?.toUpperCase() === 'G' ||
-      item.unit?.toUpperCase() === 'GM'
-    )
-  );
-  const availableStore = Number(item.stock_store || 0);
-  const availableWhse = Number(item.stock_warehouse || 0);
-  const ratePerKg = Number(item.price || 0);
+  const { item, batch } = looseItemModal;
+  const stockSource = batch || item;
+  const isLooseKg = isLooseByWeight(item);
+  const availableStore = Number(stockSource.stock_store || 0) + (activeTab === 'checkout' && isWarehouseDisabled ? Number(stockSource.stock_warehouse || 0) : 0);
+  const availableWhse = Number(stockSource.stock_warehouse || 0);
+  const ratePerKg = Number(batch?.selling_price ?? item.price ?? 0);
   const isCheckout = activeTab === 'checkout';
 
   const title = activeTab === 'checkout' ? 'Loose Item Quantity' : activeTab === 'receive' ? 'Receive Stock' : 'Move to Store';
@@ -51,7 +44,7 @@ export default function LooseItemModal({
     >
       <div className="flex items-center justify-between gap-3 mb-3">
         <p className="text-base font-semibold text-[var(--text-primary)] break-words">{item.name}</p>
-        <span className="text-xs font-mono font-semibold text-[var(--color-accent)] shrink-0">#{item.barcode}</span>
+        <span className="text-xs font-mono font-semibold text-[var(--color-accent)] shrink-0">#{item.barcode}{batch?.batch_number ? `-${String(batch.batch_number).padStart(2, '0')}` : ''}</span>
       </div>
 
       {/* Stock info */}

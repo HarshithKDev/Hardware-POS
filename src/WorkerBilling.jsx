@@ -1,4 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react';
+import ErrorBoundary from './ErrorBoundary';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
@@ -156,6 +157,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
     <div style={{ fontFamily: "var(--font-family)" }} className={`h-full min-h-0 flex flex-col flex-1 ${hideNav ? '' : 'md:flex-row md:gap-4 has-staff-bottom-nav pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] md:pb-0'}`}>
       {!hideNav && <StaffSideNav tabs={menuTabs} activeTab={tabKey} onSelect={handleTabSwitch} />}
       <div className="flex flex-col h-full w-full min-w-0 min-h-0 flex-1">
+        <ErrorBoundary page={tabKey} resetKey={tabKey}>
         <Suspense fallback={<div className="w-full h-full flex-1 flex flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading…" /></div>}>
           {!canOpen ? (
             denied(DENIED_MESSAGES[tabKey] || 'Ask the shop owner if you need it.')
@@ -192,6 +194,7 @@ export default function WorkerBilling({ defaultTab = 'dashboard', hideNav = fals
             denied('Ask the shop owner if you need it.')
           )}
         </Suspense>
+        </ErrorBoundary>
       </div>
       {!hideNav && <StaffBottomNav tabs={tabs} activeTab={activeTab} onSelect={handleTabSwitch} />}
     </div>
