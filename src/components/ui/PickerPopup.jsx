@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import CloseButton from './CloseButton';
+import { useBackToClose } from '../../hooks/useBackToClose';
 
 const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), input:not([disabled])';
 const GAP = 4;
@@ -21,6 +22,7 @@ export default function PickerPopup({ anchorRef, onClose, title, align = 'left',
   const titleId = useId();
   const panelRef = useRef(null);
   const [place, setPlace] = useState(null);
+  useBackToClose(true, onClose);
 
   useLayoutEffect(() => {
     const update = () => {
@@ -102,7 +104,7 @@ export default function PickerPopup({ anchorRef, onClose, title, align = 'left',
         aria-labelledby={titleId}
         tabIndex={-1}
         className={`flex flex-col overflow-hidden outline-none bg-[var(--bg-secondary)] text-[var(--text-primary)] border border-[var(--border-medium)] shadow-2xl animate-scale-in ${isPhone ? 'w-full rounded-t-2xl' : 'absolute rounded-lg'}`}
-        style={{ ...panelStyle, visibility: place ? undefined : 'hidden', paddingBottom: sheet ? 'env(safe-area-inset-bottom)' : undefined }}
+        style={{ ...panelStyle, opacity: place ? undefined : 0, /* not visibility: a hidden box cannot take focus */ paddingBottom: sheet ? 'env(safe-area-inset-bottom)' : undefined }}
       >
         <div className={isPhone ? 'flex items-center justify-between gap-3 px-5 py-3 border-b border-[var(--border-light)] shrink-0' : 'sr-only'}>
           <h3 id={titleId} className="text-base font-semibold min-w-0 break-words">{title}</h3>

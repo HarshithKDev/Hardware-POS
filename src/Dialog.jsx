@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import Button from './components/ui/Button';
 import CloseButton from './components/ui/CloseButton';
+import { useBackToClose } from './hooks/useBackToClose';
 
 // ---------------------------------------------------------------
 // Shared Dialog components with proper accessibility:
@@ -78,6 +79,7 @@ function useFocusTrap(isOpen) {
  */
 export function DialogOverlay({ isOpen, onClose, children, labelId, maxWidth = '400px' }) {
   const containerRef = useFocusTrap(isOpen);
+  useBackToClose(isOpen, onClose);
 
   const handleEscape = useCallback(
     (e) => {

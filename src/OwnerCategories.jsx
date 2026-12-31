@@ -128,7 +128,7 @@ export default function OwnerCategories() {
 
   const handleAddSubcategory = (e) => {
     e.preventDefault();
-    if (!selectedCategory) return showAlert('Please select a parent category first.', 'Choose a category');
+    if (!selectedCategory) return showAlert('Please choose a category first.', 'Choose a category');
     if (!newSubcategory.trim()) return showAlert('Sub-category name cannot be empty.', 'Enter a sub-category name');
     addSubcategoryMutation.mutate({ name: newSubcategory.trim(), category_name: selectedCategory });
   };

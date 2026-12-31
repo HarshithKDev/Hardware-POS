@@ -150,8 +150,8 @@ describe('Billable Accounts Enhancements', () => {
     expect(searchInput).toBeDefined();
 
     // Initially, no items are shown until search is performed
-    expect(screen.getByText('Find a product to print labels for')).toBeDefined();
-    expect(screen.getByText('Select a Product')).toBeDefined();
+    expect(screen.getByText('Find an item to print labels for')).toBeDefined();
+    expect(screen.getByText('No item chosen yet')).toBeDefined();
 
     // Type in search query to show items
     fireEvent.change(searchInput, { target: { value: 'Brass' } });

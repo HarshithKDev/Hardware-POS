@@ -18,6 +18,7 @@ import { AlertTriangle, Calendar, ArrowUpRight, TrendingDown, TrendingUp, Rotate
 import { useSessionState } from './hooks/useSessionState';
 import PageTitleReset from './components/PageTitleReset';
 import { useDialogFocus } from './hooks/useDialogFocus';
+import { useBackToClose } from './hooks/useBackToClose';
 import { billPaymentSplit } from './services/dayClosing';
 import { fetchAllRows, chunk, mapWithLimit } from './services/fetchAll';
 import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButton, Select, MonthCalendar, PickerPopup } from './components/ui';
@@ -1020,6 +1021,7 @@ export default function OwnerStats({ isActive }) {
   const { sorted: sortedDeadStock, sort: deadSort, toggleSort: toggleDeadSort, setSort: setDeadSort } = useSort(invData?.deadStockItems, DEAD_STOCK_SORT);
   // Keyboard focus moves into the breakdown window and back to the card when it closes
   const statsModalRef = useDialogFocus(Boolean(activeModal));
+  useBackToClose(Boolean(activeModal), () => setActiveModal(null));
   // Low stock lists (store / warehouse): click-to-sort, also by how far below the minimum
   const isLowModal = activeModal === 'low-store' || activeModal === 'low-warehouse';
   const lowIsStore = activeModal !== 'low-warehouse';

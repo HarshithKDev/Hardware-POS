@@ -98,7 +98,7 @@ export function ProductInfoModal({ product, onClose }) {
   return (
     <Modal
       onClose={onClose}
-      title="Product Information"
+      title="Item Information"
       titleId="product-info-title"
       size="sm"
       zIndex={500}

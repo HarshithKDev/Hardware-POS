@@ -615,7 +615,7 @@ export default function BatchDetailsView({
   const updateProductNameMutation = useMutation({
     mutationFn: async (newName) => {
       const trimmed = (newName || '').trim();
-      if (!trimmed) throw new Error('Product name cannot be empty');
+      if (!trimmed) throw new Error('Item name cannot be empty');
 
       const currentShopId = shopId || localStorage.getItem('shop_id');
       let updateQuery = supabase
@@ -666,10 +666,10 @@ export default function BatchDetailsView({
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
       queryClient.invalidateQueries({ queryKey: ['product_master'] });
       setIsEditingName(false);
-      showAlert('Product name updated.', 'Success');
+      showAlert('Item name updated.', 'Success');
     },
     onError: (e) => {
-      showAlert('Failed to update product name: ' + e.message, "Couldn't update product name");
+      showAlert('Failed to update item name: ' + e.message, "Couldn't update item name");
     }
   });
 
@@ -822,7 +822,7 @@ export default function BatchDetailsView({
                     setNameEditValue(item.name || '');
                   }
                 }}
-                placeholder="Product Name"
+                placeholder="Item Name"
                 className="w-full sm:w-auto sm:flex-1 min-w-0 h-9 sm:h-8 px-3 text-sm sm:text-base font-bold rounded-lg bg-[var(--bg-input)] border border-[var(--color-accent)] text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)] shadow-sm"
                 autoFocus
               />
@@ -863,8 +863,8 @@ export default function BatchDetailsView({
                     setIsEditingName(true);
                   }}
                   className="max-md:hidden p-1.5 rounded-md border border-[var(--border-medium)] hover:border-[var(--color-accent)] text-[var(--text-secondary)] hover:text-[var(--color-accent)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
-                  title="Edit Product Name"
-                  aria-label="Edit product name"
+                  title="Edit Item Name"
+                  aria-label="Edit item name"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                 </button>
@@ -894,7 +894,7 @@ export default function BatchDetailsView({
               <textarea
                 value={descriptionEditValue}
                 onChange={e => setDescriptionEditValue(e.target.value)}
-                placeholder="Product description, notes, specifications…"
+                placeholder="Item description, notes, specifications…"
                 className="w-full text-xs p-2 rounded-lg bg-[var(--bg-input)] border border-[var(--color-accent)] text-[var(--text-primary)] focus:outline-none resize-y min-h-[58px]"
                 autoFocus
               />
@@ -952,7 +952,7 @@ export default function BatchDetailsView({
                   setIsEditingDescription(true);
                 }}
                 className="max-md:hidden mt-1.5 inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)] hover:text-[var(--color-accent)] cursor-pointer transition-colors"
-                title="Add product description"
+                title="Add item description"
               >
                 <Plus className="w-3 h-3" />
                 <span>Add Description</span>

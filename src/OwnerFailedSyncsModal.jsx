@@ -31,7 +31,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs, onChanged }) {
       else showAlert('The sale will be sent as soon as there is a connection.', 'Waiting to send');
     },
     onError: (error) => {
-      showAlert(`Failed to requeue transaction: ${error.message}`, "Couldn't retry transaction");
+      showAlert(`The sale could not be sent again: ${error.message}`, "Couldn't retry sale");
     }
   });
 
@@ -41,10 +41,10 @@ export default function OwnerFailedSyncsModal({ failedSyncs, onChanged }) {
     },
     onSuccess: () => {
       refresh();
-      showAlert('Transaction permanently discarded.', 'Discarded');
+      showAlert('The sale has been discarded.', 'Discarded');
     },
     onError: (error) => {
-      showAlert(`Failed to discard transaction: ${error.message}`, 'Discard Error');
+      showAlert(`The sale could not be discarded: ${error.message}`, "Couldn't discard sale");
     }
   });
 
@@ -53,9 +53,9 @@ export default function OwnerFailedSyncsModal({ failedSyncs, onChanged }) {
   };
 
   const handleDiscard = (id) => {
-    showConfirm('Delete this failed transaction? This cannot be undone.', () => {
+    showConfirm('Discard this sale? It will not be saved, and this cannot be undone.', () => {
       discardMutation.mutate(id);
-    }, 'Discard Transaction', 'Delete Permanently', 'Cancel', true);
+    }, 'Discard Sale', 'Discard Sale', 'Keep Sale', true);
   };
 
   const itemsLine = (tx) => `${tx.p_items?.length || 0} item${tx.p_items?.length === 1 ? '' : 's'} (${tx.p_items?.map(i => `${i.billable_quantity ?? i.actual_quantity ?? i.quantity ?? 1}x ${i.name || i.barcode}`).join(', ') || 'No item data'})`;

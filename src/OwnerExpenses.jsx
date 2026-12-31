@@ -711,7 +711,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                     onChange={(e) => setPaymentMode(e.target.value)}
                     className="w-full h-10 px-2 text-sm font-medium rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
                   >
-                    {PAYMENT_MODES.map(m => <option key={m} value={m}>{m}</option>)}
+                    {PAYMENT_MODES.map(m => <option key={m} value={m}>{m === 'CASH' ? 'Cash' : m}</option>)}
                   </Select>
                 </div>
               </div>

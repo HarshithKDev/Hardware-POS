@@ -1020,7 +1020,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       }
       if (error) {
         console.warn('Worker cart could not be opened:', error.message);
-        showAlertRef.current('This worker cart could not be opened. Check the internet connection and try again.', "Couldn't open cart");
+        showAlertRef.current('This staff cart could not be opened. Check the internet connection and try again.', "Couldn't open cart");
         return;
       }
       if (!lockSuccess) {
@@ -1137,7 +1137,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       if (error) throw error;
     } catch (e) {
       console.error('Worker cart could not be discarded:', e);
-      showAlertRef.current('The worker cart was not discarded. Check the internet connection and try again.', "Couldn't discard cart");
+      showAlertRef.current('The staff cart was not discarded. Check the internet connection and try again.', "Couldn't discard cart");
       return;
     }
     logClearedCart(`Worker cart${discarded?.worker_name ? ` of ${discarded.worker_name}` : ''} discarded`, cartSessions[pcId] || discarded?.items);
@@ -1150,7 +1150,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       switchCartTab('local');
     }
     if (showToast) {
-      showToast('Worker cart discarded');
+      showToast('Staff cart discarded');
     }
   }, [activeCartTab, shopSettings?.id, switchCartTab, showToast, pendingCarts, cartSessions, setCartSessions, logClearedCart]);
 
@@ -2587,7 +2587,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             onCustomPriceBlurGroup={handleCustomPriceBlurGroup}
             onRemoveItem={handleRemoveItem}
             onCancelHeldCart={() => handleCancelHeldCart(activeCartTab)}
-            onDiscardWorkerCart={() => showConfirm('Discard this worker cart?', () => handleDiscardPendingCart(activeCartTab), 'Discard Cart', 'Discard', 'Keep Cart', true)}
+            onDiscardWorkerCart={() => showConfirm('Discard this staff cart?', () => handleDiscardPendingCart(activeCartTab), 'Discard Cart', 'Discard', 'Keep Cart', true)}
             onBackToLocal={() => switchCartTab('local')}
           />
         </div>
@@ -2623,7 +2623,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             onCustomPriceBlur={applyCustomPriceBlur}
             onRemoveItem={handleRemoveItem}
             onCancelHeldCart={() => handleCancelHeldCart(activeCartTab)}
-            onDiscardWorkerCart={() => showConfirm('Discard this worker cart?', () => handleDiscardPendingCart(activeCartTab), 'Discard Cart', 'Discard', 'Keep Cart', true)}
+            onDiscardWorkerCart={() => showConfirm('Discard this staff cart?', () => handleDiscardPendingCart(activeCartTab), 'Discard Cart', 'Discard', 'Keep Cart', true)}
             onBackToLocal={() => switchCartTab('local')}
           />
         </div>
@@ -2647,7 +2647,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                 <button
                   type="button"
                   onClick={() => showConfirm(
-                    "Discard this worker cart?",
+                    "Discard this staff cart?",
                     () => handleDiscardPendingCart(activeCartTab),
                     'Discard Cart',
                     'Discard',

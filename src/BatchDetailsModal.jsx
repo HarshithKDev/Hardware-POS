@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import BatchDetailsView from './BatchDetailsView';
 import { ModalCloseButton } from './components/ui/Modal';
+import { useBackToClose } from './hooks/useBackToClose';
 
 /**
  * BatchDetailsModal
@@ -13,6 +14,7 @@ export default function BatchDetailsModal({
   item,
   viewType = 'warehouse'
 }) {
+  useBackToClose(Boolean(isOpen && item), onClose);
   if (!isOpen || !item) return null;
 
   return createPortal(

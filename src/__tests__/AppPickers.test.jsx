@@ -130,3 +130,37 @@ describe('the app calendar', () => {
     expect(document.activeElement).toBe(day('2026-02-28'));
   });
 });
+
+describe('a dropdown where new names can be added', () => {
+  const list = (props) => render(
+    <Select aria-label="Category" value="" onChange={() => {}} placeholder="Choose or add a category" {...props}>
+      <option value="Pipes">Pipes</option>
+      <option value="Paints">Paints</option>
+    </Select>
+  );
+  const type = (text) => {
+    fireEvent.click(screen.getByLabelText('Category'));
+    fireEvent.change(screen.getByPlaceholderText('Search or type a new name…'), { target: { value: text } });
+  };
+
+  it('shows the placeholder, and offers to create a name that is not in the list', () => {
+    const onCreate = vi.fn();
+    list({ onCreate });
+    expect(screen.getByLabelText('Category').textContent).toBe('Choose or add a category');
+    type(' Tiles ');
+    fireEvent.click(screen.getByRole('option', { name: /Create "Tiles"/ }));
+    expect(onCreate).toHaveBeenCalledWith('Tiles');
+    expect(isOpen()).toBe(false);
+  });
+
+  it('does not offer to create a name that already exists', () => {
+    list({ onCreate: vi.fn() });
+    type('pipes');
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Pipes']);
+  });
+
+  it('shows a name just added before the list has it', () => {
+    list({ onCreate: vi.fn(), value: 'Tiles' });
+    expect(screen.getByLabelText('Category').textContent).toBe('Tiles');
+  });
+});

@@ -32,8 +32,8 @@ const CartMobileView = React.memo(function CartMobileView({
           <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3 bg-[var(--color-error-bg)] text-[var(--color-error)]">
             <Trash2 className="w-6 h-6" aria-hidden="true" />
           </div>
-          <p className="text-base font-bold mb-1 text-[var(--text-primary)]">{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
-          <p className="text-xs mb-4 text-[var(--text-tertiary)]">{isWorkerCart ? 'All items have been removed from this worker cart.' : 'All items have been removed from this held cart.'}</p>
+          <p className="text-base font-bold mb-1 text-[var(--text-primary)]">{isWorkerCart ? 'This Staff Cart is Empty' : 'This Held Cart is Empty'}</p>
+          <p className="text-xs mb-4 text-[var(--text-tertiary)]">{isWorkerCart ? 'All items have been removed from this staff cart.' : 'All items have been removed from this held cart.'}</p>
           <div className="flex flex-col w-full gap-2">
             <button
               type="button"
@@ -41,7 +41,7 @@ const CartMobileView = React.memo(function CartMobileView({
               className={buttonClass({ variant: 'danger', size: 'lg', fullWidth: true })}
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
-              {isWorkerCart ? 'Discard Worker Cart' : 'Cancel & Delete Held Cart'}
+              {isWorkerCart ? 'Discard Staff Cart' : 'Cancel & Delete Held Cart'}
             </button>
             <button
               type="button"
@@ -337,7 +337,7 @@ const CartMobileView = React.memo(function CartMobileView({
                   />
                 </span>
                 {safeQty !== billableQty && (
-                  <span className="text-sm text-[var(--text-secondary)] leading-none">Billed: {billableQty} {item.unit}</span>
+                  <span className="text-sm text-[var(--text-secondary)] leading-none">Billed: {billableQty} {unitText(item.unit)}</span>
                 )}
               </div>
             )}

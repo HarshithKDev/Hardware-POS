@@ -47,7 +47,7 @@ export default function ScrewsModal({
       onSubmit={handleSubmit}
       onClose={onClose}
       title={isUpdate ? 'Update Screws Total' : 'Include Screws'}
-      subtitle={isFree ? 'Untracked item · Given free (₹0 on the bill)' : 'Untracked item · Fixed total (never discounted)'}
+      subtitle={isFree ? 'Not counted in stock · Given free (₹0 on the bill)' : 'Not counted in stock · Fixed total (never discounted)'}
       titleId="screws-modal-title"
       size="sm"
       zIndex={150}

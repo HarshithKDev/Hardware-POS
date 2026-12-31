@@ -539,19 +539,19 @@ export default function OwnerAuditLogs() {
         <div className="max-md:hidden w-full p-4 md:p-6 rounded-lg shadow-sm flex flex-col gap-6 animate-scale-in mb-6 bg-[var(--bg-secondary)] border border-[var(--border-medium)]">
           <div className="flex flex-col md:flex-row gap-6">
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Action Type</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Action</label>
               <div>
-                <Select value={activeFilter} aria-label="Action type" onChange={e => setActiveFilter(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
-                  {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All Actions' : (ACTION_LABELS[f] || f)}</option>)}
+                <Select value={activeFilter} aria-label="Action" onChange={e => setActiveFilter(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
+                  {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All actions' : (ACTION_LABELS[f] || f)}</option>)}
                 </Select>
               </div>
             </div>
             
             <div className="flex-1">
-              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Performed By</label>
+              <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Done by</label>
               <div>
-                <Select value={selectedUser} aria-label="User" onChange={e => setSelectedUser(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
-                  <option value="ALL">All Users</option>
+                <Select value={selectedUser} aria-label="Done by" onChange={e => setSelectedUser(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
+                  <option value="ALL">Everyone</option>
                   {uniqueUsers.map(u => <option key={u} value={u} className="capitalize">{u}</option>)}
                 </Select>
               </div>
@@ -561,8 +561,8 @@ export default function OwnerAuditLogs() {
               <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]">Sort Order</label>
               <div>
                 <Select value={sortOrder} aria-label="Sort order" onChange={e => setSortOrder(e.target.value)} className="w-full py-2.5 pl-3 pr-8 text-sm focus:outline-none rounded-md cursor-pointer leading-normal" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}>
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
                 </Select>
               </div>
             </div>
@@ -621,7 +621,7 @@ export default function OwnerAuditLogs() {
                         <span className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider rounded-md text-right" style={{ backgroundColor: styles.bg, color: styles.text }}>
                           {String(log.action_type || '').replace(/_/g, ' ')}
                         </span>
-                        <div className="text-2xs uppercase text-[var(--text-tertiary)] font-semibold mt-1">
+                        <div className="text-xs text-[var(--text-tertiary)] mt-1">
                           By {log.performed_by}
                         </div>
                       </div>

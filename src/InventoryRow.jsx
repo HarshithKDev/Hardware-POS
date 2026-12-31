@@ -558,7 +558,7 @@ export default function InventoryRow({
                 <div className="text-base font-bold tabular-nums leading-none" style={{ color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
                   {!isWarehouseDisabled && <span className="text-xs font-normal text-[var(--text-secondary)] mr-1">Store:</span>}
                   {totalStore}
-                  <span className="text-2xs font-normal text-[var(--text-secondary)] uppercase ml-0.5">
+                  <span className="text-2xs font-normal text-[var(--text-secondary)] ml-1">
                     {displayUnit}
                   </span>
                 </div>

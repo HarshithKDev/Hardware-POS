@@ -49,7 +49,7 @@ export default function OpenBoxBatchModal({ item, isWarehouseDisabled = false, i
       )}
     >
       {batches.length === 0 ? (
-        <p className="text-sm text-[var(--text-secondary)]">This product has no batches. Ask the owner to add a batch.</p>
+        <p className="text-sm text-[var(--text-secondary)]">This item has no batches. Ask the owner to add a batch.</p>
       ) : (
         <div role="radiogroup" aria-label="Batch to open a box from" className="flex flex-col gap-2">
           {batches.map(({ batch, store, warehouse, openable }) => {
