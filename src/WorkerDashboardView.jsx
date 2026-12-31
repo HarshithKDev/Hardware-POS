@@ -7,7 +7,7 @@ import { useApp } from './AppContext';
 import { PageLoader, EmptyState, LoadFailed } from './SharedUI';
 import { TableVirtuoso, Virtuoso } from 'react-virtuoso';
 import { usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuery';
-import { escapeIlike, debounce, useSessionState, formatINR } from './utils';
+import { ilikeAny, debounce, useSessionState, formatINR } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE, STALE_TIME_5MIN } from './constants';
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
@@ -447,8 +447,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         if (shopId) query = query.eq('shop_id', shopId);
 
         if (debouncedSearch.trim() !== '') {
-          const safe = escapeIlike(debouncedSearch.trim());
-          query = query.or(`name.ilike.%${safe}%,barcode.ilike.%${safe}%`);
+          query = query.or(ilikeAny(['name', 'barcode'], debouncedSearch.trim()));
         }
         if (selectedCategory && selectedCategory !== 'ALL') {
           query = query.eq('category', selectedCategory);

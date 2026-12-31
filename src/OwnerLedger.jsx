@@ -8,7 +8,7 @@ import { returnItemsAtomic } from './services/posRpc';
 import { EmptyState, LoadFailed } from './SharedUI';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
-import { formatDateTime, escapeIlike, formatDayHeader, useSessionState } from './utils';
+import { formatDateTime, escapeIlike, ilikeAny, formatDayHeader, useSessionState } from './utils';
 import { SALES_PER_PAGE } from './constants';
 import { Search, Undo2, X, Phone, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import BillDetailsView from './BillDetailsView';
@@ -287,16 +287,15 @@ export default function OwnerLedger({ isActive }) {
 
       if (isSearching) {
         // GLOBAL SEARCH: Search all available data across all time
-        const raw = searchQuery.trim().replace(/^#/, '').replace(/[,()]/g, '');
+        const typed = searchQuery.trim().replace(/^#/, '');
+        const raw = typed.replace(/[,()]/g, '');
         if (raw) {
-          const cleanQ = escapeIlike(raw);
           // A receipt printed offline ("OFFL-7F3A2B") finds the bill it became
           const offlineRef = clientRefSearchEnabled ? offlineReceiptRef(raw) : null;
           // Bill ids are UUIDs: they are matched by range, never with ilike (that fails the whole search)
           const idFilter = billIdFilter(raw);
           query = query.or([
-            `customer_phone.ilike.%${cleanQ}%`,
-            `customer_name.ilike.%${cleanQ}%`,
+            ilikeAny(['customer_phone', 'customer_name'], typed),
             idFilter,
             billNoSearchEnabled && /^\d{1,12}$/.test(raw) ? `bill_no.eq.${raw}` : null,
             offlineRef ? `client_ref.ilike.${offlineRef}%` : null,

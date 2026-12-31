@@ -3,7 +3,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { getInventoryItemByBarcode } from './services/db';
 import { supabase } from './supabaseClient';
 import { useApp } from './AppContext';
-import { calculateMSP, formatINR } from './utils';
+import { calculateMSP, formatINR, ilikeAny, orValue } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
 import { AlertTriangle, Camera, RefreshCw, Eye, Search } from 'lucide-react';
 import { buttonClass } from './components/ui';
@@ -199,7 +199,7 @@ export default function WorkerPriceCheck() {
         let fallbackQuery = supabase
           .from('product_master_public')
           .select('*, inventory_batches_public(*)')
-          .or(`barcode.eq.${rawBarcode},name.ilike.%${rawBarcode}%`)
+          .or(`barcode.eq.${orValue(rawBarcode)},${ilikeAny(['name'], rawBarcode)}`)
           .eq('is_active', true);
         if (shopId) {
           fallbackQuery = fallbackQuery.eq('shop_id', shopId);

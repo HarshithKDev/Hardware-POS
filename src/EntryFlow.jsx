@@ -4,7 +4,7 @@ import { Spinner, EyeIcon, EyeSlashIcon } from './SharedUI';
 import { ArrowLeft } from 'lucide-react';
 import { getWorkerEmail, getLegacyWorkerEmail } from './constants';
 import { buttonClass, CloseButton } from './components/ui';
-import { generateId } from './utils';
+import { generateId, escapeIlike } from './utils';
 import { readLoginNotice, clearLoginNotice } from './services/loginNotice';
 import { setAuthPersistence } from './services/authSession';
 
@@ -26,7 +26,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
   const [setupPassword, setSetupPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSettingUp, setIsSettingUp] = useState(false);
-  const [isExistingLogin, setIsExistingLogin] = useState(() => Boolean(localStorage.getItem('owner_email')));
+  const [isExistingLogin, setIsExistingLogin] = useState(() => Boolean(localStorage.getItem('owner_email') || readLoginNotice()));
   const [shopAddress, setShopAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [upiId, setUpiId] = useState('');
@@ -43,11 +43,15 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
       const fetchWorkers = async () => {
         setLoadingWorkers(true);
         try {
-          const { data } = await supabase
-            .from('workers')
-            .select('name')
-            .eq('shop_id', shopSettings.id)
-            .order('name');
+          let { data, error: namesError } = await supabase.rpc('pos_staff_login_names', { p_shop_id: shopSettings.id });
+          if (namesError) {
+            // Before the database script is run the names are read from the staff list
+            ({ data } = await supabase
+              .from('workers')
+              .select('name')
+              .eq('shop_id', shopSettings.id)
+              .order('name'));
+          }
           if (data && data.length > 0) {
             setWorkersList(data);
             setOperatorId(prev => prev || data[0].name);
@@ -61,6 +65,50 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
       fetchWorkers();
     }
   }, [step, role, shopSettings]);
+
+  // Once there is a shop, the database refuses new ones: offer only the login
+  const [registrationClosed, setRegistrationClosed] = useState(false);
+  useEffect(() => {
+    if (!isSetupNeeded) return undefined;
+    let alive = true;
+    (async () => {
+      try {
+        const { data } = await supabase.rpc('pos_registration_open');
+        if (alive && data === false) {
+          setRegistrationClosed(true);
+          setIsExistingLogin(true);
+        }
+      } catch { /* offline, or the database script has not been run: both stay available */ }
+    })();
+    return () => { alive = false; };
+  }, [isSetupNeeded]);
+
+  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [resetSent, setResetSent] = useState('');
+  const handleForgotPassword = async () => {
+    const email = String(shopSettings?.admin_email || ownerEmail || '').trim();
+    setResetSent('');
+    if (!email.includes('@')) return setError('Type the owner email first, then press "Forgot password?".');
+    setError('');
+    setIsSendingReset(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` });
+      if (resetError) throw resetError;
+      setResetSent('If this is the owner email, a link to set a new password is on its way. Check the inbox and the spam folder.');
+    } catch (err) {
+      setError(`The email could not be sent: ${err.message}`);
+    } finally {
+      setIsSendingReset(false);
+    }
+  };
+  const forgotPassword = (
+    <div className="text-center">
+      {resetSent && <p role="status" className="text-sm mb-2 text-[var(--color-success)]">{resetSent}</p>}
+      <button type="button" onClick={handleForgotPassword} disabled={isSendingReset} className="tap-area relative text-sm font-semibold hover:underline focus:outline-none text-[var(--color-accent)]">
+        {isSendingReset ? 'Sending…' : 'Forgot password?'}
+      </button>
+    </div>
+  );
 
   const handleLogoSelect = (e) => {
     const file = e.target.files[0];
@@ -271,7 +319,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
         let workerQuery = supabase
           .from('workers')
           .select('name')
-          .ilike('name', targetId);
+          .ilike('name', escapeIlike(targetId));
         if (shopSettings?.id) {
           workerQuery = workerQuery.eq('shop_id', shopSettings.id);
         }
@@ -309,6 +357,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
           <div className="w-full max-w-sm p-6 md:p-8 rounded-lg border border-[var(--border-light)] shadow-2xl bg-[var(--bg-secondary)]">
             <h2 className="text-2xl font-semibold mb-1 text-[var(--text-primary)]">Owner Login</h2>
             <p className="mb-5 text-sm text-[var(--text-secondary)]">Log in to access your registered shop.</p>
+            {notice && <p role="status" className="mb-4 rounded-md px-3 py-2.5 text-sm bg-[var(--color-warning-bg)] text-[var(--text-primary)]">{notice}</p>}
             <form onSubmit={handleOwnerLogin} className="space-y-4">
               <div>
                 <label className={labelClass} style={labelStyle}>Email</label>
@@ -327,11 +376,14 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               <button type="submit" disabled={isSettingUp} className={buttonClass({ variant: 'primary', size: 'lg', className: 'w-full' })}>
                 {isSettingUp ? <Spinner className="w-5 h-5 text-white" /> : 'Log In'}
               </button>
+              {forgotPassword}
+              {!registrationClosed && (
               <div className="text-center pt-2">
                 <button type="button" onClick={() => { setIsExistingLogin(false); setError(''); }} className="text-sm font-semibold hover:underline focus:outline-none text-[var(--color-accent)]">
                   Don't have a shop? Register instead
                 </button>
               </div>
+              )}
             </form>
           </div>
         </div>
@@ -496,7 +548,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               }}
               className="mt-3 short:mt-1 min-h-11 text-xs text-center mx-auto hover:underline opacity-70 transition-opacity hover:opacity-100 w-full text-[var(--text-secondary)]"
             >
-              Not your shop? Change or Register
+              Not your shop? Change it
             </button>
           </div>
         )}
@@ -504,7 +556,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
         {step === 2 && (
           <div>
             <button
-              onClick={() => { setStep(1); setError(''); setPassword(''); setOperatorId(''); }}
+              onClick={() => { setStep(1); setError(''); setResetSent(''); setPassword(''); setOperatorId(''); }}
               className={buttonClass({ variant: 'ghost', size: 'sm', className: '-ml-3 mb-4' })}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -590,6 +642,7 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
               >
                 {isAuthenticating ? <Spinner className="w-5 h-5 text-white" /> : 'Login'}
               </button>
+              {role === 'owner' && forgotPassword}
             </form>
           </div>
         )}

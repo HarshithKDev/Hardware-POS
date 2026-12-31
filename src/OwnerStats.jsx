@@ -24,7 +24,7 @@ import { buttonClass, useSort, SortTh, SortControl, FilterToggle, ModalCloseButt
 import { isMissingFunctionError } from './services/posRpc';
 import { readStockFigures } from './services/stockFigures';
 import {
-  billPoints, lineFigures, isScrewItem, resolveSelection, previousDay, compareWithPreviousDay, hourlyBuckets, dailyBuckets, compactINR,
+  billPoints, returnPoints, lineFigures, isScrewItem, resolveSelection, previousDay, compareWithPreviousDay, hourlyBuckets, dailyBuckets, compactINR,
 } from './services/salesAnalytics';
 
 const PROFIT_SORT = {
@@ -332,13 +332,18 @@ function SalesTrendChart({ buckets, isLoading, metric, setMetric, view, setView,
           return (
             <div key={point.key} tabIndex={0} aria-label={`${point.fullLabel || point.label}: ${point.future ? 'not yet' : money(point.value)}`} className="flex-1 min-w-0 flex flex-col items-center gap-2 h-full justify-end group cursor-crosshair relative outline-none">
               <div
-                className={`w-full relative rounded-t-md transition-all duration-300 group-hover:opacity-100 group-focus:opacity-100 ${!isAnimated ? 'ease-in' : 'ease-out'} ${hasHighlight && !point.highlight ? 'opacity-45' : 'opacity-85'}`}
+                className={`w-full relative rounded-t-md transition-all duration-300 ${!isAnimated ? 'ease-in' : 'ease-out'}`}
                 style={{
                   height: isAnimated ? `${heightPct}%` : '0%',
                   minHeight: (isAnimated && point.value !== 0) ? '4px' : '0px',
-                  backgroundColor: negative ? 'var(--color-error)' : (metric === 'profit' ? 'var(--color-success)' : 'var(--color-accent-solid)'),
                 }}
               >
+                {/* The colour is its own layer: other days are lighter, their amounts stay readable */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 rounded-t-md transition-opacity group-hover:opacity-100 group-focus:opacity-100 ${hasHighlight && !point.highlight ? 'opacity-45' : 'opacity-85'}`}
+                  style={{ backgroundColor: negative ? 'var(--color-error)' : (metric === 'profit' ? 'var(--color-success)' : 'var(--color-accent-solid)') }}
+                />
                 {showBarLabels && point.value !== 0 && (labelFit !== 'tallest' || point.key === tallestKey) && (
                   <span className={`${labelsOnWideOnly ? 'hidden xl:block' : ''} absolute -top-5 left-1/2 -translate-x-1/2 text-xs font-semibold tabular-nums whitespace-nowrap pointer-events-none transition-opacity group-hover:opacity-0 group-focus:opacity-0 ${isAnimated ? 'opacity-100' : 'opacity-0'}`} style={{ color: negative ? 'var(--color-error)' : 'var(--text-secondary)' }}>
                     {negative ? '−' : ''}{compactINR(Math.abs(point.value))}
@@ -906,6 +911,16 @@ async function loadSalesData(shopId, startIso, endIso) {
   return { bills: bills || [], items };
 }
 
+// Returns since a day, with what each took off its bill. Empty until the database script that
+// records it (20261231_final_fixes.sql) has been run: returns then count on the day of the sale.
+async function loadReturnAdjustments(startIso) {
+  const { data, error } = await fetchAllRows(() => supabase
+    .rpc('pos_return_adjustments', { p_since: localToUtcIso(`${startIso}T00:00:00`) }));
+  if (!error) return data || [];
+  if (isMissingFunctionError(error, 'pos_return_adjustments')) return [];
+  throw new Error(`Returns could not be loaded: ${error.message}`);
+}
+
 // ---------------------------------------------------------------
 // Main OwnerStats component
 // ---------------------------------------------------------------
@@ -946,8 +961,11 @@ export default function OwnerStats({ isActive }) {
     // The day before is needed for the "up / down from yesterday" line (on a Monday it is not in the week)
     const dayBefore = sel.kind === 'day' ? previousDay(sel.day) : null;
     const loadStart = dayBefore && dayBefore < sel.loadStart ? dayBefore : sel.loadStart;
-    const { bills: billsData, items: rawItemsData } = await loadSalesData(shopId, loadStart, sel.loadEnd);
-    const points = billPoints(billsData, rawItemsData);
+    const [{ bills: billsData, items: rawItemsData }, returnRows] = await Promise.all([
+      loadSalesData(shopId, loadStart, sel.loadEnd),
+      loadReturnAdjustments(loadStart),
+    ]);
+    const points = [...billPoints(billsData, rawItemsData), ...returnPoints(returnRows)];
 
     // Bills of the chosen period (the loaded window can be wider: the whole week of the day)
     const tfStartMs = new Date(`${sel.start}T00:00:00`).getTime();
@@ -957,7 +975,7 @@ export default function OwnerStats({ isActive }) {
       return t >= tfStartMs && t <= tfEndMs;
     });
     const tfBillIds = new Set(tfBills.map(b => b.id));
-    const tfPoints = points.filter(p => tfBillIds.has(p.id));
+    const tfPoints = points.filter(p => p.t >= tfStartMs && p.t <= tfEndMs);
 
     // Money received by payment mode (same split as the day closing report)
     let tfCashCents = 0, tfUpiCents = 0;
@@ -965,6 +983,11 @@ export default function OwnerStats({ isActive }) {
       const { cash, upi } = billPaymentSplit(bill);
       tfCashCents += Math.round(cash * 100);
       tfUpiCents += Math.round(upi * 100);
+    });
+    const tfReturns = tfPoints.filter(p => p.isReturn);
+    tfReturns.forEach(p => {
+      tfCashCents += Math.round(p.cash * 100);
+      tfUpiCents += Math.round(p.upi * 100);
     });
 
     // Revenue = what customers paid, screws left out (same per-bill figures as the chart)
@@ -989,6 +1012,8 @@ export default function OwnerStats({ isActive }) {
       row.lineRev += lineRev;
       row.lineProfit += lineProfit;
     });
+
+    tfReturns.forEach(p => { tCostCents += Math.round((p.rev - p.profit) * 100); });
 
     const tfSalesDetails = Object.values(salesMap).sort((a, b) => b.lineProfit - a.lineProfit);
     const topProducts = tfSalesDetails.slice(0, 10).map(r => ({ name: r.name, profit: r.lineProfit, qty: r.qty, unit: r.unit }));
@@ -1341,7 +1366,7 @@ export default function OwnerStats({ isActive }) {
 
       {/* ROW 1: how the day is going, biggest first, then how the money came in */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4 mb-3 lg:mb-4 shrink-0">
-        <StatCard hero title="Revenue" value={`₹${formatINR(tfTrueRevenue, 2)}`}>
+        <StatCard hero title="Revenue" value={signedINR(tfTrueRevenue)}>
           <DayChange figure={comparison?.rev} isToday={comparison?.isToday} />
           {tfScrews > 0 && (
             <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)] tabular-nums" title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
@@ -1466,7 +1491,7 @@ export default function OwnerStats({ isActive }) {
                     </div>
                     <div className="px-1 sm:px-2 border-r border-r-[var(--border-medium)]">
                       <p className="text-2xs sm:text-xs font-bold uppercase mb-0.5 sm:mb-1 truncate text-[var(--text-secondary)]">Total Sold</p>
-                      <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">₹{formatINR(tfTrueRevenue, 2)}</p>
+                      <p className="text-sm sm:text-xl font-medium tabular-nums text-[var(--text-primary)]">{signedINR(tfTrueRevenue)}</p>
                     </div>
                     <div className="pl-1 sm:pl-2">
                       <p className="text-2xs sm:text-xs font-semibold uppercase mb-0.5 sm:mb-1 truncate" style={{ color: profitColor(tfGrossProfit) }}>Gross Profit</p>

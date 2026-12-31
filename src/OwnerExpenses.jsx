@@ -4,7 +4,7 @@ import { fetchAllRows } from './services/fetchAll';
 import { useApp } from './AppContext';
 import { EXPENSES_CHANGED_EVENT, STAFF_CHANGED_EVENT } from './services/liveRefresh';
 import { generateId, formatDateTime, formatINR } from './utils';
-import { Receipt, Plus, CheckCircle, Trash2 } from 'lucide-react';
+import { Receipt, Plus, CheckCircle, Trash2, Pencil } from 'lucide-react';
 import { PaymentBadge, Modal, Button, buttonClass, useSort, SortTh, SortControl, TableSkeleton, DateField } from './components/ui';
 
 const EXPENSE_SORT = {
@@ -46,11 +46,13 @@ const inPeriod = (createdAt, period, pickedDate) => {
 };
 import PageTitleReset from './components/PageTitleReset';
 import { LoadFailed } from './SharedUI';
+import {
+  describeExpense, insertExpenseRemote, logExpense, readPendingExpenses as readPending,
+  uploadPendingExpenses, writePendingExpenses as writePending,
+} from './services/expenses';
 import { useLatest } from './hooks/useLatest';
 
 const getLocalStorageKey = (shopId) => `hardware_pos_expenses_${shopId || 'default'}`;
-// Expenses that could not be saved to the database yet (uploaded automatically later)
-const getPendingKey = (shopId) => `hardware_pos_expenses_pending_${shopId || 'default'}`;
 
 const EXPENSE_CATEGORIES = [
   'Staff Advance', 'Salary', 'Tea / Food', 'Transport / Delivery', 'Electricity',
@@ -58,28 +60,13 @@ const EXPENSE_CATEGORIES = [
 ];
 const PAYMENT_MODES = ['CASH', 'UPI'];
 
-const readPending = (shopId) => {
-  try { return JSON.parse(localStorage.getItem(getPendingKey(shopId)) || '[]') || []; } catch { return []; }
+// A chosen day keeps the current time, so the list stays in the order things were entered
+const dateOn = (day) => {
+  const now = new Date();
+  if (!day || day === dayKey(now)) return now;
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds());
 };
-const writePending = (shopId, list) => {
-  try {
-    if (list.length === 0) localStorage.removeItem(getPendingKey(shopId));
-    else localStorage.setItem(getPendingKey(shopId), JSON.stringify(list));
-  } catch { /* storage full */ }
-};
-
-// Insert with shop_id; if the column doesn't exist yet (migration not run), retry without it.
-async function insertExpenseRemote(expense) {
-  const { _pending, ...row } = expense;
-  let { error } = await supabase.from('expenses').insert([row]);
-  if (error && (error.code === '42703' || error.code === 'PGRST204' || /shop_id/.test(error.message || ''))) {
-    const { shop_id: _s, ...withoutShop } = row;
-    ({ error } = await supabase.from('expenses').insert([withoutShop]));
-  }
-  // Already saved by an earlier attempt whose response was lost -> treat as success
-  if (error && error.code === '23505') return null;
-  return error;
-}
 export default function OwnerExpenses({ isOwner = false, cashierName: propCashierName }) {
   const { cashierName: appCashierName, userRole, showAlert, showConfirm, shopSettings } = useApp();
   const currentCashier = propCashierName || appCashierName || (userRole === 'owner' ? 'Owner' : 'Staff');
@@ -103,12 +90,36 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
   const [reason, setReason] = useState('');
   const [category, setCategory] = useState('');
   const [paymentMode, setPaymentMode] = useState('CASH');
+  const [expenseDay, setExpenseDay] = useState(() => daysAgoKey(0));
+  const [editing, setEditing] = useState(null); // the expense being corrected (owner only)
   const canDelete = isOwner || userRole === 'owner';
-  const handleResetExpenses = () => {
-    setIsModalOpen(false);
+
+  const clearForm = () => {
+    setEditing(null);
     setAmount('');
     setReason('');
+    setCategory('');
+    setPaymentMode('CASH');
     setSelectedWorkerId('');
+    setExpenseDay(daysAgoKey(0));
+  };
+  const openNewExpense = () => {
+    clearForm();
+    setIsModalOpen(true);
+  };
+  const openEditExpense = (exp) => {
+    setEditing(exp);
+    setAmount(String(exp.amount ?? ''));
+    setReason(exp.reason || '');
+    setCategory(exp.category || '');
+    setPaymentMode(exp.payment_mode || 'CASH');
+    setSelectedWorkerId(exp.worker_id || '');
+    setExpenseDay(dayKey(exp.created_at));
+    setIsModalOpen(true);
+  };
+  const handleResetExpenses = () => {
+    setIsModalOpen(false);
+    clearForm();
     setPeriod('all');
     setPickedDate('');
     fetchExpenses();
@@ -148,19 +159,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
     let dbSuccess = false;
 
     // Upload anything saved on this device while the database was unreachable
-    const pendingBefore = readPending(shopId);
-    if (pendingBefore.length > 0) {
-      const stillPending = [];
-      for (const exp of pendingBefore) {
-        try {
-          const err = await insertExpenseRemote(exp);
-          if (err) stillPending.push(exp);
-        } catch {
-          stillPending.push(exp);
-        }
-      }
-      writePending(shopId, stillPending);
-    }
+    await uploadPendingExpenses(shopId);
 
     try {
       // All expenses (paged: the database returns at most 1,000 rows per request)
@@ -259,12 +258,54 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       if (found) {
         finalWorkerName = found.name;
         finalWorkerId = found.id;
+      } else if (editing && editing.worker_id === selectedWorkerId) {
+        // Paid to someone who has since left: keep their name on it
+        finalWorkerName = editing.worker_name;
+        finalWorkerId = editing.worker_id;
       }
+    }
+
+    if (expenseDay > daysAgoKey(0)) {
+      showAlert('An expense cannot be dated in the future.', 'Check the date');
+      return;
     }
 
     setIsSaving(true);
 
     const finalCategory = category || (finalWorkerId ? 'Staff Advance' : 'Other');
+    if (editing) {
+      const changed = {
+        worker_id: finalWorkerId,
+        worker_name: finalWorkerName,
+        amount: numAmount,
+        reason: reason.trim(),
+        category: finalCategory,
+        payment_mode: paymentMode,
+        ...(expenseDay !== dayKey(editing.created_at) ? { created_at: dateOn(expenseDay).toISOString() } : {}),
+      };
+      try {
+        const updated = { ...editing, ...changed };
+        if (editing._pending) {
+          const { _pending, ...row } = updated;
+          writePending(shopId, readPending(shopId).map(p => (p.id === row.id ? row : p)));
+        } else {
+          const { data, error } = await supabase.from('expenses').update(changed).eq('id', editing.id).select('id');
+          if (error) throw error;
+          if (!data || data.length === 0) throw new Error('It may have been deleted on another device. Refresh the page and try again.');
+          await logExpense('EXPENSE_EDITED', updated, `Edited expense: ${describeExpense(editing)} → ${describeExpense(updated)}`, currentCashier);
+        }
+        setExpenses(prev => prev.map(x => (x.id === updated.id ? updated : x)));
+        clearForm();
+        setIsModalOpen(false);
+        showAlert('Expense updated.', 'Success');
+      } catch (err) {
+        showAlert(`Could not change the expense: ${err.message}`, "Couldn't save expense");
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
     const newExpense = {
       id: generateId(),
       shop_id: shopId || undefined,
@@ -276,7 +317,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       payment_mode: paymentMode,
       notes: shopId ? `shop:${shopId}` : null,
       recorded_by: currentCashier,
-      created_at: new Date().toISOString()
+      created_at: dateOn(expenseDay).toISOString()
     };
 
     try {
@@ -294,23 +335,12 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
       }
       if (!savedRemotely) {
         // Keep it in a separate "pending" list so a later reload can't overwrite it; it is
-        // uploaded automatically the next time the Expenses page loads with a connection.
+        // uploaded in the background once there is a connection.
         writePending(shopId, [newExpense, ...readPending(shopId)]);
       }
 
-      // 2. Log to audit_logs
-      try {
-        await supabase.from('audit_logs').insert([{
-          shop_id: shopId,
-          action_type: 'EXPENSE',
-          barcode: 'CASH',
-          item_name: finalWorkerName,
-          changes: `Expense: ₹${formatINR(numAmount, 2)} (${paymentMode}, ${finalCategory}) for "${reason.trim()}" (${finalWorkerName})`,
-          performed_by: currentCashier
-        }]);
-      } catch (auditErr) {
-        console.warn('Audit log write error:', auditErr);
-      }
+      // 2. Audit log (an expense saved offline is logged when it is uploaded)
+      if (savedRemotely) await logExpense('EXPENSE', newExpense, `Expense: ${describeExpense(newExpense)}`, currentCashier);
 
       // 3. Update the list on screen
       const shown = savedRemotely ? newExpense : { ...newExpense, _pending: true };
@@ -323,12 +353,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
         showAlert(`Could not reach the server. ₹${formatINR(numAmount, 2)} for ${reason.trim()} is saved on THIS device only and will upload automatically when the connection is back (shown as "Not synced"). Do not enter it again.`, 'Saved Offline');
       }
 
-      // Reset form
-      setAmount('');
-      setReason('');
-      setCategory('');
-      setPaymentMode('CASH');
-      setSelectedWorkerId('');
+      clearForm();
       setIsModalOpen(false);
     } catch (err) {
       showAlert(err.message || 'Failed to record expense.', "Couldn't record expense");
@@ -401,7 +426,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
             <DateField value={pickedDate} onChange={(e) => setPickedDate(e.target.value)} max={daysAgoKey(0)} aria-label="Expense date" className="md:h-10" />
           )}
           <button
-            onClick={() => setIsModalOpen(true)}
+            onClick={openNewExpense}
             className={buttonClass({ variant: 'primary', size: 'md', className: 'max-md:h-11 max-sm:flex-1 max-sm:min-w-[9.5rem]' })}
           >
             <Plus size={16} strokeWidth={2.5} />
@@ -451,7 +476,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               defaultLabel="Newest first"
             />
             {/* Mobile Card List */}
-            <div className="md:hidden page-scroll flex-1 overflow-y-auto grid tablet:grid-cols-2 gap-3 content-start">
+            <div className="md:hidden page-scroll flex-1 overflow-y-auto grid grid-cols-1 tablet:grid-cols-2 gap-3 content-start">
               {visibleExpenses.length === 0 && <p className="py-10 text-center text-sm text-[var(--text-tertiary)]">No expenses for these dates</p>}
               {sortedExpenses.map((exp) => {
                 const totalAmt = Number(exp.amount) || 0;
@@ -478,7 +503,10 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                         <p className="truncate">{exp._pending ? <span className="font-bold text-[var(--color-warning)]">Not synced</span> : formatDateTime(exp.created_at).full}</p>
                       </div>
                       {canDelete && (
-                        <button type="button" onClick={() => handleDeleteExpense(exp)} aria-label={`Delete ${exp.reason || 'expense'}`} className={buttonClass({ variant: 'quiet-danger', size: 'sm', className: 'max-[359px]:px-2' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /><span className="max-[359px]:hidden">Delete</span></button>
+                        <button type="button" onClick={() => openEditExpense(exp)} title="Edit" aria-label={`Edit ${exp.reason || 'expense'}`} className={buttonClass({ variant: 'secondary', size: 'sm', className: 'px-2.5' })}><Pencil className="w-3.5 h-3.5" aria-hidden="true" /></button>
+                      )}
+                      {canDelete && (
+                        <button type="button" onClick={() => handleDeleteExpense(exp)} title="Delete" aria-label={`Delete ${exp.reason || 'expense'}`} className={buttonClass({ variant: 'quiet-danger', size: 'sm', className: 'px-2.5' })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /></button>
                       )}
                     </div>
                   </div>
@@ -491,12 +519,12 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               <table className="w-full text-center border-collapse">
                 <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
                   <tr className="h-10 text-2xs font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
-                    <SortTh label="Date & Time" sortKey="date" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[21%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Description" sortKey="reason" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Staff / Category" sortKey="staff" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[20%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Amount" sortKey="amount" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[15%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Recorded By" sortKey="by" sort={expSort} onSort={toggleExpSort} className="px-3.5 text-center w-[12%]" style={canDelete ? { borderRight: '1px solid var(--border-medium)' } : undefined} />
-                    {canDelete && <th className="px-3.5 text-center w-[9%]">Actions</th>}
+                    <SortTh label="Date & Time" sortKey="date" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[21%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Description" sortKey="reason" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Staff / Category" sortKey="staff" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[20%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Amount" sortKey="amount" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[15%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Recorded By" sortKey="by" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[12%]" style={canDelete ? { borderRight: '1px solid var(--border-medium)' } : undefined} />
+                    {canDelete && <th className="px-2 text-center w-[96px]">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="text-sm font-medium">
@@ -512,32 +540,37 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                         className="hover:bg-[var(--bg-hover)] transition-colors border-b border-[var(--border-medium)]"
                         style={{ borderBottom: '1px solid var(--border-medium)' }}
                       >
-                        <td className="p-3.5 text-center align-middle whitespace-nowrap text-sm" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+                        <td className="p-2 xl:p-3.5 text-center align-middle xl:whitespace-nowrap text-sm" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
                           {formatDateTime(exp.created_at).full}
                         </td>
 
-                        <td className="p-3.5 text-center align-middle text-sm font-semibold" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+                        <td className="p-2 xl:p-3.5 text-center align-middle text-sm font-semibold break-words" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
                           {exp.reason || '—'}
                         </td>
 
-                        <td className="p-3.5 text-center align-middle whitespace-nowrap text-sm font-medium capitalize" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
+                        <td className="p-2 xl:p-3.5 text-center align-middle xl:whitespace-nowrap text-sm font-medium capitalize" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
                           {exp.worker_name || 'General'}
                           {exp.category && <span className="block text-xs normal-case opacity-80">{exp.category}{exp.payment_mode ? ` · ${exp.payment_mode}` : ''}</span>}
                         </td>
 
-                        <td className="p-3.5 text-center align-middle whitespace-nowrap font-bold text-sm tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
+                        <td className="p-2 xl:p-3.5 text-center align-middle whitespace-nowrap font-bold text-sm tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                           ₹{formatINR(totalAmt, 2)}
                           {exp._pending && <span className="block text-2xs font-semibold uppercase text-[var(--color-warning)]">Not synced</span>}
                         </td>
 
-                        <td className="p-3.5 text-center align-middle whitespace-nowrap text-sm font-medium" style={{ color: 'var(--text-secondary)', borderRight: canDelete ? '1px solid var(--border-medium)' : undefined }}>
+                        <td className="p-2 xl:p-3.5 text-center align-middle xl:whitespace-nowrap text-sm font-medium" style={{ color: 'var(--text-secondary)', borderRight: canDelete ? '1px solid var(--border-medium)' : undefined }}>
                           {exp.recorded_by || 'Staff'}
                         </td>
                         {canDelete && (
                           <td className="p-2 text-center align-middle">
-                            <button type="button" onClick={() => handleDeleteExpense(exp)} aria-label={`Delete expense ${exp.reason || ''}`} className={buttonClass({ variant: 'quiet-danger', size: 'sm' })}>
-                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
-                            </button>
+                            <div className="flex items-center justify-center gap-2">
+                              <button type="button" onClick={() => openEditExpense(exp)} title="Edit" aria-label={`Edit expense ${exp.reason || ''}`} className={buttonClass({ variant: 'secondary', size: 'sm', className: 'px-2' })}>
+                                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                              <button type="button" onClick={() => handleDeleteExpense(exp)} title="Delete" aria-label={`Delete expense ${exp.reason || ''}`} className={buttonClass({ variant: 'quiet-danger', size: 'sm', className: 'px-2' })}>
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
                           </td>
                         )}
                       </tr>
@@ -546,10 +579,10 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10 bg-[var(--bg-tertiary)] border-t border-t-[var(--border-medium)]">
                   <tr className="h-11">
-                    <td colSpan={3} className="px-3.5 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
+                    <td colSpan={3} className="px-2 xl:px-3.5 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
                       Total ({visibleExpenses.length} {visibleExpenses.length === 1 ? 'expense' : 'expenses'})
                     </td>
-                    <td className="px-3.5 text-center text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>
+                    <td className="px-2 xl:px-3.5 text-center text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>
                       ₹{formatINR(totalExpenses, 2)}
                     </td>
                     <td colSpan={canDelete ? 2 : 1} />
@@ -567,7 +600,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
           as="form"
           onSubmit={handleSaveExpense}
           onClose={() => { if (!isSaving) setIsModalOpen(false); }}
-          title="Add Expense"
+          title={editing ? 'Edit Expense' : 'Add Expense'}
           titleId="add-expense-title"
           size="sm"
           zIndex={50}
@@ -576,7 +609,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               <Button variant="secondary" onClick={() => setIsModalOpen(false)} disabled={isSaving}>Cancel</Button>
               <Button type="submit" variant="primary" loading={isSaving} className="min-w-[140px]">
                 <CheckCircle size={14} />
-                <span>Save Expense</span>
+                <span>{editing ? 'Save Changes' : 'Save Expense'}</span>
               </Button>
             </>
           )}
@@ -621,6 +654,11 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                 </div>
               </div>
 
+              <div>
+                <label htmlFor="expense-date" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">Date</label>
+                <DateField id="expense-date" value={expenseDay} onChange={(e) => setExpenseDay(e.target.value || daysAgoKey(0))} max={daysAgoKey(0)} className="w-full" />
+              </div>
+
               {/* Optional Staff / Category */}
               <div>
                 <label htmlFor="expense-paid-to" className="block text-xs font-semibold mb-1.5 text-[var(--text-secondary)]">
@@ -633,6 +671,9 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                   className="w-full h-10 px-3 text-sm font-medium rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)] cursor-pointer"
                 >
                   <option value="">General Shop Expense</option>
+                  {editing?.worker_id && !workers.some(w => w.id === editing.worker_id) && (
+                    <option value={editing.worker_id}>{editing.worker_name}</option>
+                  )}
                   {workers.map(w => (
                     <option key={w.id} value={w.id}>
                       {w.name} (Staff)
@@ -652,6 +693,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                     className="w-full h-10 px-2 text-sm font-medium rounded-md bg-[var(--bg-input)] text-[var(--text-input)] border border-[var(--border-input)] focus:outline-none focus:border-[var(--color-accent)]"
                   >
                     <option value="">{selectedWorkerId && selectedWorkerId !== 'GENERAL' ? 'Staff Advance' : 'Other'} (auto)</option>
+                    {category && !EXPENSE_CATEGORIES.includes(category) && <option value={category}>{category}</option>}
                     {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>

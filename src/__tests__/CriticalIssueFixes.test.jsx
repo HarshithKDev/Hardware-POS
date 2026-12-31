@@ -40,6 +40,7 @@ vi.mock('../services/db', () => ({
   deleteOfflineTransaction: vi.fn(async (id) => { queue.delete(id); }),
   setSyncStatus: vi.fn().mockResolvedValue(),
   getSyncStatus: vi.fn().mockResolvedValue({ last_sync: new Date().toISOString(), synced_with_cost: true }),
+  requeueTransaction: vi.fn(async (id, attempts = 0) => { queue.set(id, { ...queue.get(id), status: 'pending', attempts }); }),
   markTransactionFailed: vi.fn(async (id, msg) => {
     const t = queue.get(id); if (t) queue.set(id, { ...t, status: 'failed', error_message: msg });
   }),
@@ -108,6 +109,17 @@ describe('A1: offline queue flush', () => {
     expect(rpcCalls).toHaveLength(0);
     expect(queue.get(7).status).toBe('failed');
     expect(queue.get(7).error_message).toMatch(/may already be recorded/i);
+  });
+
+  it('keeps trying a sale whose connection dropped when the database can spot a repeat, then asks for help', async () => {
+    queue.set(8, queuedSale(8, { client_ref: 'ref-8' }));
+    rpcImpl = async () => { throw new TypeError('Failed to fetch'); };
+    for (let i = 1; i < 5; i++) {
+      await flushOfflineQueue('worker');
+      expect(queue.get(8)).toMatchObject({ status: 'pending', attempts: i });
+    }
+    await flushOfflineQueue('worker');
+    expect(queue.get(8).status).toBe('failed');
   });
 
   it('removes the sale from the queue even if saving payment details fails afterwards', async () => {

@@ -18,3 +18,6 @@ export const formatGramRate = (ratePerKg) => {
   const threeDec = perGram.toFixed(3);
   return threeDec.endsWith('0') ? perGram.toFixed(2) : threeDec;
 };
+
+/** A loose item sold by weight: stocked in kg, typed in grams at the counter. */
+export const isLooseByWeight = (item) => Boolean(item?.is_loose_item && isWeighed(item));

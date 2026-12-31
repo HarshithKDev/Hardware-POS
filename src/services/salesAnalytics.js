@@ -4,7 +4,9 @@
 // Same rules as the Revenue and Profit cards:
 //  - screws are tracked in sales history but left out of dashboard revenue and profit;
 //  - returns are already applied to the bill (returned lines are removed or reduced, fully
-//    returned bills are voided and never loaded), so a sale counts at the time it was made.
+//    returned bills are voided and never loaded). A return on a LATER day than the sale is put
+//    back on the sale's day and taken off the day it was given (returnPoints), so the figures
+//    of a day that is over do not change.
 
 export const isScrewItem = (item) => item?.barcode === 'SCREWS' || item?.name === 'Screws' || Boolean(item?.is_screw);
 
@@ -73,6 +75,30 @@ export function billPoints(bills, items) {
       listed: listedCents / 100,
     };
   });
+}
+
+/**
+ * Two points for each return made on a later day than its sale: its amounts added back at the
+ * time of the sale, and taken off at the time of the return. `returns` are rows of
+ * { id, created_at, adjust }; returns without `adjust` (made before the database recorded it)
+ * stay as they are, on the day of the sale.
+ */
+export function returnPoints(returns) {
+  const out = [];
+  (returns || []).forEach(r => {
+    const a = r.adjust;
+    if (!a || !a.sold_at) return;
+    const sold = new Date(a.sold_at);
+    const given = new Date(r.created_at);
+    if (Number.isNaN(sold.getTime()) || iso(sold) === iso(given)) return;
+    const point = (kind, when, sign) => {
+      const p = { id: `return-${kind}-${r.id}`, t: when.getTime(), isReturn: true };
+      ['rev', 'profit', 'screws', 'listed', 'cash', 'upi'].forEach(k => { p[k] = sign * Math.round((Number(a[k]) || 0) * 100) / 100 || 0; });
+      return p;
+    };
+    out.push(point('sale', sold, 1), point('refund', given, -1));
+  });
+  return out;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

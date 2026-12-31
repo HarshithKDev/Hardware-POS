@@ -44,6 +44,7 @@ export default function OwnerSettings() {
   // The page follows the saved settings, also when another device changes them. While the details
   // are being edited only the switches follow, so nothing half-typed is replaced.
   const isEditingRef = useLatest(isEditing);
+  const editedFromRef = useRef(null); // the details the form was filled from
   useEffect(() => {
     if (shopSettings) {
       setDisableWarehouse(Boolean(
@@ -58,6 +59,7 @@ export default function OwnerSettings() {
         setSoundEnabled(isAudioEnabled());
       }
       if (isEditingRef.current) return;
+      editedFromRef.current = shopSettings;
 
       let addr = shopSettings.shop_address || '';
       let upi = shopSettings.upi_id || '';
@@ -89,66 +91,64 @@ export default function OwnerSettings() {
     }
   }, [shopSettings, isEditingRef]);
 
+  const settingsRef = useLatest(shopSettings);
+  // Turns a switch at once and saves it; if it can't be saved it goes back, with a message.
+  // Returns whether it is on now as asked.
+  const saveSwitch = async (column, checked, apply) => {
+    apply(checked);
+    if (!shopSettings?.id) return false;
+    let error;
+    try {
+      ({ error } = await supabase.from('shop_settings').update({ [column]: checked }).eq('id', shopSettings.id));
+    } catch (err) {
+      error = err;
+    }
+    // A database without this column keeps the choice on this device only
+    const noColumn = error && (error.code === '42703' || error.code === 'PGRST204');
+    if (error && !noColumn) {
+      apply(!checked);
+      showAlert(`The change was not saved: ${error.message}`, "Couldn't save setting");
+      return false;
+    }
+    const updated = { ...settingsRef.current, [column]: checked };
+    try {
+      localStorage.setItem('cached_shop_settings', JSON.stringify(updated));
+    } catch { /* storage full */ }
+    setShopSettings(updated);
+    return true;
+  };
+
   const handleToggleWarehouse = async (checked) => {
-    setDisableWarehouse(checked);
-    if (setWarehouseDisabled) {
-      setWarehouseDisabled(checked);
-    }
-    if (shopSettings?.id) {
-      localStorage.setItem(`disable_warehouse_${shopSettings.id}`, String(checked));
-      localStorage.setItem('disable_warehouse', String(checked));
-      try {
-        const { error } = await supabase
-          .from('shop_settings')
-          .update({ disable_warehouse: checked })
-          .eq('id', shopSettings.id);
-        logActivity({ action: 'SETTINGS', itemName: 'Warehouse', changes: checked ? 'Warehouse turned OFF (stock goes straight to the store)' : 'Warehouse turned ON' });
-        if (error && error.code !== '42703' && !error.message?.includes('disable_warehouse')) {
-          console.error("Failed to update remote warehouse setting:", error);
-        }
-        const updated = { ...shopSettings, disable_warehouse: checked };
-        try {
-          localStorage.setItem('cached_shop_settings', JSON.stringify(updated));
-        } catch (e) {}
-        setShopSettings(updated);
-        showAlert(
-          checked 
-            ? "Warehouse turned off. New stock now goes straight to the store." 
-            : "Warehouse turned on. Stock is kept in the warehouse and moved to the store with Move to Store.",
-          "success"
-        );
-      } catch (err) {
-        console.error("Error updating warehouse setting:", err);
+    const saved = await saveSwitch('disable_warehouse', checked, (value) => {
+      setDisableWarehouse(value);
+      setWarehouseDisabled?.(value);
+      if (shopSettings?.id) {
+        localStorage.setItem(`disable_warehouse_${shopSettings.id}`, String(value));
+        localStorage.setItem('disable_warehouse', String(value));
       }
-    }
+    });
+    if (!saved) return;
+    logActivity({ action: 'SETTINGS', itemName: 'Warehouse', changes: checked ? 'Warehouse turned OFF (stock goes straight to the store)' : 'Warehouse turned ON' });
+    showAlert(
+      checked
+        ? "Warehouse turned off. New stock now goes straight to the store."
+        : "Warehouse turned on. Stock is kept in the warehouse and moved to the store with Move to Store.",
+      "success"
+    );
   };
 
   const handleToggleSound = async (checked) => {
-    setSoundEnabled(checked);
-    setAudioEnabled(checked);
     if (checked) {
+      setAudioEnabled(true);
       playScanSuccessSound();
     }
-    if (shopSettings?.id) {
-      try {
-        const { error } = await supabase
-          .from('shop_settings')
-          .update({ sound_enabled: checked })
-          .eq('id', shopSettings.id);
-        logActivity({ action: 'SETTINGS', itemName: 'Scan sound', changes: `Scan sound turned ${checked ? 'ON' : 'OFF'}` });
-        if (error && error.code !== '42703' && !error.message?.includes('sound_enabled')) {
-          console.error("Failed to update remote sound setting:", error);
-        }
-        const updated = { ...shopSettings, sound_enabled: checked };
-        try {
-          localStorage.setItem('cached_shop_settings', JSON.stringify(updated));
-        } catch (e) {}
-        setShopSettings(updated);
-        showAlert(checked ? "POS sound effects enabled (Scan & Checkout Audio)" : "POS sound effects muted", "success");
-      } catch (err) {
-        console.error("Error updating sound setting:", err);
-      }
-    }
+    const saved = await saveSwitch('sound_enabled', checked, (value) => {
+      setSoundEnabled(value);
+      setAudioEnabled(value);
+    });
+    if (!saved) return;
+    logActivity({ action: 'SETTINGS', itemName: 'Scan sound', changes: `Scan sound turned ${checked ? 'ON' : 'OFF'}` });
+    showAlert(checked ? "POS sound effects enabled (Scan & Checkout Audio)" : "POS sound effects muted", "success");
   };
 
   const handleDownloadCompleteData = async () => {
@@ -196,6 +196,7 @@ export default function OwnerSettings() {
     setPassword('');
     setConfirmPassword('');
     if (shopSettings) {
+      editedFromRef.current = shopSettings;
       let addr = shopSettings.shop_address || '';
       let upi = shopSettings.upi_id || '';
       let sAddr = true;
@@ -246,7 +247,8 @@ export default function OwnerSettings() {
 
     setIsLoading(true);
     try {
-      let updatedLogoUrl = logoPreview ? shopSettings.logo_url : null;
+      const before = editedFromRef.current || shopSettings;
+      let updatedLogoUrl = logoPreview ? before.logo_url : null;
 
       // 1. Upload Logo if changed
       if (logoFile) {
@@ -263,16 +265,8 @@ export default function OwnerSettings() {
         updatedLogoUrl = `${urlData.publicUrl}?t=${Date.now()}`;
       }
 
-      // 2. Update Auth Password if provided
-      if (password) {
-        const { error: authError } = await supabase.auth.updateUser({
-          password: password
-        });
-        if (authError) throw new Error('Failed to update password: ' + authError.message);
-      }
-
-      // 3. Update Database Record
-      const updates = {
+      // 2. Save only what was changed here, so a change made on another device meanwhile stays
+      const form = {
         shop_name: formData.shop_name.trim(),
         owner_name: formData.owner_name.trim(),
         shop_address: formData.shop_address.trim() ? (!showAddress ? 'HIDDEN::' + formData.shop_address.trim() : formData.shop_address.trim()) : null,
@@ -280,36 +274,29 @@ export default function OwnerSettings() {
         upi_id: formData.upi_id.trim() ? (!showUpi ? 'HIDDEN::' + formData.upi_id.trim() : formData.upi_id.trim()) : null,
         gstin: (formData.gstin || '').trim().toUpperCase() || null,
         bill_footer: (formData.bill_footer || '').trim() || null,
-        logo_url: updatedLogoUrl,
-        disable_warehouse: disableWarehouse,
-        sound_enabled: soundEnabled
+        logo_url: updatedLogoUrl ?? null,
       };
+      const updates = Object.fromEntries(Object.entries(form).filter(([k, v]) => (before[k] || null) !== v));
+      const hasChanges = Object.keys(updates).length > 0;
 
-      let savedRecord = null;
-      const { data, error } = await supabase
-        .from('shop_settings')
-        .update(updates)
-        .eq('id', shopSettings.id)
-        .select()
-        .single();
-
-      if (error && (error.code === '42703' || error.code === 'PGRST204' || error.message?.includes('disable_warehouse') || error.message?.includes('sound_enabled'))) {
-        // Drop only the column(s) the database rejected. sound_enabled has no column yet (it is
-        // kept per device), and previously disable_warehouse was dropped along with it.
-        if (error.message?.includes('sound_enabled') || !error.message?.includes('disable_warehouse')) delete updates.sound_enabled;
-        if (error.message?.includes('disable_warehouse')) delete updates.disable_warehouse;
-        const retry = await supabase
+      let savedRecord = { ...settingsRef.current };
+      if (hasChanges) {
+        const { data, error } = await supabase
           .from('shop_settings')
           .update(updates)
           .eq('id', shopSettings.id)
           .select()
           .single();
-        if (retry.error) throw retry.error;
-        savedRecord = { ...retry.data, disable_warehouse: disableWarehouse, sound_enabled: soundEnabled };
-      } else if (error) {
-        throw error;
-      } else {
-        savedRecord = { ...data, disable_warehouse: disableWarehouse, sound_enabled: soundEnabled };
+        if (error) throw error;
+        savedRecord = { ...data };
+      }
+      savedRecord.disable_warehouse = disableWarehouse;
+      savedRecord.sound_enabled = soundEnabled;
+
+      // 3. The password last: if it is refused, the details above are still saved
+      let passwordError = null;
+      if (password) {
+        ({ error: passwordError } = await supabase.auth.updateUser({ password }));
       }
 
       // Audit: which shop details changed (old -> new); the password itself is never logged
@@ -317,9 +304,9 @@ export default function OwnerSettings() {
         const LABELS = { shop_name: 'Shop name', owner_name: 'Owner name', shop_address: 'Address', phone: 'Phone', upi_id: 'UPI ID', gstin: 'GSTIN', bill_footer: 'Bill footer', logo_url: 'Logo' };
         const show = (v) => (v === null || v === undefined || v === '' ? '(empty)' : String(v).replace(/^HIDDEN::/, '(hidden on bill) ').replace(/\?t=\d+$/, ''));
         const diffs = Object.entries(LABELS)
-          .filter(([k]) => (shopSettings?.[k] ?? null) !== (updates[k] ?? null))
-          .map(([k, label]) => (k === 'logo_url' ? 'Logo changed' : `${label}: ${show(shopSettings?.[k])} → ${show(updates[k])}`));
-        if (password) diffs.push('Owner password changed');
+          .filter(([k]) => k in updates)
+          .map(([k, label]) => (k === 'logo_url' ? 'Logo changed' : `${label}: ${show(before[k])} → ${show(updates[k])}`));
+        if (password && !passwordError) diffs.push('Owner password changed');
         if (diffs.length) logActivity({ action: 'SETTINGS', itemName: 'Shop details', changes: diffs.join(' | ') });
       }
 
@@ -333,6 +320,11 @@ export default function OwnerSettings() {
       }
       setShopSettings(savedRecord);
       localStorage.setItem('owner_name', savedRecord.owner_name);
+      setLogoFile(null);
+      if (passwordError) {
+        editedFromRef.current = savedRecord;
+        throw new Error(`The password was not changed: ${passwordError.message}${hasChanges ? ' The shop details were saved.' : ''}`);
+      }
       setPassword('');
       setConfirmPassword('');
       setIsEditing(false);

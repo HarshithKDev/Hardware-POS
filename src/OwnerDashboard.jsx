@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
+import ErrorBoundary from './ErrorBoundary';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from './AppContext';
 import { PageLoader } from './SharedUI';
@@ -119,7 +120,7 @@ export default function OwnerDashboard() {
           w-72 max-w-[85vw] md:w-56 flex-shrink-0 py-3 md:py-4
           m-0 md:rounded-lg 
           border-r md:border border-[var(--border-medium)] md:border-[var(--border-light)] 
-          shadow-2xl md:shadow-sm transition-transform duration-300 ease-in-out
+          ${isSidebarOpen ? 'max-md:shadow-2xl' : ''} md:shadow-sm transition-transform duration-300 ease-in-out
           overflow-y-auto flex flex-col
         `}
         style={{
@@ -152,6 +153,7 @@ export default function OwnerDashboard() {
         role="main"
         aria-label="Dashboard content"
       >
+        <ErrorBoundary page={activeTab} resetKey={`${activeTab}/${warehouseSubTab}`}>
         <Suspense fallback={<div className="w-full h-full flex flex-1 flex-col items-center justify-center min-h-[300px] p-8"><PageLoader text="Loading view…" /></div>}>
         {activeTab === 'dashboard' && <OwnerStats isActive={true} />}
 
@@ -284,6 +286,7 @@ export default function OwnerDashboard() {
           </div>
         )}
         </Suspense>
+        </ErrorBoundary>
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}

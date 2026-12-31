@@ -17,6 +17,19 @@ export function escapeIlike(str) {
 }
 
 /**
+ * "Any of these columns contains this text" for a Supabase .or() filter. Commas, brackets and
+ * quotes have a meaning of their own there, so text with them is wrapped in quotes.
+ */
+export function ilikeAny(columns, text) {
+  const pattern = `%${escapeIlike(String(text ?? ''))}%`;
+  const value = orValue(pattern);
+  return columns.map(c => `${c}.ilike.${value}`).join(',');
+}
+export function orValue(text) {
+  return /[,()"]/.test(text) ? `"${text.replace(/[\\"]/g, '\\$&')}"` : text;
+}
+
+/**
  * Creates a debounced version of a function that delays invocation
  * until after `ms` milliseconds since the last call.
  *

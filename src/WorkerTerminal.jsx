@@ -36,6 +36,7 @@ import { readRows } from './services/secureRead';
 import { productSummary } from './services/productSummary';
 import SaleSummary from './components/terminal/SaleSummary';
 import { logActivity } from './services/auditLog';
+import { isLooseByWeight } from './services/looseItems';
 
 // The phone camera scanner (a large barcode library) loads only when the camera is opened,
 // so a counter that never uses the camera never downloads it
@@ -50,6 +51,11 @@ const withTimeout = (request, ms) => {
   });
   return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
 };
+
+/** What is charged for a quantity: the product can be set to round up to the next half. */
+const billableFor = (item, qty) => (
+  item?.billing_method === 'round_up' && !item.is_cuttable && qty !== '' ? Math.ceil(Number(qty) * 2) / 2 : qty
+);
 
 // Dynamic smart denomination suggestions for rapid cash checkout
 // Screws popup state for (re)opening it on the screws line already in the cart (or a fresh one).
@@ -132,7 +138,7 @@ function SuggestionInfo({ item, activeTab, isWarehouseDisabled }) {
 }
 
 export default function WorkerTerminal({ activeTab, shopSettings, cashierName }) {
-  const { showAlert, showConfirm, alertConfig, confirmConfig, userRole, isWarehouseDisabled, showToast } = useApp();
+  const { showAlert, showConfirm, closeAlert, alertConfig, confirmConfig, userRole, isWarehouseDisabled, showToast } = useApp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -242,6 +248,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
   const lastScanKeyTime = useRef(0);
   const scanBurstBuffer = useRef('');
   const scanBurstTimestamps = useRef([]);
+  const beforeBurstRef = useRef(null);
   const cartRef = useRef(cart);
   // Refs for values used inside the keydown closure (fixes stale closure #18)
   const activeTabRef = useRef(activeTab);
@@ -586,7 +593,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       }
 
       if (item.is_loose_item) {
-        setLooseItemModal({ isOpen: true, item, qty: '' });
+        setLooseItemModal({ isOpen: true, item, batch: autoSelectedBatch, qty: '' });
         return;
       }
 
@@ -600,7 +607,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         const idx = prev.findIndex(c => c.barcode === item.barcode && c.batch_id === batchId);
         if (idx >= 0) { 
           const up = [...prev]; 
-          up[idx] = { ...up[idx], quantity: (Number(up[idx].quantity) || 0) + 1, billableQuantity: (Number(up[idx].quantity) || 0) + 1 }; 
+          up[idx] = { ...up[idx], quantity: (Number(up[idx].quantity) || 0) + 1, billableQuantity: billableFor(up[idx], (Number(up[idx].quantity) || 0) + 1), customTotalInput: undefined }; 
           return up; 
         }
         
@@ -635,17 +642,10 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
   const handleLooseItemSubmit = (e) => {
     if (e) e.preventDefault();
-    const { item, qty } = looseItemModal;
-    const isLooseKg = Boolean(
-      item?.is_loose_item && (
-        item?.unit?.toUpperCase() === 'KG' ||
-        item?.unit?.toUpperCase() === 'KGS' ||
-        item?.unit?.toUpperCase() === 'GRAMS' ||
-        item?.unit?.toUpperCase() === 'GRAM' ||
-        item?.unit?.toUpperCase() === 'G' ||
-        item?.unit?.toUpperCase() === 'GM'
-      )
-    );
+    const { item, batch: targetBatch = null, qty } = looseItemModal;
+    const isSameLine = (c) => c.barcode === item.barcode && (!targetBatch || c.batch_id === targetBatch.batch_id);
+    const stockSource = targetBatch || item; // the line is sold from one batch, so only its stock counts
+    const isLooseKg = isLooseByWeight(item);
     const isCheckout = activeTab === 'checkout';
 
     // In checkout, loose KG items are entered in grams by the user
@@ -658,12 +658,12 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
     }
 
     if (activeTab === 'checkout') {
-      const currentCartItem = cart.find(c => c.barcode === item.barcode);
+      const currentCartItem = cart.find(isSameLine);
       const currentQty = currentCartItem ? (Number(currentCartItem.quantity) || 0) : 0;
       const proposedQty = currentQty + addQty;
       const maxStock = isWarehouseDisabled 
-        ? (Number(item.stock_store || 0) + Number(item.stock_warehouse || 0)) 
-        : Number(item.stock_store || 0);
+        ? (Number(stockSource.stock_store || 0) + Number(stockSource.stock_warehouse || 0)) 
+        : Number(stockSource.stock_store || 0);
       if (proposedQty > maxStock) {
         playScanErrorSound();
         if (isLooseKg) {
@@ -674,10 +674,10 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         return;
       }
     } else if (activeTab === 'transfer') {
-      const currentCartItem = cart.find(c => c.barcode === item.barcode);
+      const currentCartItem = cart.find(isSameLine);
       const currentQty = currentCartItem ? (Number(currentCartItem.quantity) || 0) : 0;
       const proposedQty = currentQty + addQty;
-      const maxWhse = Number(item.stock_warehouse || 0);
+      const maxWhse = Number(stockSource.stock_warehouse || 0);
       if (proposedQty > maxWhse) {
         playScanErrorSound();
         showAlert(`You only have ${maxWhse} kg of ${item.name} in the warehouse.`, "Stock Limit");
@@ -687,7 +687,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
     playScanSuccessSound();
     setCart(prev => {
-      const idx = prev.findIndex(c => c.barcode === item.barcode);
+      const idx = prev.findIndex(isSameLine);
       if (idx >= 0) {
         const up = [...prev];
         const newQty = (Number(up[idx].quantity) || 0) + addQty;
@@ -695,20 +695,10 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           ...up[idx], 
           quantity: newQty,
           billableQuantity: newQty,
+          customTotalInput: undefined,
           grams: isLooseKg ? Math.round(newQty * 1000) : undefined
         };
         return up;
-      }
-      
-      const stockField = activeTab === 'transfer' ? 'stock_warehouse' : 'stock_store';
-      let targetBatch = null;
-      if (item.batches && item.batches.length > 0) {
-        targetBatch = item.batches.find(b => {
-          const s = (activeTab === 'checkout' && isWarehouseDisabled)
-            ? (Number(b.stock_store || 0) + Number(b.stock_warehouse || 0))
-            : Number(b[stockField] || 0);
-          return s > 0;
-        }) || item.batches[0];
       }
       
       return [...prev, {
@@ -746,12 +736,31 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       return;
     }
     
+    // Loose items ask how much was weighed out
+    if (item.is_loose_item) {
+      setLooseItemModal({ isOpen: true, item, batch, qty: '' });
+      return;
+    }
+
+    const tab = activeTabRef.current;
+    if (tab === 'checkout' || tab === 'transfer') {
+      const store = Number(batch.stock_store || 0);
+      const whse = Number(batch.stock_warehouse || 0);
+      const left = tab === 'transfer' ? whse : (isWarehouseDisabledRef.current ? store + whse : store);
+      const inCart = Number(cartRef.current.find(c => c.barcode === item.barcode && c.batch_id === batch.batch_id)?.quantity) || 0;
+      if (inCart + 1 > left) {
+        playScanErrorSound();
+        showAlertRef.current(`You only have ${left} of ${item.name} in this batch in the ${tab === 'transfer' ? 'warehouse' : 'store'}.`, 'Stock Limit');
+        return;
+      }
+    }
+
     playScanSuccessSound();
     setCart(prev => {
       const idx = prev.findIndex(c => c.barcode === item.barcode && c.batch_id === batch.batch_id);
       if (idx >= 0) {
         const up = [...prev];
-        up[idx] = { ...up[idx], quantity: (Number(up[idx].quantity) || 0) + 1, billableQuantity: (Number(up[idx].quantity) || 0) + 1 };
+        up[idx] = { ...up[idx], quantity: (Number(up[idx].quantity) || 0) + 1, billableQuantity: billableFor(up[idx], (Number(up[idx].quantity) || 0) + 1), customTotalInput: undefined };
         return up;
       }
       return [...prev, {
@@ -853,16 +862,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       const newCart = prev.map(i => {
         if (i.id === id) {
           let newQty = val === '' ? '' : Math.max(0, Number(val));
-          const isLooseKg = Boolean(
-            i.is_loose_item && (
-              i.unit?.toUpperCase() === 'KG' ||
-              i.unit?.toUpperCase() === 'KGS' ||
-              i.unit?.toUpperCase() === 'GRAMS' ||
-              i.unit?.toUpperCase() === 'GRAM' ||
-              i.unit?.toUpperCase() === 'G' ||
-              i.unit?.toUpperCase() === 'GM'
-            )
-          );
+          const isLooseKg = isLooseByWeight(i);
 
           if (activeTab === 'checkout' && val !== '') {
             const rawStock = i.batch_id && i.batches 
@@ -894,12 +894,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             };
           }
 
-          let billableQty = newQty;
-          const method = i.billing_method || 'exact';
-          if (method === 'round_up' && newQty !== '') {
-            billableQty = Math.ceil(Number(newQty) * 2) / 2;
-          }
-          
+          const billableQty = billableFor(i, newQty);
           const updatedGrams = explicitGrams !== undefined
             ? explicitGrams
             : (isLooseKg && newQty !== '' ? Math.round(Number(newQty) * 1000) : i.grams);
@@ -919,39 +914,6 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
     });
   }, [activeTab, isWarehouseDisabled, showAlert, setCart]);
 
-  const updateDimensions = useCallback((id, field, val) => {
-    setCart(prev => {
-      let limitMsg = '';
-      const newCart = prev.map(i => {
-        if (i.id === id) {
-          const updated = { ...i, [field]: val };
-          if (activeTab === 'receive') {
-            return updated;
-          }
-          let l = Number(updated.length) || 0;
-          const w = Number(updated.width) || 0;
-          let r = updated.rolls === '' ? 1 : (Number(updated.rolls) || 1);
-          let newQty = parseFloat((l * w * r).toFixed(2));
-          
-          if (activeTab === 'checkout' && newQty > 0) {
-            const maxStock = isWarehouseDisabled 
-              ? (Number(i.stock_store || 0) + Number(i.stock_warehouse || 0)) 
-              : Number(i.stock_store || 0);
-            if (newQty > maxStock) { limitMsg = `You only have ${maxStock} of ${i.name} in the store.`; newQty = maxStock; }
-          }
-          let billableQty = newQty;
-          const method = updated.billing_method || 'exact';
-          if (method === 'round_up' && newQty !== '') {
-            billableQty = Math.ceil(Number(newQty) * 2) / 2;
-          }
-          return { ...updated, quantity: newQty, billableQuantity: billableQty, customTotalInput: undefined };
-        }
-        return i;
-      });
-      if (limitMsg) setTimeout(() => showAlert(limitMsg, "Stock Limit"), 0);
-      return newCart;
-    });
-  }, [activeTab, isWarehouseDisabled, showAlert, setCart]);
 
 
   const handleCustomPriceChange = useCallback((id, val) => setCart(prev => prev.map(i => i.id === id ? { ...i, customPriceInput: val, customTotalInput: undefined } : i)), [setCart]);
@@ -1044,8 +1006,19 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
   const handleRestoreCart = useCallback(async (tabId, overrideItems = null) => {
     if (tabId !== 'local' && !tabId.startsWith('held_')) {
-      const { data: lockSuccess, error } = await supabase.rpc('lock_pending_cart', { p_cart_id: tabId });
-      if (error || !lockSuccess) {
+      let lockSuccess = false;
+      let error = null;
+      try {
+        ({ data: lockSuccess, error } = await supabase.rpc('lock_pending_cart', { p_cart_id: tabId }));
+      } catch (e) {
+        error = e;
+      }
+      if (error) {
+        console.warn('Worker cart could not be opened:', error.message);
+        showAlertRef.current('This worker cart could not be opened. Check the internet connection and try again.', "Couldn't open cart");
+        return;
+      }
+      if (!lockSuccess) {
         showAlertRef.current("Another cashier is already processing this cart.", "Cart Locked");
         return;
       }
@@ -1075,6 +1048,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         }
         
         let livePrice = Number(liveItem.price || 0);
+        let liveMsp = Number(calculateMSP(null, liveItem)) || 0;
         if (item.batch_id && liveItem.batches) {
           const liveBatch = liveItem.batches.find(b => b.batch_id === item.batch_id);
           if (!liveBatch) {
@@ -1082,19 +1056,24 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             return null;
           }
           livePrice = Number(liveBatch.selling_price || 0);
+          liveMsp = Number(calculateMSP(liveBatch, liveItem)) || 0;
         }
-        
+        // The lowest allowed price may have changed too, even when the MRP did not
+        const lowest = liveMsp > 0 ? { msp: liveMsp, msp_price: liveMsp.toFixed(2) } : {};
+
         const oldPrice = Number(item.price || 0);
         if (oldPrice !== livePrice) {
           priceChanged = true;
           return {
             ...item,
+            ...lowest,
             price: livePrice,
             selling_price: livePrice,
             customPriceInput: Number(livePrice).toFixed(2),
+            customTotalInput: undefined,
           };
         }
-        return item;
+        return { ...item, ...lowest };
       }));
       
       const updatedItems = updatedItemsRaw.filter(Boolean);
@@ -1141,15 +1120,22 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
     );
   }, [activeCartTab, heldCarts, cancelHeldCart, showConfirm, logClearedCart]);
 
-  const handleDiscardPendingCart = useCallback((pcId) => {
+  const handleDiscardPendingCart = useCallback(async (pcId) => {
     const discarded = pendingCarts.find(pc => pc.id === pcId);
-    logClearedCart(`Worker cart${discarded?.worker_name ? ` of ${discarded.worker_name}` : ''} discarded`, cartSessions[pcId] || discarded?.items);
     const currentShopId = shopSettings?.id || localStorage.getItem('shop_id');
     let delQuery = supabase.from('pending_carts').delete().eq('id', pcId);
     if (currentShopId) {
       delQuery = delQuery.eq('shop_id', currentShopId);
     }
-    delQuery.then().catch(console.error);
+    try {
+      const { error } = (await delQuery) || {};
+      if (error) throw error;
+    } catch (e) {
+      console.error('Worker cart could not be discarded:', e);
+      showAlertRef.current('The worker cart was not discarded. Check the internet connection and try again.', "Couldn't discard cart");
+      return;
+    }
+    logClearedCart(`Worker cart${discarded?.worker_name ? ` of ${discarded.worker_name}` : ''} discarded`, cartSessions[pcId] || discarded?.items);
     setCartSessions(prev => {
       const next = { ...prev };
       delete next[pcId];
@@ -1797,7 +1783,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           mrp: itemMrp, 
           lineTotal: finalRate * bQty, 
           pieceCount: 1,
-          grams: i.grams !== undefined ? i.grams : ((i.is_loose_item && (i.unit?.toUpperCase() === 'KG' || i.unit?.toUpperCase() === 'KGS' || i.unit?.toUpperCase() === 'GRAMS' || i.unit?.toUpperCase() === 'GRAM' || i.unit?.toUpperCase() === 'G' || i.unit?.toUpperCase() === 'GM')) ? Math.round(Number(i.quantity) * 1000) : undefined)
+          grams: i.grams !== undefined ? i.grams : (isLooseByWeight(i) ? Math.round(Number(i.quantity) * 1000) : undefined)
         };
       });
 
@@ -1922,6 +1908,24 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
     }
   };
 
+  // A scanner types like a keyboard: put back what its digits changed in the focused box
+  const undoScanTyping = () => {
+    const before = beforeBurstRef.current;
+    beforeBurstRef.current = null;
+    if (!before?.box) return;
+    if (before.box.isConnected && before.box.value !== before.value) {
+      const proto = before.box.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(before.box, before.value);
+      before.box.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    before.box.blur();
+    setCart(before.cart);
+    cartRef.current = before.cart;
+    if (before.checkoutModal.isOpen) setCheckoutModal(before.checkoutModal);
+    // A stock or price warning caused by the typed digits means nothing
+    if (!before.alertOpen) closeAlert();
+  };
+
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
       const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT';
@@ -1930,7 +1934,9 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       // Hardware HID scanners act as high-speed keyboard wedges (10ms-35ms per keystroke).
       // This interceptor tracks burst timing and captures scans even when an input is focused,
       // preventing barcode numbers from polluting form inputs.
-      const now = Date.now();
+      // When the key was pressed, not when this runs: on a slow or busy PC the keys of a scan
+      // are handled late and unevenly
+      const now = e.timeStamp || Date.now();
       const lastBurstTime = lastScanKeyTime.current || 0;
       const interval = now - lastBurstTime;
       lastScanKeyTime.current = now;
@@ -1943,7 +1949,11 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           const totalDuration = timestamps[timestamps.length - 1] - timestamps[0];
           const avgInterval = totalDuration / (timestamps.length - 1);
 
-          if (avgInterval < 65) {
+          // In a form box a person can type two digits and Enter quickly; only a longer
+          // burst that ends with an immediate Enter is a scanner there
+          const inFormBox = isInput && e.target.id !== 'manual-barcode';
+          const isScan = avgInterval < 65 && (!inFormBox || (burst.length >= 3 && interval < 100));
+          if (isScan) {
             e.preventDefault();
             e.stopPropagation();
 
@@ -1961,6 +1971,20 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
               }
               e.target.blur();
             }
+            undoScanTyping();
+
+            // The bill is being paid (or a question is open): adding an item now would change
+            // what was sold without changing what the customer pays
+            if (checkoutModal.isOpen || checkoutInFlightRef.current) {
+              playScanErrorSound();
+              if (!checkoutInFlightRef.current) showToast('Not added. Close the payment window first, then scan the item.', 5000);
+              return;
+            }
+            if (confirmConfig.isOpen || looseItemModal.isOpen || cuttableModal.isOpen || selectBatchModal.isOpen || screwsModal.isOpen) {
+              playScanErrorSound();
+              showToast('Not added. Finish or close the open window first, then scan again.', 5000);
+              return;
+            }
 
             // Scanning the next item starts the next sale
             if (printPreviewOpen) setPrintPreviewOpen(false);
@@ -1974,6 +1998,14 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         if (interval > 75) {
           scanBurstBuffer.current = e.key;
           scanBurstTimestamps.current = [now];
+          // What the box and the cart held before this key, in case it starts a scan
+          beforeBurstRef.current = {
+            box: isInput && e.target.id !== 'manual-barcode' && e.target.tagName !== 'SELECT' ? e.target : null,
+            value: e.target.value,
+            cart: cartRef.current,
+            checkoutModal,
+            alertOpen: alertConfig.isOpen,
+          };
         } else {
           scanBurstBuffer.current += e.key;
           scanBurstTimestamps.current.push(now);
@@ -2038,7 +2070,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
       }
 
       // If other modals are open, skip hotkeys
-      if (looseItemModal.isOpen || cuttableModal.isOpen) {
+      if (looseItemModal.isOpen || cuttableModal.isOpen || selectBatchModal.isOpen || screwsModal.isOpen) {
         return;
       }
 
@@ -2179,16 +2211,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         e.preventDefault();
         barcodeBuffer.current = '';
         const item = cart[selectedCartIndex];
-        const isLooseKg = Boolean(
-          item.is_loose_item && (
-            item.unit?.toUpperCase() === 'KG' ||
-            item.unit?.toUpperCase() === 'KGS' ||
-            item.unit?.toUpperCase() === 'GRAMS' ||
-            item.unit?.toUpperCase() === 'GRAM' ||
-            item.unit?.toUpperCase() === 'G' ||
-            item.unit?.toUpperCase() === 'GM'
-          )
-        );
+        const isLooseKg = isLooseByWeight(item);
         if (activeTab === 'checkout' && isLooseKg) {
           const currentGrams = item.grams !== undefined && item.grams !== '' ? Number(item.grams) : (item.quantity !== '' ? Math.round(Number(item.quantity) * 1000) : 0);
           const nextGrams = currentGrams + 50;
@@ -2205,16 +2228,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         e.preventDefault();
         barcodeBuffer.current = '';
         const item = cart[selectedCartIndex];
-        const isLooseKg = Boolean(
-          item.is_loose_item && (
-            item.unit?.toUpperCase() === 'KG' ||
-            item.unit?.toUpperCase() === 'KGS' ||
-            item.unit?.toUpperCase() === 'GRAMS' ||
-            item.unit?.toUpperCase() === 'GRAM' ||
-            item.unit?.toUpperCase() === 'G' ||
-            item.unit?.toUpperCase() === 'GM'
-          )
-        );
+        const isLooseKg = isLooseByWeight(item);
         if (activeTab === 'checkout' && isLooseKg) {
           const currentGrams = item.grams !== undefined && item.grams !== '' ? Number(item.grams) : (item.quantity !== '' ? Math.round(Number(item.quantity) * 1000) : 0);
           const nextGrams = Math.max(0, currentGrams - 50);
@@ -2564,7 +2578,6 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             onSelectCartIndex={setSelectedCartIndex}
             activeTab={activeTab}
             onUpdateQuantity={updateQuantity}
-            onUpdateDimensions={updateDimensions}
             onEditCuttableItem={handleEditCuttableItem}
             onCustomPriceChange={handleCustomPriceChange}
             onCustomTotalChange={handleCustomTotalChange}
@@ -2604,7 +2617,6 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
             cart={cart}
             activeTab={activeTab}
             onUpdateQuantity={updateQuantity}
-            onUpdateDimensions={updateDimensions}
             onEditCuttableItem={handleEditCuttableItem}
             onCustomPriceChange={handleCustomPriceChange}
             onCustomTotalChange={handleCustomTotalChange}

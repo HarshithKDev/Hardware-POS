@@ -1,11 +1,25 @@
 import { Component } from 'react';
+import { logActivity } from './services/auditLog';
+import { buttonClass } from './components/ui';
+
+// A page that keeps crashing writes one line, not one per attempt
+const REPORT_AGAIN_AFTER_MS = 10 * 60 * 1000;
+const reported = new Map();
+const report = (error, page) => {
+  const message = String(error?.message || error || 'Unknown error').slice(0, 300);
+  const key = `${page}|${message}`;
+  if (Date.now() - (reported.get(key) || 0) < REPORT_AGAIN_AFTER_MS) return;
+  reported.set(key, Date.now());
+  logActivity({ action: 'APP_ERROR', itemName: 'App problem', changes: `The ${page || 'app'} page stopped working: ${message}` });
+};
 
 /**
- * React Error Boundary that catches render-time exceptions
- * in any descendant component and shows a friendly fallback UI
- * instead of a white screen crash.
+ * Catches a crash while drawing the screen and shows a message instead of a white page. The
+ * crash is also written to the audit log, so the owner hears of it.
  *
- * Usage: <ErrorBoundary><App /></ErrorBoundary>
+ * Around the whole app:  <ErrorBoundary><App /></ErrorBoundary>
+ * Around one page (the menus keep working): <ErrorBoundary page="Sales" resetKey={tab}>…
+ * A change of resetKey clears the message.
  */
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -19,7 +33,14 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, errorInfo) {
     console.error('[ErrorBoundary] Caught error:', error, errorInfo);
+    report(error, this.props.page);
   }
+
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) this.handleTryAgain();
+  }
+
+  handleTryAgain = () => this.setState({ hasError: false, error: null });
 
   handleReload = () => {
     this.setState({ hasError: false, error: null });
@@ -27,6 +48,19 @@ export default class ErrorBoundary extends Component {
   };
 
   render() {
+    if (this.state.hasError && this.props.page) {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" role="alert">
+          <h2 className="text-base font-semibold mb-1 text-[var(--text-primary)]">This page stopped working</h2>
+          <p className="text-sm max-w-sm text-[var(--text-secondary)]">Your saved data is safe and the other pages still work. If it happens again, reload the app.</p>
+          <p className="text-xs mt-3 max-w-sm break-words text-[var(--text-tertiary)]">{this.state.error?.message}</p>
+          <div className="flex gap-3 mt-5">
+            <button type="button" onClick={this.handleTryAgain} className={buttonClass({ variant: 'primary', size: 'md' })}>Try Again</button>
+            <button type="button" onClick={this.handleReload} className={buttonClass({ variant: 'secondary', size: 'md' })}>Reload App</button>
+          </div>
+        </div>
+      );
+    }
     if (this.state.hasError) {
       return (
         <div

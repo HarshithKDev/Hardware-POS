@@ -1,4 +1,6 @@
 import { openDB } from 'idb';
+import { ilikeAny } from '../utils';
+import { chunk, fetchAllRows } from './fetchAll';
 import { supabase } from '../supabaseClient';
 
 const DB_NAME = 'HardwarePOSDB';
@@ -96,18 +98,32 @@ const fetchRemoteProductsAndBatches = async ({ shopId, configureProductQuery, li
 
   const bcs = products.map(r => r.barcode);
   const batchTable = owner ? 'inventory_batches' : 'inventory_batches_public';
-  let bQ = supabase.from(batchTable).select('*').in('barcode', bcs).eq('is_active', true);
-  if (shopId) bQ = bQ.eq('shop_id', shopId);
-  let { data: bData, error: bErr } = await bQ;
-
-  if (owner && (bErr || !bData || bData.length === 0)) {
-    let pubBQ = supabase.from('inventory_batches_public').select('*').in('barcode', bcs).eq('is_active', true);
-    if (shopId) pubBQ = pubBQ.eq('shop_id', shopId);
-    const pubBRes = await pubBQ;
-    if (!pubBRes?.error && pubBRes?.data?.length > 0) {
-      bData = pubBRes.data;
+  // In groups: a long list makes the address too long, and one answer holds at most 1,000 rows
+  const readBatches = async (table) => {
+    const rows = [];
+    for (const group of chunk(bcs, 100)) {
+      const { data, error } = await fetchAllRows(() => {
+        let q = supabase.from(table).select('*').in('barcode', group).eq('is_active', true);
+        if (shopId) q = q.eq('shop_id', shopId);
+        return q.order('batch_id');
+      });
+      if (error) throw error;
+      rows.push(...(data || []));
     }
+    return rows;
+  };
+  let bData = null;
+  let batchError = null;
+  try { bData = await readBatches(batchTable); } catch (e) { batchError = e; }
+  if (owner && (batchError || bData.length === 0)) {
+    try {
+      const pub = await readBatches('inventory_batches_public');
+      if (pub.length > 0 || batchError) bData = pub;
+      batchError = null;
+    } catch (e) { batchError ||= e; }
   }
+  // Products saved here without their batches could not be sold until the next full sync
+  if (batchError) throw batchError;
 
   const bMap = {};
   (bData || []).forEach(b => {
@@ -558,7 +574,7 @@ export const getInventoryByQuery = async ({
           shopId: currentShopId,
           limit: limit || 50,
           configureProductQuery: (q) =>
-            q.or(`name.ilike.%${cleanSearch}%,barcode.ilike.%${cleanSearch}%`)
+            q.or(ilikeAny(['name', 'barcode'], cleanSearch))
               .eq('is_active', status !== 'deactivated')
         });
         if (enriched.length > 0) {
@@ -626,11 +642,12 @@ export const markTransactionFailed = async (id, errorMessage) => {
   }
 };
 
-export const requeueTransaction = async (id) => {
+/** Back in the queue. `attempts` counts automatic retries; a person's Retry starts again at 0. */
+export const requeueTransaction = async (id, attempts = 0) => {
   const db = await initDB();
   const tx = await db.get('offline_queue', id);
   if (tx) {
-    await db.put('offline_queue', { ...tx, status: 'pending', error_message: null });
+    await db.put('offline_queue', { ...tx, status: 'pending', error_message: null, attempts });
   }
 };
 

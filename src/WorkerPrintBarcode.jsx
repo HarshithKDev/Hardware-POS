@@ -169,14 +169,15 @@ export default function WorkerPrintBarcode() {
     }
 
     setIsPrinting(true);
-    logActivity({
-      action: 'PRINT',
-      barcode: selectedProduct.barcode,
-      itemName: selectedProduct.name,
-      changes: `Printed ${count} barcode label${count === 1 ? '' : 's'} (Batch ${String(selectedBatch.batch_number || 1).padStart(2, '0')}, ₹${activeSellingPrice})`,
-    });
     setTimeout(() => {
       window.print();
+      // The browser never says whether Print or Cancel was pressed
+      logActivity({
+        action: 'PRINT',
+        barcode: selectedProduct.barcode,
+        itemName: selectedProduct.name,
+        changes: `Opened the print window for ${count} barcode label${count === 1 ? '' : 's'} (Batch ${String(selectedBatch.batch_number || 1).padStart(2, '0')}, ₹${activeSellingPrice})`,
+      });
       setIsPrinting(false);
     }, 350);
   };

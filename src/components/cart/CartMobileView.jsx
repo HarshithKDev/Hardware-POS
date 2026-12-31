@@ -1,4 +1,5 @@
 import React from 'react';
+import { isLooseByWeight } from '../../services/looseItems';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { buttonClass } from '../ui/Button';
 import { formatINR } from '../../utils';
@@ -117,7 +118,7 @@ const CartMobileView = React.memo(function CartMobileView({
     const isScrewItem = Boolean(item.is_screw || item.barcode === 'SCREWS');
     const itemMsp = Number(item.msp_price) || Number(item.msp) || Number(item.cost_price) || 0;
     const isItemBelowMsp = !isScrewItem && activeTab === 'checkout' && itemMsp > 0 && sellPrice < itemMsp;
-    const isLooseKgUnit = Boolean(item.is_loose_item && ['KG', 'KGS', 'GRAMS', 'GRAM', 'G', 'GM'].includes(String(item.unit || '').toUpperCase()));
+    const isLooseKgUnit = isLooseByWeight(item);
     const canEditPrice = activeTab === 'checkout' && typeof onCustomPriceChange === 'function' && typeof onCustomPriceBlur === 'function';
     const canEditTotal = activeTab === 'checkout' && typeof onCustomTotalChange === 'function' && typeof onCustomPriceBlur === 'function';
     // Room for the longest amount: price and total move to their own line instead of being cut off
@@ -198,16 +199,7 @@ const CartMobileView = React.memo(function CartMobileView({
             <div className="flex items-center">
               <div className="flex items-center gap-1.5">
                 {(() => {
-                  const isLooseKg = Boolean(
-                    item.is_loose_item && (
-                      item.unit?.toUpperCase() === 'KG' || 
-                      item.unit?.toUpperCase() === 'KGS' || 
-                      item.unit?.toUpperCase() === 'GRAMS' || 
-                      item.unit?.toUpperCase() === 'GRAM' || 
-                      item.unit?.toUpperCase() === 'G' || 
-                      item.unit?.toUpperCase() === 'GM'
-                    )
-                  );
+                  const isLooseKg = isLooseByWeight(item);
 
                   if (activeTab === 'checkout' && isLooseKg) {
                     const currentGrams = item.grams !== undefined && item.grams !== '' ? item.grams : (item.quantity !== '' ? Math.round(Number(item.quantity) * 1000) : '');

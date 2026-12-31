@@ -47,7 +47,8 @@ describe('Expenses', () => {
     render(<OwnerExpenses isOwner />);
     const table = await screen.findByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Actions' })).toBeInTheDocument();
-    expect(within(table).getByRole('button', { name: 'Delete expense Old rent' }).closest('td')).toHaveTextContent(/^\s*Delete$/);
+    const cell = within(table).getByRole('button', { name: 'Delete expense Old rent' }).closest('td');
+    expect(within(cell).getAllByRole('button').map(b => b.title)).toEqual(['Edit', 'Delete']);
   });
 });
 

@@ -7,7 +7,7 @@ import { useApp } from './AppContext';
 import { getWorkerEmail, getAdminEmail } from './constants';
 import { staffRoleFromTag, staffRoleLabel, staffTagForRole } from './services/staffRole';
 import { Spinner, LoadFailed } from './SharedUI';
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass, Modal, Button, Input, TableSkeleton } from './components/ui';
 
@@ -16,6 +16,12 @@ const ROLE_BADGE_COLORS = {
   helper: { backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)' },
   supervisor: { backgroundColor: 'var(--color-accent-bg)', color: 'var(--color-accent)' },
 };
+
+const STAFF_TYPE_OPTIONS = [
+  <option key="billable" value="billable">Billing Staff (bills at the counter)</option>,
+  <option key="helper" value="helper">Stock Staff (receive / move stock, no billing)</option>,
+  <option key="supervisor" value="supervisor">Supervisor (watches stock, no billing)</option>,
+];
 
 function StaffRoleBadge({ role, className = '' }) {
   return (
@@ -213,6 +219,63 @@ export default function OwnerStaff() {
     }
   };
 
+  // Editing: account type and, if typed, a new password
+  const [editing, setEditing] = useState(null);
+  const [editRole, setEditRole] = useState('billable');
+  const [editPassword, setEditPassword] = useState('');
+  const openEdit = (staff) => {
+    setEditing(staff);
+    setEditRole(staffRoleFromTag(staff.password));
+    setEditPassword('');
+  };
+
+  const editStaffMutation = useMutation({
+    mutationFn: async ({ staff, role, password }) => {
+      const done = [];
+      if (password) {
+        const { error } = await supabase.rpc('pos_set_worker_password', { p_worker_id: staff.id, p_password: password });
+        if (error) {
+          throw new Error(isMissingFunctionError(error, 'pos_set_worker_password')
+            ? 'Changing a staff password needs a one-time database update: run supabase/migrations/20261231_final_fixes.sql in the Supabase SQL Editor. Nothing was changed.'
+            : error.message);
+        }
+        done.push('password changed');
+      }
+      if (role !== staffRoleFromTag(staff.password)) {
+        let query = supabase.from('workers').update({ password: staffTagForRole(role) }).eq('id', staff.id);
+        if (shopId) query = query.eq('shop_id', shopId);
+        const { data, error } = await query.select('id');
+        if (error || !data?.length) {
+          throw new Error(`${done.length ? 'The password was changed, but the' : 'The'} account type could not be saved${error ? `: ${error.message}` : '.'}`);
+        }
+        done.push(`account type changed from ${staffRoleLabel(staffRoleFromTag(staff.password))} to ${staffRoleLabel(role)}`);
+      }
+      await supabase.from('audit_logs').insert([{
+        shop_id: shopId,
+        action_type: 'UPDATE',
+        barcode: 'STAFF',
+        item_name: staff.name,
+        changes: `Staff Account ${staff.name}: ${done.join(', ')}`,
+        performed_by: getPerformedBy()
+      }]);
+      return { name: staff.name, done };
+    },
+    onSuccess: ({ name, done }) => {
+      setEditing(null);
+      showAlert(`${name}: ${done.join(' and ')}.`, 'Success');
+    },
+    onError: (e) => showAlert(e.message, "Couldn't change staff member"),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
+  });
+
+  const handleEdit = (e) => {
+    e.preventDefault();
+    if (editPassword && editPassword.length < 6) return showAlert("Password must be at least 6 characters.", "Check the staff details");
+    if (editPassword !== editPassword.trim()) return showAlert("The password starts or ends with a space. Remove the space so the staff member can type it at login.", "Check the staff details");
+    if (!editPassword && editRole === staffRoleFromTag(editing.password)) return setEditing(null);
+    editStaffMutation.mutate({ staff: editing, role: editRole, password: editPassword });
+  };
+
   const handleRemove = (id, name) => {
     showConfirm(
       `Remove ${name}? Their login will stop working.`,
@@ -289,9 +352,7 @@ export default function OwnerStaff() {
                 className="w-full h-10 px-3 text-sm focus:outline-none rounded-md appearance-none cursor-pointer"
                 style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
               >
-                <option value="billable">Billing Staff (bills at the counter)</option>
-                <option value="helper">Stock Staff (receive / move stock, no billing)</option>
-                <option value="supervisor">Supervisor (watches stock, no billing)</option>
+                {STAFF_TYPE_OPTIONS}
               </select>
             </div>
           </div>
@@ -325,6 +386,15 @@ export default function OwnerStaff() {
                   <StaffRoleBadge role={staffRoleFromTag(staff.password)} className="px-2 py-0.5 inline-block" />
                 </div>
               </div>
+              <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openEdit(staff)}
+                className={buttonClass({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}
+                aria-label={`Edit ${staff.name}`}
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" /> Edit
+              </button>
               <button
                 onClick={() => handleRemove(staff.id, staff.name)}
                 disabled={removeStaffMutation.isPending}
@@ -333,6 +403,7 @@ export default function OwnerStaff() {
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove
               </button>
+              </div>
             </div>
           ))}
         </div>
@@ -360,6 +431,15 @@ export default function OwnerStaff() {
                   <StaffRoleBadge role={staffRoleFromTag(staff.password)} className="px-2 py-1" />
                 </td>
                 <td className="p-4 text-center">
+                  <div className="flex items-center justify-center gap-2">
+                  <button
+                type="button"
+                onClick={() => openEdit(staff)}
+                className={buttonClass({ variant: 'secondary', size: 'sm', className: 'shrink-0' })}
+                aria-label={`Edit ${staff.name}`}
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" /> Edit
+              </button>
                   {/* Same look as every other delete button in the app */}
                   <button
                     type="button"
@@ -370,12 +450,55 @@ export default function OwnerStaff() {
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Remove
                   </button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {editing && (
+        <Modal
+          as="form"
+          onSubmit={handleEdit}
+          onClose={() => { if (!editStaffMutation.isPending) setEditing(null); }}
+          title={`Edit ${editing.name}`}
+          titleId="edit-staff-title"
+          size="sm"
+          zIndex={50}
+          footer={(
+            <>
+              <Button variant="secondary" onClick={() => setEditing(null)} disabled={editStaffMutation.isPending}>Cancel</Button>
+              <Button type="submit" variant="primary" loading={editStaffMutation.isPending} className="min-w-[96px]">Save</Button>
+            </>
+          )}
+        >
+          <div className="flex flex-col gap-4">
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[var(--text-secondary)]" htmlFor="edit-staff-type">Account Type</label>
+              <select
+                id="edit-staff-type"
+                value={editRole}
+                onChange={(e) => setEditRole(e.target.value)}
+                className="w-full h-10 px-3 text-sm focus:outline-none rounded-md cursor-pointer border border-[var(--border-input)] bg-[var(--bg-input)] text-[var(--text-input)]"
+              >
+                {STAFF_TYPE_OPTIONS}
+              </select>
+            </div>
+            <Input
+              id="edit-staff-password"
+              label="New Password"
+              type="text"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={editPassword}
+              onChange={(e) => setEditPassword(e.target.value)}
+              placeholder="Leave empty to keep the old one"
+            />
+          </div>
+        </Modal>
+      )}
       {/* Owner Password Prompt Modal */}
       {showPromptModal && (
         <Modal

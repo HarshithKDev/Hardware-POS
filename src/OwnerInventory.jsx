@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, forwardRef } from 'react';
+import { deleteBatch, withoutBatch } from './services/deleteBatch';
 import { getPerformedBy, formatINR } from './utils';
 import { TableVirtuoso } from 'react-virtuoso';
 import { EmptyState, LoadFailed } from './SharedUI';
@@ -217,6 +218,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
       } else {
         if (itemToRestore) {
           await supabase.from('audit_logs').insert([{
+            shop_id: shopId,
             action_type: 'RESTORE',
             barcode: barcode,
             item_name: itemToRestore.name,
@@ -295,64 +297,12 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
     if (!batchToDelete) return;
     const deletingId = batchToDelete;
     try {
-      // 1. Delete from remote Supabase (attempt hard delete first, fallback to soft delete)
-      let deletedRemotely = false;
-      try {
-        let delQuery = supabase.from('inventory_batches').delete().eq('batch_id', deletingId);
-        if (shopId) delQuery = delQuery.eq('shop_id', shopId);
-        const { error: delErr } = await delQuery;
-        if (!delErr) deletedRemotely = true;
-      } catch (e) {
-        console.warn('Hard delete failed, falling back to soft delete', e);
-      }
-
-      if (!deletedRemotely) {
-        let updateQuery = supabase.from('inventory_batches').update({ is_active: false }).eq('batch_id', deletingId);
-        if (shopId) updateQuery = updateQuery.eq('shop_id', shopId);
-        const { error: updErr } = await updateQuery;
-        if (updErr) throw updErr;
-      }
-
-      const itemToLog = items.find(i => i.batches && i.batches.some(b => b.batch_id === deletingId));
-      if (itemToLog) {
-        try {
-          let bumpQuery = supabase.from('product_master').update({ updated_at: new Date().toISOString() }).eq('barcode', itemToLog.barcode);
-          if (shopId) bumpQuery = bumpQuery.eq('shop_id', shopId);
-          await bumpQuery;
-        } catch (e) {}
-      }
-
-      try {
-        const batchNum = itemToLog?.batches?.find(b => b.batch_id === deletingId)?.batch_number || 'Unknown';
-        await supabase.from('audit_logs').insert([{
-          shop_id: shopId,
-          action_type: 'DELETE',
-          barcode: itemToLog ? itemToLog.barcode : 'Unknown',
-          item_name: itemToLog ? itemToLog.name : 'Unknown Item',
-          changes: `Deleted Batch #${batchNum}`,
-          performed_by: getPerformedBy()
-        }]);
-      } catch (err) {
-        console.error("Failed to log batch deletion", err);
-      }
-      
-      // Instantly update IndexedDB cache
-      const { initDB, saveInventoryBatch } = await import('./services/db.js');
-      const db = await initDB();
-      const allItems = await db.getAll('product_master');
-      const itemToUpdate = allItems.find(i => i.batches && i.batches.some(b => b.batch_id === deletingId));
-      if (itemToUpdate) {
-        itemToUpdate.batches = (itemToUpdate.batches || []).filter(b => b.batch_id !== deletingId && b.is_active !== false);
-        await saveInventoryBatch([itemToUpdate]);
-      }
+      const item = items.find(i => i.batches?.some(b => b.batch_id === deletingId));
+      await deleteBatch({ item, batch: item?.batches.find(b => b.batch_id === deletingId), batchId: deletingId, shopId });
 
       // Update React Query cache directly
       queryClient.setQueriesData({ queryKey: ['inventory_item'] }, (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          batches: (old.batches || []).filter(b => b.batch_id !== deletingId && b.is_active !== false)
-        };
+        return withoutBatch(old, deletingId);
       });
       
       queryClient.invalidateQueries({ queryKey: ['inventory'] });
@@ -469,6 +419,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
           
           if (validLocalItems.length > 0) {
             const auditLogs = validLocalItems.map(item => ({
+              shop_id: shopId,
               action_type: isRecycle ? 'RESTORE' : 'DELETE',
               barcode: item.barcode,
               item_name: item.name,

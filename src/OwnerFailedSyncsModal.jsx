@@ -1,20 +1,32 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
-import { deleteOfflineTransaction, requeueTransaction } from './services/db';
+import { deleteOfflineTransaction, getOfflineQueue, requeueTransaction } from './services/db';
+import { flushOfflineQueue } from './services/sync';
 import { formatDateTime } from './utils';
 import { buttonClass } from './components/ui';
 
-export default function OwnerFailedSyncsModal({ failedSyncs }) {
-  const { showAlert, showConfirm } = useApp();
+/** Sales saved on this device that the server refused. Anyone may retry; only the owner discards. */
+export default function OwnerFailedSyncsModal({ failedSyncs, onChanged }) {
+  const { showAlert, showConfirm, userRole } = useApp();
   const queryClient = useQueryClient();
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard-inventory-stats'] });
+    onChanged?.();
+  };
 
   const retryMutation = useMutation({
     mutationFn: async (id) => {
       await requeueTransaction(id);
+      await flushOfflineQueue(userRole || 'worker');
+      return (await getOfflineQueue()).find(tx => tx.id === id) || null;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
-      showAlert('Transaction requeued. It will attempt to sync shortly.', 'Success');
+    onSuccess: (left) => {
+      refresh();
+      if (!left) showAlert('The sale has been saved.', 'Success');
+      else if (left.status === 'failed') showAlert(`The sale still could not be saved: ${left.error_message || 'unknown reason'}`, "Couldn't save the sale");
+      else showAlert('The sale will be sent as soon as there is a connection.', 'Waiting to send');
     },
     onError: (error) => {
       showAlert(`Failed to requeue transaction: ${error.message}`, "Couldn't retry transaction");
@@ -26,7 +38,7 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
       await deleteOfflineTransaction(id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
+      refresh();
       showAlert('Transaction permanently discarded.', 'Discarded');
     },
     onError: (error) => {
@@ -76,12 +88,14 @@ export default function OwnerFailedSyncsModal({ failedSyncs }) {
                 </td>
                 <td className="p-3 text-center">
                   <div className="flex flex-col gap-2">
-                    <button onClick={() => handleRetry(tx.id)} className={buttonClass({ variant: 'primary', size: 'sm' })}>
-                      Retry
+                    <button onClick={() => handleRetry(tx.id)} disabled={retryMutation.isPending} className={buttonClass({ variant: 'primary', size: 'sm' })}>
+                      {retryMutation.isPending && retryMutation.variables === tx.id ? 'Sending…' : 'Retry'}
                     </button>
-                    <button onClick={() => handleDiscard(tx.id)} className={buttonClass({ variant: 'danger-outline', size: 'sm' })}>
-                      Discard
-                    </button>
+                    {userRole === 'owner' && (
+                      <button onClick={() => handleDiscard(tx.id)} disabled={retryMutation.isPending} className={buttonClass({ variant: 'danger-outline', size: 'sm' })}>
+                        Discard
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
