@@ -1,4 +1,4 @@
-import { formatINR } from '../../utils';
+import { formatINR, unitText } from '../../utils';
 import { Modal, Button, Input } from '../ui';
 import { isLooseByWeight } from '../../services/looseItems';
 
@@ -44,7 +44,7 @@ export default function LooseItemModal({
     >
       <div className="flex items-center justify-between gap-3 mb-3">
         <p className="text-base font-semibold text-[var(--text-primary)] break-words">{item.name}</p>
-        <span className="text-xs font-mono font-semibold text-[var(--color-accent)] shrink-0">#{item.barcode}{batch?.batch_number ? `-${String(batch.batch_number).padStart(2, '0')}` : ''}</span>
+        <span className="text-xs font-mono font-semibold text-[var(--color-accent)] shrink-0">{item.barcode}{batch?.batch_number ? `-${String(batch.batch_number).padStart(2, '0')}` : ''}</span>
       </div>
 
       {/* Stock info */}
@@ -59,7 +59,7 @@ export default function LooseItemModal({
 
       <Input
         id="loose-qty"
-        label={isCheckout && isLooseKg ? 'Enter Quantity in Grams (g)' : `Enter Quantity (${item.unit || 'PCS'})`}
+        label={isCheckout && isLooseKg ? 'Enter Quantity in Grams (g)' : `Enter Quantity (${unitText(item.unit)})`}
         size="lg"
         type="number"
         inputMode="decimal"
@@ -72,7 +72,7 @@ export default function LooseItemModal({
           setLooseItemModal({ ...looseItemModal, qty: (isNaN(v) || v < 0) ? '' : e.target.value });
         }}
         placeholder={isCheckout && isLooseKg ? 'e.g. 50, 100, 250' : '0'}
-        suffix={isCheckout && isLooseKg ? 'g' : String(item.unit || 'PCS').toLowerCase()}
+        suffix={isCheckout && isLooseKg ? 'g' : unitText(item.unit)}
       />
 
       {/* Quick gram presets during checkout */}

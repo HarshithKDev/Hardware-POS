@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { localToUtcIso, formatINR, billLabel, offlineReceiptRef, billIdFilter } from './utils';
+import { localToUtcIso, formatINR, billLabel, offlineReceiptRef, billIdFilter, unitText } from './utils';
 import { getPerformedBy } from './utils';
 import { supabase } from './supabaseClient';
 import { casUpdateRow } from './services/atomicStock';
@@ -838,7 +838,7 @@ export default function OwnerLedger({ isActive }) {
                   <td className="md:hidden block p-4 border-none">
                     <div className="flex justify-between items-center gap-2">
                       <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{isSearching ? formatDateTime(bill.created_at).full : formatDateTime(bill.created_at).timePart}</div>
-                      <span className={`shrink-0 text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--color-accent)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
+                      <span className={`shrink-0 text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
                     </div>
                     <div className="mt-2">{saleContents(bill, false)}</div>
                     {/* How it was paid is always at the left edge, so it lines up from card to card */}
@@ -1159,7 +1159,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                       <div className="text-xs text-[var(--text-secondary)] tabular-nums">
                         {Number(item.free_amount) > 0
                           ? `Given free (₹${formatINR(Number(item.free_amount), 2)}) · nothing to refund`
-                          : `Sold at: ₹${formatINR(Number(item.price_at_sale), 2)}/${item.unit || 'pc'}`}
+                          : `Sold at: ₹${formatINR(Number(item.price_at_sale), 2)}/${unitText(item.unit)}`}
                       </div>
                     </div>
                   </label>

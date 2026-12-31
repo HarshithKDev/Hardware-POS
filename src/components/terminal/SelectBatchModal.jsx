@@ -1,4 +1,4 @@
-import { formatINR } from '../../utils';
+import { formatINR, unitText } from '../../utils';
 import { Modal, Button } from '../ui';
 
 export default function SelectBatchModal({
@@ -52,11 +52,11 @@ export default function SelectBatchModal({
                 </div>
                 <div className="text-right">
                   <div className="flex items-center justify-end gap-3">
-                    <p className="text-xs font-mono text-[var(--color-accent)]">#{item.barcode}-{String(batch.batch_number).padStart(2,'0')}</p>
+                    <p className="text-xs font-mono text-[var(--color-accent)]">{item.barcode}-{String(batch.batch_number).padStart(2,'0')}</p>
                     <div className="text-sm font-semibold text-[var(--color-accent)]">
                       {isWarehouseDisabled 
                         ? (Number(batch.stock_store || 0) + Number(batch.stock_warehouse || 0)) 
-                        : (activeTab === 'receive' ? (batch.stock_warehouse || 0) : (batch[stockField] || 0))} {item.unit}
+                        : (activeTab === 'receive' ? (batch.stock_warehouse || 0) : (batch[stockField] || 0))} {unitText(item.unit)}
                     </div>
                   </div>
                   <div className="text-xs uppercase tracking-wider mt-1 text-[var(--text-tertiary)]">

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { getPerformedBy } from './utils';
+import { usePhoneLayout } from './hooks/useMediaQuery';
 import { supabase } from './supabaseClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApp } from './AppContext';
@@ -19,6 +20,7 @@ export default function OwnerCategories() {
   const [newSubcategory, setNewSubcategory] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
   // Phones show either the list or one category's sub-categories
+  const isPhone = usePhoneLayout();
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
   const handleResetCategories = () => {
@@ -295,7 +297,8 @@ export default function OwnerCategories() {
                 {categories.length === 0 ? 'No categories yet. Add your first one above.' : 'No category matches your search.'}
               </li>
             ) : visibleCategories.map(cat => {
-              const active = cat.name === activeName;
+              // Phones: nothing is highlighted until a category has been opened
+              const active = cat.name === (isPhone ? selectedCategory : activeName);
               const count = subCounts.get(cat.name) || 0;
               return (
                 <li key={cat.name}>

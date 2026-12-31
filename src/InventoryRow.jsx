@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { formatINR } from './utils';
+import { formatINR, stockUnit } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
 import { createPortal } from 'react-dom';
 import { useApp } from './AppContext';
@@ -75,7 +75,7 @@ export default function InventoryRow({
     };
   }, []);
 
-  const displayUnit = (item.unit?.toLowerCase() === 'kg' || item.unit?.toLowerCase() === 'grams') ? 'kg' : item.unit?.toLowerCase() === 'meter' ? 'm' : item.unit?.toLowerCase() === 'sqft' ? 'sqft' : (item.unit || '');
+  const displayUnit = item.unit ? stockUnit(item.unit) : '';
   const availableSubcategories = subcategories?.filter(sub => sub.category_name === (editData?.category || item.category)) || [];
   const activeBatches = useMemo(() => {
     const seenIds = new Set();
@@ -381,7 +381,7 @@ export default function InventoryRow({
         {/* MOBILE EDIT CARD LAYOUT */}
         <td className="md:hidden block p-4 text-left w-full border-none">
           <div className="flex justify-between items-center mb-3">
-            <span className="font-mono text-xs font-semibold text-[var(--color-accent)]">#{item.barcode}</span>
+            <span className="font-mono text-xs font-semibold text-[var(--color-accent)]">{item.barcode}</span>
             <input type="checkbox" checked={isSelected} onChange={() => onSelect(item.barcode)} onClick={e => e.stopPropagation()} aria-label={`Select ${item.name || item.barcode}`} className="w-5 h-5 rounded-md text-accent focus:ring-accent cursor-pointer" />
           </div>
           <div className="flex flex-col gap-2.5">
@@ -534,7 +534,7 @@ export default function InventoryRow({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-mono font-semibold text-[var(--color-accent)]">
-                  #{item.barcode}
+                  {item.barcode}
                 </span>
                 {item.is_loose_item && (
                   <span className="px-1.5 py-0.2 text-2xs font-semibold uppercase rounded-md bg-[var(--color-warning-bg)] text-[var(--color-warning)] border border-[var(--color-warning-border)]">
@@ -650,7 +650,7 @@ export default function InventoryRow({
       <td className="hidden md:table-cell p-2 w-24 text-sm text-center font-bold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: lowStore ? 'var(--color-error)' : 'var(--text-primary)' }}>
         {totalStore} <span className="text-xs font-normal text-[var(--text-secondary)]">{displayUnit}</span>
       </td>
-      <td className="hidden md:table-cell p-2 w-24 text-center">
+      <td className="hidden md:table-cell p-2 w-28 text-center">
         {viewType === 'recycle' ? (
           <button 
             onClick={(e) => {

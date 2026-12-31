@@ -538,7 +538,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
         <SortTh label="Warehouse" sortKey="whsestock" sort={listSort} onSort={handleSortClick} className="p-2 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
       )}
       <SortTh label={isWarehouseDisabled ? 'Stock' : 'Store'} sortKey="storestock" sort={listSort} onSort={handleSortClick} className="p-2 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
-      <th className="p-2 w-24 text-center">Actions</th>
+      <th className="p-2 w-28 text-center">Actions</th>
     </tr>
     // sortOption kept so the header's sort arrows always redraw when the sort changes
     // eslint-disable-next-line react-hooks/exhaustive-deps

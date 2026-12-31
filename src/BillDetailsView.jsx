@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { formatDateTime, formatINR, billLabel } from './utils';
+import { formatDateTime, formatINR, billLabel, unitText } from './utils';
 import { readRows } from './services/secureRead';
 import { withLegacyScrews } from './services/legacyScrews';
 import { LoadFailed } from './SharedUI';
@@ -295,7 +295,7 @@ export default function BillDetailsView({
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
                           {it.barcode && (
                             <span className="text-xs text-[var(--text-secondary)] font-mono">
-                              #{it.barcode}
+                              {it.barcode}
                             </span>
                           )}
                           {it.instance_barcode && (
@@ -324,7 +324,7 @@ export default function BillDetailsView({
                       <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
                         <span className="text-2xs text-[var(--text-secondary)] uppercase block">Qty</span>
                         <span className="font-semibold text-[var(--text-primary)] tabular-nums">
-                          {qty} <span className="text-2xs uppercase font-normal">{it.unit || 'PCS'}</span>
+                          {qty} <span className="text-xs font-normal">{unitText(it.unit)}</span>
                         </span>
                       </div>
 
@@ -407,7 +407,7 @@ export default function BillDetailsView({
                           <div className="flex items-center justify-center gap-2 mt-0.5 flex-wrap">
                             {it.barcode && (
                               <span className="text-xs text-[var(--text-secondary)] font-mono">
-                                #{it.barcode}
+                                {it.barcode}
                               </span>
                             )}
                             {it.instance_barcode && (
@@ -420,7 +420,7 @@ export default function BillDetailsView({
 
                         <td className="py-3 px-3 text-center font-medium" style={{ borderRight: '1px solid var(--border-medium)' }}>
                           <span className="font-semibold text-sm text-[var(--text-primary)] tabular-nums">{qty}</span>
-                          <span className="text-xs font-normal text-[var(--text-secondary)] uppercase ml-1">{it.unit || 'PCS'}</span>
+                          <span className="text-xs font-normal text-[var(--text-secondary)] ml-1">{unitText(it.unit)}</span>
                         </td>
 
                         <td className="py-3 px-3 text-center font-medium text-sm text-[var(--text-secondary)] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>

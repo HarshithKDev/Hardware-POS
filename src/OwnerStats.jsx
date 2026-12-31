@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
-import { localToUtcIso, formatINR } from './utils';
+import { localToUtcIso, formatINR, unitText, stockUnit } from './utils';
 import { createPortal } from 'react-dom';
 import { supabase } from './supabaseClient';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
@@ -148,7 +148,7 @@ function DayChange({ figure, isToday }) {
   const pct = previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
   const Icon = current > previous ? TrendingUp : TrendingDown;
   return (
-    <p className="text-xs mt-1 text-[var(--text-secondary)] tabular-nums">
+    <p className="text-xs font-normal mt-1 text-[var(--text-secondary)] tabular-nums">
       {pct !== null && pct !== 0 && (
         <span className={`font-semibold ${pct > 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'}`}>
           <Icon className="inline w-3.5 h-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />
@@ -1399,6 +1399,7 @@ export default function OwnerStats({ isActive }) {
       <div className={`grid grid-cols-2 ${isWarehouseDisabled ? 'md:grid-cols-3' : 'lg:grid-cols-[1fr_1fr_1.1fr_1.7fr]'} gap-3 lg:gap-4`}>
         <StatCard
           title={isWarehouseDisabled ? "Low Stock" : "Store Low Stock"}
+          sizeFor={stockRowSize}
           value={lowStoreItems.length}
           onClick={() => openStockList('low-store')}
           clickLabel="View low stock items"
@@ -1406,6 +1407,7 @@ export default function OwnerStats({ isActive }) {
         {!isWarehouseDisabled && (
           <StatCard
             title="Warehouse Low Stock"
+            sizeFor={stockRowSize}
             value={lowWarehouseItems.length}
             onClick={() => openStockList('low-warehouse')}
             clickLabel="View warehouse low stock"
@@ -1530,7 +1532,7 @@ export default function OwnerStats({ isActive }) {
                             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
                               <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
                                 <span className="text-2xs text-[var(--text-secondary)] uppercase block">Qty</span>
-                                <span className="font-semibold text-[var(--text-primary)] tabular-nums">{item.qty} {item.unit}</span>
+                                <span className="font-semibold text-[var(--text-primary)] tabular-nums">{item.qty} {unitText(item.unit)}</span>
                               </div>
                               <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
                                 <span className="text-2xs text-[var(--text-secondary)] uppercase block">Cost</span>
@@ -1567,7 +1569,7 @@ export default function OwnerStats({ isActive }) {
                         ) : sortedSalesDetails.map((item, idx) => (
                           <tr key={idx} className="hover:bg-[var(--bg-hover)] transition-colors" style={{ borderBottom: '1px solid var(--border-medium)' }}>
                             <td className="p-3 text-sm font-medium" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>{item.name}</td>
-                            <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>{item.qty} {item.unit}</td>
+                            <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>{item.qty} {unitText(item.unit)}</td>
                             <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineCost, 2)}</td>
                             <td className="p-3 text-sm text-center tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>₹{formatINR(item.lineRev, 2)}</td>
                             <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: profitColor(item.lineProfit) }}>{signedINR(item.lineProfit)}</td>
@@ -1664,17 +1666,17 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </div>
                           <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded-md border border-[var(--border-medium)]">
-                            #{item.barcode}
+                            {item.barcode}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
                           <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
                             <span className="text-2xs text-[var(--text-secondary)] uppercase block">Min Alert</span>
-                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
+                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {stockUnit(item.unit)}</span>
                           </div>
                           <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
                             <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">Current Stock</span>
-                            <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_store} {item.unit || 'PCS'}</span>
+                            <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_store} {stockUnit(item.unit)}</span>
                           </div>
                         </div>
                         <BatchStockList item={item} field="stock_store" />
@@ -1699,17 +1701,17 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </div>
                           <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded-md border border-[var(--border-medium)]">
-                            #{item.barcode}
+                            {item.barcode}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
                           <div className="bg-[var(--bg-tertiary)]/50 p-1.5 rounded-md">
                             <span className="text-2xs text-[var(--text-secondary)] uppercase block">Min Alert</span>
-                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</span>
+                            <span className="font-bold text-[var(--text-tertiary)] tabular-nums">{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {stockUnit(item.unit)}</span>
                           </div>
                           <div className="bg-[var(--color-error-bg)] border border-[var(--color-error-border)] p-1.5 rounded-md">
                             <span className="text-2xs text-[var(--color-error)] uppercase block font-semibold">In Warehouse</span>
-                            <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_warehouse} {item.unit || 'PCS'}</span>
+                            <span className="font-bold text-[var(--color-error)] tabular-nums">{item.stock_warehouse} {stockUnit(item.unit)}</span>
                           </div>
                         </div>
                         <BatchStockList item={item} field="stock_warehouse" />
@@ -1734,7 +1736,7 @@ export default function OwnerStats({ isActive }) {
                             )}
                           </div>
                           <span className="text-xs font-mono text-[var(--color-accent)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded-md border border-[var(--border-medium)]">
-                            #{item.barcode}
+                            {item.barcode}
                           </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-medium)] text-center text-xs">
@@ -1801,9 +1803,9 @@ export default function OwnerStats({ isActive }) {
                               <span className="block text-xs font-normal text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD} {stockUnit(item.unit)}</td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>
-                            {item.stock_store} {item.unit || 'PCS'}
+                            {item.stock_store} {stockUnit(item.unit)}
                             {hasBatchBreakdown(item, 'stock_store') && (
                               <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help tabular-nums">{stockBatches(item, 'stock_store').length} batches</span>
                             )}
@@ -1831,9 +1833,9 @@ export default function OwnerStats({ isActive }) {
                               <span className="block text-xs font-normal text-[var(--text-secondary)]">{[item.category, item.sub_category].filter(Boolean).join(' › ')}</span>
                             )}
                           </td>
-                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {item.unit || 'PCS'}</td>
+                          <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)' }}>{item.min_quantity_warehouse ?? WAREHOUSE_LOW_STOCK_THRESHOLD} {stockUnit(item.unit)}</td>
                           <td className="p-3 text-sm text-center font-bold tabular-nums" style={{ color: 'var(--color-error)' }}>
-                            {item.stock_warehouse} {item.unit || 'PCS'}
+                            {item.stock_warehouse} {stockUnit(item.unit)}
                             {hasBatchBreakdown(item, 'stock_warehouse') && (
                               <span className="block text-2xs font-medium text-[var(--text-tertiary)] cursor-help tabular-nums">{stockBatches(item, 'stock_warehouse').length} batches</span>
                             )}

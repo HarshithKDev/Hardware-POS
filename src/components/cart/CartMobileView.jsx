@@ -2,12 +2,12 @@ import React from 'react';
 import { isLooseByWeight } from '../../services/looseItems';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { buttonClass } from '../ui/Button';
-import { formatINR } from '../../utils';
+import { formatINR, unitText } from '../../utils';
 
 /** Mobile cart view */
 import { useCart } from '../../contexts/CartContext';
 import { useApp } from '../../AppContext';
-import { formatUnitBadge, emptyCartTitle } from './CartTable';
+import { emptyCartTitle } from './CartTable';
 import useScanFlash, { scanFlashClass } from './useScanFlash';
 
 const CartMobileView = React.memo(function CartMobileView({ 
@@ -49,7 +49,7 @@ const CartMobileView = React.memo(function CartMobileView({
               className={buttonClass({ variant: 'secondary', size: 'lg', fullWidth: true })}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Back to Local Cart
+              Back to Current Bill
             </button>
           </div>
         </div>
@@ -69,7 +69,7 @@ const CartMobileView = React.memo(function CartMobileView({
         <div className="flex justify-between items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold leading-snug break-words text-[var(--text-primary)]">{item.name}</p>
-            <p className="font-mono text-xs mt-0.5 text-[var(--color-accent)]">#{item.scanned_barcode || item.barcode}</p>
+            <p className="font-mono text-xs mt-0.5 text-[var(--color-accent)]">{item.scanned_barcode || item.barcode}</p>
           </div>
           <button
             type="button"
@@ -98,7 +98,7 @@ const CartMobileView = React.memo(function CartMobileView({
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onUpdateQuantity(item.id, Number(item.quantity) + 1)} aria-label={`Increase ${item.name} quantity`} className="w-11 h-11 flex items-center justify-center text-lg font-semibold text-[var(--text-secondary)] active:bg-[var(--bg-hover)] border-l border-[var(--border-medium)] select-none" style={{ borderRadius: 0 }}>+</button>
             </div>
             <span className="text-sm text-[var(--text-secondary)]">
-              {formatUnitBadge(item.unit)}
+              {unitText(item.unit)}
             </span>
           </div>
           {activeTab === 'receive' && (
@@ -137,10 +137,10 @@ const CartMobileView = React.memo(function CartMobileView({
               </button>
             </div>
             {item.pieceLength && (
-              <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {item.unit}</p>
+              <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {unitText(item.unit)}</p>
             )}
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-xs">
-            <span className="font-mono text-[var(--color-accent)]">#{item.scanned_barcode || item.barcode}</span>
+            <span className="font-mono text-[var(--color-accent)]">{item.scanned_barcode || item.barcode}</span>
             {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
               <span className="font-medium text-[var(--text-secondary)] tabular-nums">
                 MRP: ₹{formatINR(Number(item.price || 0), 2)}{item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''} • <span tabIndex={-1} className="outline-none group/msp cursor-help tabular-nums">MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline tabular-nums">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}</span></span>}</span>
@@ -156,7 +156,7 @@ const CartMobileView = React.memo(function CartMobileView({
         <div className="flex flex-wrap items-end gap-2">
         <div className="shrink-0 flex flex-col gap-1">
           <span aria-hidden="true" className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Qty{isScrewItem || isLooseKgUnit ? '' : ` (${formatUnitBadge(item.unit)})`}
+            Qty{isScrewItem || isLooseKgUnit ? '' : <span className="normal-case"> ({unitText(item.unit)})</span>}
           </span>
           {item.is_cuttable ? (
             <div className="flex items-center">

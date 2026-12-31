@@ -12,7 +12,7 @@ export function stockBatches(item, field) {
       return {
         key: b.batch_id || b.id || `${no}-${i}`,
         no,
-        label: `#${item.barcode}-${String(no).padStart(2, '0')}`,
+        label: `${item.barcode}-${String(no).padStart(2, '0')}`,
         qty: Number(b[field] || 0),
         mrp: Number(b.selling_price ?? item.price ?? 0),
       };

@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { formatINR } from '../utils';
+import { formatINR, stockUnit } from '../utils';
 import { stockBatches } from '../services/batchStock';
 
 function BatchRows({ rows, unit }) {
@@ -23,7 +23,7 @@ export function BatchStockList({ item, field }) {
   return (
     <div className="pt-2 border-t border-[var(--border-medium)]">
       <span className="text-2xs text-[var(--text-secondary)] block mb-1">Stock by batch</span>
-      <BatchRows rows={rows} unit={item.unit || 'PCS'} />
+      <BatchRows rows={rows} unit={stockUnit(item.unit)} />
     </div>
   );
 }
@@ -51,9 +51,9 @@ export function BatchHoverCard({ item, field, rect }) {
     <div role="tooltip" style={style} className="pointer-events-none rounded-lg border border-[var(--border-light)] bg-[var(--bg-tertiary)] shadow-2xl p-3">
       <div className="flex items-center justify-between mb-2 text-xs font-semibold text-[var(--text-secondary)] uppercase">
         <span>{rows.length === 1 ? '1 batch' : `${rows.length} batches`}</span>
-        <span className="tabular-nums">Total {total} {item.unit || 'PCS'}</span>
+        <span className="tabular-nums">Total {total} {stockUnit(item.unit)}</span>
       </div>
-      <BatchRows rows={rows} unit={item.unit || 'PCS'} />
+      <BatchRows rows={rows} unit={stockUnit(item.unit)} />
     </div>,
     document.body
   );

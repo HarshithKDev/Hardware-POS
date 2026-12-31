@@ -1,3 +1,4 @@
+import { stockUnit } from '../../utils';
 import { useState } from 'react';
 import { Modal, Button, Input, FieldLabel } from '../ui';
 
@@ -14,7 +15,7 @@ export default function ScrapStockModal({ isOpen, item, batch, isWarehouseDisabl
 
   if (!isOpen || !item || !batch) return null;
 
-  const unit = item.unit || 'PCS';
+  const unit = stockUnit(item.unit);
   const store = Number(batch.stock_store || 0);
   const whse = Number(batch.stock_warehouse || 0);
   const available = isWarehouseDisabled ? store + whse : (location === 'warehouse' ? whse : store);
@@ -78,7 +79,7 @@ export default function ScrapStockModal({ isOpen, item, batch, isWarehouseDisabl
           value={qty}
           onChange={(e) => { setQty(e.target.value); setError(''); }}
           placeholder="e.g. 10"
-          suffix={String(unit).toLowerCase()}
+          suffix={unit}
         />
 
         <Input

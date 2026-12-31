@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { localToUtcIso, formatINR } from './utils';
+import { localToUtcIso, formatINR, unitText } from './utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
 import { debounce, formatDateTime, formatDayHeader, ilikeAny, useSessionState } from './utils';
@@ -80,7 +80,7 @@ const ACTION_TITLE = { SALE: 'Sale', BILL: 'Bill', SHOWROOM: 'Showroom dispatch'
  *  - a plain sentence (expenses, staff, categories…) → shown as is, no details.
  */
 export function describeLogChange(actionType, rawChanges, unit) {
-  const u = unit ? ` ${String(unit).toLowerCase()}` : '';
+  const u = unit ? ` ${unitText(unit)}` : '';
   const raw = typeof rawChanges === 'string' ? rawChanges.trim() : '';
   if (!raw || raw === '—') return { summary: '—', details: [] };
 
@@ -316,7 +316,7 @@ export default function OwnerAuditLogs() {
       if (auditError) throw auditError;
 
       const formatChangesText = (changesStr, unit) => {
-        const u = unit ? ` ${unit}` : '';
+        const u = unit ? ` ${unitText(unit)}` : '';
         if (!changesStr) return '—';
         if (typeof changesStr === 'string' && (changesStr.trim().startsWith('{') || changesStr.trim().startsWith('['))) {
           try {
@@ -431,26 +431,12 @@ export default function OwnerAuditLogs() {
         
         <div className="flex flex-col md:flex-row gap-2 md:gap-3 w-full items-start md:items-center">
 
-          {/* Laptops: opens the filters above the list */}
-          <button
-            onClick={() => setShowAdvanced(!showAdvanced)}
-            className="max-md:hidden tap-area relative h-10 px-4 text-sm font-semibold rounded-md flex items-center gap-2 transition-colors shrink-0 cursor-pointer" aria-pressed={showAdvanced}
-            style={{
-              backgroundColor: showAdvanced ? 'var(--color-accent-solid)' : 'var(--bg-input)',
-              border: showAdvanced ? '1px solid var(--color-accent-solid)' : '1px solid var(--border-medium)',
-              color: showAdvanced ? 'var(--text-on-solid)' : 'var(--text-primary)'
-            }}
-          >
-            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-            Filters
-          </button>
-
           <div className="flex gap-2 w-full md:w-80 shrink-0">
           {/* Quick Search across all data */}
           <div className="relative flex-1 min-w-0">
             <input
               type="text"
-              placeholder="Search barcode, item, or user…"
+              placeholder="Search item or user…"
               aria-label="Search audit logs by barcode, item or user"
               value={searchTerm}
               onChange={handleSearchChange}
@@ -481,6 +467,20 @@ export default function OwnerAuditLogs() {
           <FilterToggle open={sheetOpen} onToggle={() => setSheetOpen(true)} count={activeFilterCount} />
           </div>
 
+          {/* Laptops: opens the filters above the list */}
+          <button
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className="max-md:hidden tap-area relative h-10 px-4 text-sm font-semibold rounded-md flex items-center gap-2 transition-colors shrink-0 cursor-pointer" aria-pressed={showAdvanced}
+            style={{
+              backgroundColor: showAdvanced ? 'var(--color-accent-solid)' : 'var(--bg-input)',
+              border: showAdvanced ? '1px solid var(--color-accent-solid)' : '1px solid var(--border-medium)',
+              color: showAdvanced ? 'var(--text-on-solid)' : 'var(--text-primary)'
+            }}
+          >
+            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+            Filter
+          </button>
+
           {/* Day Navigation & Date Picker */}
           {!isSearching && isPhone ? (
             <DayBar
@@ -494,7 +494,7 @@ export default function OwnerAuditLogs() {
               <span className="text-[var(--text-secondary)]">{isLoading ? 'Loading…' : error ? 'Not loaded' : `${filteredLogs.length} ${filteredLogs.length === 1 ? 'log' : 'logs'}`}</span>
             </DayBar>
           ) : !isSearching ? (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 md:ml-auto">
               <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Date:</span>
               <DateField
                 value={currentDay}

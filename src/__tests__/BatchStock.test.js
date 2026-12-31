@@ -13,8 +13,8 @@ const item = {
 describe('stockBatches (low stock batch breakdown)', () => {
   it('lists active batches oldest first with their quantity and MRP', () => {
     expect(stockBatches(item, 'stock_store').map(({ label, qty, mrp }) => ({ label, qty, mrp }))).toEqual([
-      { label: '#1306-01', qty: 1, mrp: 450 }, // no batch MRP: the product price
-      { label: '#1306-02', qty: 1, mrp: 480 },
+      { label: '1306-01', qty: 1, mrp: 450 }, // no batch MRP: the product price
+      { label: '1306-02', qty: 1, mrp: 480 },
     ]);
     expect(stockBatches(item, 'stock_warehouse').map(r => r.qty)).toEqual([3, 0]);
   });

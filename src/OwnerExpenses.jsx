@@ -12,6 +12,7 @@ const EXPENSE_SORT = {
   reason: { get: (e) => e.reason || '', textual: true },
   staff: { get: (e) => e.worker_name || 'General', textual: true },
   amount: (e) => Number(e.amount) || 0,
+  payment: { get: (e) => e.payment_mode || '', textual: true },
   by: { get: (e) => e.recorded_by || '', textual: true },
 };
 const EXPENSE_SORT_OPTIONS = [
@@ -490,7 +491,7 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                       <span title={exp.reason || 'Expense'} className="min-w-0 font-semibold text-sm leading-snug line-clamp-2 break-words text-[var(--text-primary)]">
                         {exp.reason || 'Expense'}
                       </span>
-                      <span className="text-base font-bold tabular-nums text-[var(--color-accent)]">
+                      <span className="text-base font-bold tabular-nums text-[var(--text-primary)]">
                         ₹{formatINR(totalAmt, 2)}
                       </span>
                     </div>
@@ -519,17 +520,18 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
               <table className="w-full text-center border-collapse">
                 <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
                   <tr className="h-10 text-2xs font-semibold uppercase tracking-wider text-center" style={{ color: 'var(--text-secondary)' }}>
-                    <SortTh label="Date & Time" sortKey="date" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[21%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Description" sortKey="reason" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[28%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Staff / Category" sortKey="staff" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[20%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
-                    <SortTh label="Amount" sortKey="amount" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[15%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Date & Time" sortKey="date" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[17%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Description" sortKey="reason" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[25%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Staff / Category" sortKey="staff" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[17%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Payment" sortKey="payment" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[11%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                    <SortTh label="Amount" sortKey="amount" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[13%]" style={{ borderRight: '1px solid var(--border-medium)' }} />
                     <SortTh label="Recorded By" sortKey="by" sort={expSort} onSort={toggleExpSort} className="px-2 xl:px-3.5 text-center w-[12%]" style={canDelete ? { borderRight: '1px solid var(--border-medium)' } : undefined} />
                     {canDelete && <th className="px-2 text-center w-[96px]">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="text-sm font-medium">
                   {visibleExpenses.length === 0 && (
-                    <tr><td colSpan={canDelete ? 6 : 5} className="py-16 text-center text-sm text-[var(--text-tertiary)]">No expenses for these dates</td></tr>
+                    <tr><td colSpan={canDelete ? 7 : 6} className="py-16 text-center text-sm text-[var(--text-tertiary)]">No expenses for these dates</td></tr>
                   )}
                   {sortedExpenses.map((exp) => {
                     const totalAmt = Number(exp.amount) || 0;
@@ -550,10 +552,14 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
 
                         <td className="p-2 xl:p-3.5 text-center align-middle xl:whitespace-nowrap text-sm font-medium capitalize" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
                           {exp.worker_name || 'General'}
-                          {exp.category && <span className="block text-xs normal-case opacity-80">{exp.category}{exp.payment_mode ? ` · ${exp.payment_mode}` : ''}</span>}
+                          {exp.category && <span className="block text-xs normal-case opacity-80">{exp.category}</span>}
                         </td>
 
-                        <td className="p-2 xl:p-3.5 text-center align-middle whitespace-nowrap font-bold text-sm tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
+                        <td className="p-2 xl:p-3.5 text-center align-middle whitespace-nowrap" style={{ borderRight: '1px solid var(--border-medium)' }}>
+                          <PaymentBadge method={exp.payment_mode} />
+                        </td>
+
+                        <td className="p-2 xl:p-3.5 text-center align-middle whitespace-nowrap font-bold text-sm tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
                           ₹{formatINR(totalAmt, 2)}
                           {exp._pending && <span className="block text-2xs font-semibold uppercase text-[var(--color-warning)]">Not synced</span>}
                         </td>
@@ -579,10 +585,10 @@ export default function OwnerExpenses({ isOwner = false, cashierName: propCashie
                 </tbody>
                 <tfoot className="sticky bottom-0 z-10 bg-[var(--bg-tertiary)] border-t border-t-[var(--border-medium)]">
                   <tr className="h-11">
-                    <td colSpan={3} className="px-2 xl:px-3.5 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
+                    <td colSpan={4} className="px-2 xl:px-3.5 text-right text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', borderRight: '1px solid var(--border-medium)' }}>
                       Total ({visibleExpenses.length} {visibleExpenses.length === 1 ? 'expense' : 'expenses'})
                     </td>
-                    <td className="px-2 xl:px-3.5 text-center text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)' }}>
+                    <td className="px-2 xl:px-3.5 text-center text-sm font-bold tabular-nums whitespace-nowrap" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)' }}>
                       ₹{formatINR(totalExpenses, 2)}
                     </td>
                     <td colSpan={canDelete ? 2 : 1} />

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { deleteBatch, withoutBatch } from './services/deleteBatch';
-import { getPerformedBy, priceInputValue, formatINR } from './utils';
+import { getPerformedBy, priceInputValue, formatINR, stockUnit } from './utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
 import { casUpdateRow, scrapBatchStock } from './services/atomicStock';
@@ -725,7 +725,7 @@ export default function BatchDetailsView({
     );
   }
 
-  const displayUnit = (item.unit?.toLowerCase() === 'kg' || item.unit?.toLowerCase() === 'grams') ? 'kg' : item.unit?.toLowerCase() === 'meter' ? 'm' : item.unit?.toLowerCase() === 'sqft' ? 'sqft' : (item.unit || 'PCS');
+  const displayUnit = stockUnit(item.unit);
 
   const openBox = () => {
     const inStore = Number(activeBatch.stock_store || 0) + (isWarehouseDisabled ? Number(activeBatch.stock_warehouse || 0) : 0);
@@ -873,7 +873,7 @@ export default function BatchDetailsView({
               <span 
                 className="px-2 py-0.5 text-xs font-mono font-semibold rounded-md shrink-0 text-[var(--color-accent)] bg-[var(--color-accent-bg)] border border-[var(--color-accent)]/30"
               >
-                #{item.barcode}
+                {item.barcode}
               </span>
 
               {item.is_loose_item && (
