@@ -24,7 +24,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }) {
       title: 'Checkout & Billing',
       icon: <ShoppingBag className="w-4 h-4 text-[var(--color-accent)]" />,
       shortcuts: [
-        { keys: ['F2', '/'], description: 'Focus Barcode Scanner / Product Search' },
+        { keys: ['F2', '/'], description: 'Go to the search box' },
         { keys: ['F4', 'Space'], description: 'Open Checkout & Payment Modal' },
         { keys: ['F7'], description: 'Hold Active Cart' },
         { keys: ['F8'], description: 'Clear / Cancel Current Cart' },

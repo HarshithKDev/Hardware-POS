@@ -379,7 +379,7 @@ export default function OwnerSettings() {
                   {isLoading ? (
                     <>Saving…</>
                   ) : (
-                    <><Save size={14} /> Save<span className="max-sm:hidden">&nbsp;Changes</span></>
+                    <><Save size={14} /> <span>Save<span className="max-sm:hidden"> Changes</span></span></>
                   )}
                 </button>
               </div>

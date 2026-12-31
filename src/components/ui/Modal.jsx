@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CloseButton from './CloseButton';
+import { useBackToClose } from '../../hooks/useBackToClose';
 
 // Pop-ups sit above the top bar (--z-header) and below alerts (--z-alert): see the z-index list in index.css.
 
@@ -48,6 +49,7 @@ export default function Modal({
   children,
 }) {
   const panelRef = useRef(null);
+  useBackToClose(isOpen, onClose);
   // Who opened the pop-up, noted while it is first drawn: a field inside with autoFocus takes
   // focus before any effect runs, so noting it later would record that field instead.
   const [openedBy, setOpenedBy] = useState(() => ({ isOpen, el: isOpen && typeof document !== 'undefined' ? document.activeElement : null }));

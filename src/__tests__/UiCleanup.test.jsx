@@ -1,5 +1,5 @@
 // Fixes from the UI review: buttons that vanished, dates on Expenses, plain wording.
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { createFakeSupabase } from './helpers/fakeSupabase';
 import * as AppContext from '../AppContext';

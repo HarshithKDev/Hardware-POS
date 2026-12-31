@@ -1211,7 +1211,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                 </div>
                 
                 <div className="flex justify-between items-center text-xs pt-2 border-t border-[var(--border-light)]">
-                  <span className="text-[var(--text-secondary)]">Purchased: {maxQty} {item.unit}</span>
+                  <span className="text-[var(--text-secondary)]">Purchased: {maxQty} {unitText(item.unit)}</span>
                   {!isCuttable && (
                     <span className="font-bold text-[var(--text-primary)] tabular-nums">Item Refund: ₹{formatINR((Number(item.price_at_sale) * returnQty), 2)}</span>
                   )}

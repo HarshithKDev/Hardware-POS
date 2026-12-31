@@ -686,7 +686,7 @@ export default function OwnerInventory({ viewType, onOpenBatchDetails, onFiltere
         {isLoading ? (
           <TableSkeleton rows={10} cols={6} label="Loading inventory…" />
         ) : items.length === 0 && inventoryData?.catalogUnavailable ? (
-          <LoadFailed what="the product list (this device has no saved copy yet)" onRetry={() => refetchInventory()} />
+          <LoadFailed what="the item list (this device has no saved copy yet)" onRetry={() => refetchInventory()} />
         ) : items.length === 0 ? (
           <EmptyState message="No items found matching the search." icon="search" />
         ) : (

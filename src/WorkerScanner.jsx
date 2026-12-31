@@ -298,7 +298,7 @@ export default function WorkerScanner({ cashierName }) {
       });
     } catch (e) {
       console.error(e);
-      showAlert("Error processing scan", "Couldn't add item");
+      showAlert("That scan did not work. Scan the label again.", "Couldn't add item");
     }
   };
 

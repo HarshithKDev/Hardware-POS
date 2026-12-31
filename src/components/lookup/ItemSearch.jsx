@@ -89,7 +89,7 @@ export default function ItemSearch({ onPick, showStock }) {
       ) : (
         <p className="py-3 text-sm text-center text-[var(--text-secondary)]" role="status">
           {isFetching ? 'Searching…'
-            : isError || data?.catalogUnavailable ? 'The product list couldn’t be loaded. Check the internet connection.'
+            : isError || data?.catalogUnavailable ? 'The item list couldn’t be loaded. Check the internet connection.'
               : `No items found for “${query}”.`}
         </p>
       ))}

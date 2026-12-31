@@ -6,7 +6,7 @@ import { useApp } from './AppContext';
 import { calculateMSP, formatINR, ilikeAny, orValue, stockUnit, cameraErrorText } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD } from './constants';
 import PageTitleReset from './components/PageTitleReset';
-import { AlertTriangle, Camera, RefreshCw, Eye, Search } from 'lucide-react';
+import { AlertTriangle, Camera, Eye, Search } from 'lucide-react';
 import { buttonClass } from './components/ui';
 import ItemSearch from './components/lookup/ItemSearch';
 import { useLatest } from './hooks/useLatest';
@@ -234,7 +234,7 @@ export default function WorkerPriceCheck() {
       setIsScanning(false);
     } catch (err) {
       console.error("Item lookup error:", err);
-      showAlert("Failed to retrieve item information.", "Couldn't load item");
+      showAlert("The item could not be opened. Try again.", "Couldn't load item");
     }
   };
   // Price or stock changed while the item is on screen: show the new numbers
@@ -487,7 +487,7 @@ export default function WorkerPriceCheck() {
                   }}
                   className={buttonClass({ variant: 'primary', size: 'md' })}
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <Camera className="w-4 h-4" aria-hidden="true" />
                   Start Camera
                 </button>
               </div>

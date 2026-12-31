@@ -26,15 +26,19 @@ function fieldName(button, ariaLabel) {
 /**
  * The app's own dropdown. Written like a normal <select>, with <option> children, and onChange gets
  * the same `e.target.value` (always text), but the list is drawn by the app, not by the phone.
+ *  placeholder: words shown while nothing is chosen
+ *  onCreate(name): lets a new name be typed in the list and added
  */
-export default function Select({ value, onChange, children, className = '', disabled, required, 'aria-label': ariaLabel, ...rest }) {
+export default function Select({ value, onChange, children, className = '', placeholder, onCreate, disabled, required, 'aria-label': ariaLabel, ...rest }) {
   const buttonRef = useRef(null);
   const listId = useId();
   const [title, setTitle] = useState(null); // the sheet's title while the list is open
   const isOpen = title !== null;
   const options = readOptions(children);
   const current = String(value ?? '');
-  const shown = options.find(o => o.value === current) || options[0];
+  // A name just added is chosen before the list has loaded it again
+  const shown = options.find(o => o.value === current)
+    || (placeholder === undefined ? options[0] : current ? { value: current, label: current } : null);
 
   const open = () => setTitle(fieldName(buttonRef.current, ariaLabel));
   const close = () => setTitle(null);
@@ -65,22 +69,25 @@ export default function Select({ value, onChange, children, className = '', disa
           open();
         }}
       >
-        {shown?.label || '\u00a0'}
+        {shown?.label || (placeholder ? <span className="text-[var(--text-tertiary)]">{placeholder}</span> : '\u00a0')}
       </button>
-      {isOpen && <OptionList anchorRef={buttonRef} listId={listId} title={title} options={options} current={shown?.value} onPick={pick} onClose={close} />}
+      {isOpen && <OptionList anchorRef={buttonRef} listId={listId} title={title} options={options} current={shown?.value} onPick={pick} onCreate={onCreate && ((name) => { close(); onCreate(name); })} onClose={close} />}
     </>
   );
 }
 
-function OptionList({ anchorRef, listId, title, options, current, onPick, onClose }) {
+function OptionList({ anchorRef, listId, title, options, current, onPick, onCreate, onClose }) {
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
   const listRef = useRef(null);
   const typed = useRef({ text: '', at: 0 });
   const [search, setSearch] = useState('');
   const [active, setActive] = useState(() => Math.max(0, options.findIndex(o => o.value === current)));
-  const hasSearch = options.length >= SEARCH_FROM;
+  const hasSearch = options.length >= SEARCH_FROM || Boolean(onCreate);
   const words = search.trim().toLowerCase();
-  const list = words ? options.filter(o => o.label.toLowerCase().includes(words)) : options;
+  const found = words ? options.filter(o => o.label.toLowerCase().includes(words)) : options;
+  const canCreate = onCreate && words && !options.some(o => o.label.trim().toLowerCase() === words);
+  const list = canCreate ? [...found, { value: '\0new', label: `Create "${search.trim()}"`, isNew: true }] : found;
+  const choose = (o) => (o.isNew ? onCreate(search.trim()) : onPick(o));
   const activeId = list[active] ? `${listId}-${active}` : undefined;
 
   useEffect(() => {
@@ -100,15 +107,15 @@ function OptionList({ anchorRef, listId, title, options, current, onPick, onClos
     else if (e.key === 'Enter' || (e.key === ' ' && !hasSearch)) {
       if (e.target.closest?.('button')) return; // the sheet's close button
       e.preventDefault();
-      if (list[active] && !list[active].disabled) onPick(list[active]);
+      if (list[active] && !list[active].disabled) choose(list[active]);
     } else if (!hasSearch && e.key === 'Home') { e.preventDefault(); move(0, 1); }
     else if (!hasSearch && e.key === 'End') { e.preventDefault(); move(list.length - 1, -1); }
     else if (!hasSearch && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       // Typing the first letters jumps to that choice, as in any dropdown
       const text = (e.timeStamp - typed.current.at < 800 ? typed.current.text : '') + e.key.toLowerCase();
       typed.current = { text, at: e.timeStamp };
-      const found = list.findIndex(o => !o.disabled && o.label.toLowerCase().startsWith(text));
-      if (found >= 0) setActive(found);
+      const match = list.findIndex(o => !o.disabled && o.label.toLowerCase().startsWith(text));
+      if (match >= 0) setActive(match);
     }
   };
 
@@ -121,7 +128,7 @@ function OptionList({ anchorRef, listId, title, options, current, onPick, onClos
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setActive(0); }}
-            placeholder="Search…"
+            placeholder={onCreate ? 'Search or type a new name…' : 'Search…'}
             aria-label={`Search: ${title}`}
             aria-controls={listId}
             aria-activedescendant={activeId}
@@ -152,16 +159,16 @@ function OptionList({ anchorRef, listId, title, options, current, onPick, onClos
               aria-selected={isCurrent}
               aria-disabled={o.disabled || undefined}
               data-active={i === active}
-              onClick={() => { if (!o.disabled) onPick(o); }}
+              onClick={() => { if (!o.disabled) choose(o); }}
               onMouseMove={() => { if (canHover && i !== active && !o.disabled) setActive(i); }}
-              className={`flex items-center justify-between gap-3 px-5 sm:px-3 py-3 sm:py-2 text-base sm:text-sm select-none ${o.disabled ? 'opacity-50' : 'cursor-pointer active:bg-[var(--bg-hover)]'} ${i === active && canHover ? 'bg-[var(--bg-hover)]' : ''} ${isCurrent ? 'font-semibold text-[var(--color-accent)]' : ''}`}
+              className={`flex items-center justify-between gap-3 px-5 sm:px-3 py-3 sm:py-2 text-base sm:text-sm select-none ${o.disabled ? 'opacity-50' : 'cursor-pointer active:bg-[var(--bg-hover)]'} ${i === active && canHover ? 'bg-[var(--bg-hover)]' : ''} ${isCurrent || o.isNew ? 'font-semibold text-[var(--color-accent)]' : ''}`}
             >
-              <span className="min-w-0 break-words">{o.label}</span>
+              <span className="min-w-0 break-words">{o.isNew ? '+ ' : ''}{o.label}</span>
               {isCurrent && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
             </div>
           );
         })}
-        {list.length === 0 && <p className="px-5 sm:px-3 py-3 text-sm text-[var(--text-secondary)]">Nothing matches "{search.trim()}"</p>}
+        {list.length === 0 && <p className="px-5 sm:px-3 py-3 text-sm text-[var(--text-secondary)]">{words ? `Nothing matches "${search.trim()}"` : 'Nothing here yet. Type a name above to add it.'}</p>}
       </div>
     </PickerPopup>
   );

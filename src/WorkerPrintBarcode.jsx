@@ -159,7 +159,7 @@ export default function WorkerPrintBarcode() {
 
   const handlePrint = () => {
     if (!selectedProduct || !selectedBatch) {
-      showAlert('Please select a product and batch before printing.', 'Nothing to print');
+      showAlert('Please choose an item and batch before printing.', 'Nothing to print');
       return;
     }
     const count = Number(labelQty);
@@ -192,9 +192,9 @@ export default function WorkerPrintBarcode() {
       {/* TWO-COLUMN WORKSPACE */}
       <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-3 min-h-0 page-scroll overflow-y-auto lg:overflow-hidden">
         {/* LEFT PANEL: PRODUCT SEARCH & DIRECTORY */}
-        <div className={`lg:col-span-5 flex flex-col min-h-0 max-lg:flex-[1_0_auto] max-lg:overflow-clip ${selectedProduct ? 'max-lg:hidden' : ''} rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden`}>
+        <div className={`lg:col-span-5 flex flex-col min-h-0 max-lg:flex-[1_0_auto] max-lg:overflow-clip ${selectedProduct ? 'max-lg:hidden' : ''} lg:rounded-lg lg:border border-[var(--border-light)] bg-[var(--bg-secondary)] overflow-hidden`}>
           {/* Search Bar */}
-          <div className="p-3 border-b border-[var(--border-light)] bg-[var(--bg-tertiary)] shrink-0 max-lg:sticky max-lg:top-0 max-lg:z-10">
+          <div className="pb-3 lg:p-3 lg:border-b border-[var(--border-light)] bg-[var(--bg-secondary)] lg:bg-[var(--bg-tertiary)] shrink-0 max-lg:sticky max-lg:top-0 max-lg:z-10">
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3 pointer-events-none" />
               <input
@@ -203,7 +203,7 @@ export default function WorkerPrintBarcode() {
                 value={searchTerm}
                 onChange={handleSearchChange}
                 placeholder="Search barcode or name…"
-              aria-label="Search products by barcode or name"
+              aria-label="Search items by barcode or name"
                 className="w-full h-10 text-xs sm:text-sm rounded-lg focus:outline-none focus:border-[var(--color-accent)] transition-all font-medium shadow-xs"
                 style={{
                   backgroundColor: 'var(--bg-input)',
@@ -228,25 +228,25 @@ export default function WorkerPrintBarcode() {
           </div>
 
           {/* Product Directory List */}
-          <div className="flex-1 lg:overflow-y-auto p-2 space-y-1.5 min-h-0">
+          <div className="flex-1 lg:overflow-y-auto lg:p-2 space-y-1.5 min-h-0">
             {!debouncedSearch.trim() ? (
-              <div className="flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]">
+              <div className="lg:hidden flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]">
                 <Search className="w-7 h-7 mb-2 opacity-30" />
-                <p className="text-xs font-semibold text-[var(--text-secondary)]">Find a product to print labels for</p>
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">Find an item to print labels for</p>
                 <p className="text-xs mt-0.5">Type its name or barcode above</p>
               </div>
             ) : isLoading && products.length === 0 ? (
               <div className="flex items-center justify-center h-32 text-xs text-[var(--text-secondary)]">
-                Searching products…
+                Searching items…
               </div>
             ) : products.length === 0 && searchFailed ? (
               <div className="flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]" role="alert">
-                <p className="text-xs font-semibold text-[var(--text-secondary)]">Could not search the products</p>
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">Could not search the items</p>
                 <p className="text-xs mt-0.5">This device has no saved copy yet and the server could not be reached. Check the internet connection.</p>
               </div>
             ) : products.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-48 text-center p-4 text-[var(--text-tertiary)]">
-                <p className="text-xs font-semibold text-[var(--text-secondary)]">No products found</p>
+                <p className="text-xs font-semibold text-[var(--text-secondary)]">No items found</p>
                 <p className="text-xs mt-0.5">Try searching with a different name or barcode.</p>
               </div>
             ) : (
@@ -302,13 +302,13 @@ export default function WorkerPrintBarcode() {
         </div>
 
         {/* RIGHT PANEL: BATCH SELECTION, QUANTITY, PREVIEW & PRINT */}
-        <div className={`lg:col-span-7 flex flex-col lg:min-h-0 max-lg:flex-[1_0_auto] rounded-lg border border-[var(--border-light)] bg-[var(--bg-secondary)] lg:overflow-y-auto p-4 sm:p-5 ${selectedProduct ? '' : 'max-lg:hidden'}`}>
+        <div className={`lg:col-span-7 flex flex-col lg:min-h-0 max-lg:flex-[1_0_auto] lg:rounded-lg lg:border border-[var(--border-light)] bg-[var(--bg-secondary)] lg:overflow-y-auto lg:p-5 ${selectedProduct ? '' : 'max-lg:hidden'}`}>
           {!selectedProduct ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[var(--text-tertiary)]">
               <Printer className="w-10 h-10 mb-2.5 opacity-30 text-[var(--color-accent)]" />
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">Select a Product</h3>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">No item chosen yet</h3>
               <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-xs">
-                Search and select a product to configure and print barcode labels.
+                Search on the left and pick an item to print its labels.
               </p>
             </div>
           ) : (
@@ -470,7 +470,7 @@ export default function WorkerPrintBarcode() {
               </div>
 
               {/* Print Action Button */}
-              <div className="mt-auto pt-3 max-lg:pb-3 max-lg:-mb-4 max-lg:sticky short:static! max-lg:bottom-0 bg-[var(--bg-secondary)] outline-1 outline-[var(--bg-secondary)] border-t border-[var(--border-light)]">
+              <div className="mt-auto pt-3 max-lg:pb-3 max-lg:sticky short:static! max-lg:bottom-0 bg-[var(--bg-secondary)] outline-1 outline-[var(--bg-secondary)] border-t border-[var(--border-light)]">
                 <button
                   type="button"
                   onClick={handlePrint}

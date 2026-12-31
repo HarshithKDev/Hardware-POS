@@ -4,10 +4,12 @@ import Barcode from 'react-barcode';
 import BarcodeLabelSheet, { MAX_LABELS_PER_PRINT, clampLabelQty } from './components/print/BarcodeLabelSheet';
 import { logActivity } from './services/auditLog';
 import { buttonClass } from './components/ui';
+import { useBackToClose } from './hooks/useBackToClose';
 
 export default function PrintBatchModal({ isOpen, onClose, item, selectedBatch }) {
   const [qty, setQty] = useState(10);
   const [isPrinting, setIsPrinting] = useState(false);
+  useBackToClose(Boolean(isOpen && item && selectedBatch), onClose);
 
   // Esc closes, like every other popup
   useEffect(() => {

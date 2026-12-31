@@ -7,7 +7,7 @@ import { useApp } from './AppContext';
 import { getWorkerEmail, getAdminEmail } from './constants';
 import { staffRoleFromTag, staffRoleLabel, staffTagForRole } from './services/staffRole';
 import { Spinner, LoadFailed } from './SharedUI';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Pencil, Trash2 } from 'lucide-react';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass, Modal, Button, Input, TableSkeleton, Select } from './components/ui';
 
@@ -305,7 +305,7 @@ export default function OwnerStaff() {
         <h2 className={`${showAddForm ? '' : 'max-md:hidden'} text-sm font-semibold mb-4`} style={{ color: 'var(--text-secondary)' }}>Add Staff Member</h2>
         <form onSubmit={handleAddStaff} className={`${showAddForm ? '' : 'max-md:hidden'} flex flex-col md:flex-row gap-4 items-start md:items-end`}>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-name">Full Name</label>
+            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-name">Full Name <span className="text-[var(--color-error)]">*</span></label>
             <input
               id="staff-name"
               type="text"
@@ -317,7 +317,7 @@ export default function OwnerStaff() {
             />
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-pwd">Login Password</label>
+            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-pwd">Login Password <span className="text-[var(--color-error)]">*</span></label>
             <div className="relative">
               <input
                 id="staff-pwd"
@@ -329,21 +329,21 @@ export default function OwnerStaff() {
                 value={newStaffPassword}
                 onChange={(e) => setNewStaffPassword(e.target.value)}
                 placeholder="Min. 6 characters"
-                className="w-full h-10 pl-3 pr-16 text-sm focus:outline-none rounded-md"
+                className="w-full h-10 pl-3 pr-11 text-sm focus:outline-none rounded-md"
                 style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(v => !v)}
                 aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                className="tap-area absolute inset-y-0 right-0 px-3 text-xs font-semibold text-[var(--color-accent)] bg-transparent border-0"
+                className="tap-area absolute inset-y-0 right-0 px-3 text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-transparent border-0"
               >
-                {showNewPassword ? 'Hide' : 'Show'}
+                {showNewPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
           </div>
           <div className="w-full md:flex-1">
-            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-type">Account Type</label>
+            <label className="block text-xs font-semibold mb-1 text-[var(--text-tertiary)]" htmlFor="staff-type">Account Type <span className="text-[var(--color-error)]">*</span></label>
             <div className="relative">
               <Select
                 id="staff-type"

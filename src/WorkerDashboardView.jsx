@@ -13,9 +13,10 @@ import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSu
 import PageTitleReset from './components/PageTitleReset';
 import { staffTabsForRole, splitStaffBar } from './services/staffRole';
 import { useDialogFocus } from './hooks/useDialogFocus';
+import { useBackToClose } from './hooks/useBackToClose';
 import { useSort, SortControl, SortTh, ModalCloseButton, FilterToggle, Select } from './components/ui';
 
-import { ArrowLeftRight, Package, Printer, Receipt, ScanBarcode, Search, ShoppingCart, Undo2, Upload } from 'lucide-react';
+import { ArrowLeftRight, History, Package, PackagePlus, Printer, Receipt, ScanLine, Search, ShoppingCart } from 'lucide-react';
 // Each product's own minimum (set in the catalogue), falling back to the shop-wide default,
 // the same rule the owner's dashboard uses
 const minStore = (i) => Number(i.min_quantity_store ?? STORE_LOW_STOCK_THRESHOLD);
@@ -45,6 +46,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
     : { key, dir: 'asc' });
   const [lowStockModal, setLowStockModal] = useState({ isOpen: false, type: null });
   const lowStockModalRef = useDialogFocus(lowStockModal.isOpen);
+  useBackToClose(lowStockModal.isOpen, () => setLowStockModal({ isOpen: false, type: null }));
 
   const handleResetWorkerDashboard = () => {
     setInventorySearch('');
@@ -89,7 +91,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         title: 'Receive Stock',
         sub: isWarehouseDisabled ? 'Into store' : 'From wholesaler',
         icon: (
-          <Upload className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
+          <PackagePlus className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
         )
       }
     ];
@@ -121,7 +123,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           path: '/terminal/sales',
           title: 'Sales & Returns',
           icon: (
-            <Undo2 className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
+            <History className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         },
         {
@@ -164,7 +166,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           path: '/terminal/scanner',
           title: 'Floor Scanner',
           icon: (
-            <ScanBarcode className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
+            <ScanLine className="w-5 h-5 md:w-6 md:h-6 mb-1 md:mb-1.5" aria-hidden="true" />
           )
         }
       );
@@ -665,7 +667,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
               id="dashboard-inventory-search"
               type="text" 
               placeholder="Search barcode or name…" 
-              aria-label="Search products by barcode or name"
+              aria-label="Search items by barcode or name"
               value={inventorySearch}
               onChange={(e) => {
                 setInventorySearch(e.target.value);
@@ -740,7 +742,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             <PageLoader text="Loading items…" />
           </div>
         ) : paginatedInventory.length === 0 && (inventoryFailed || inventoryData?.pages?.[0]?.unavailable) ? (
-          <LoadFailed what="the product list" onRetry={() => refetchInventory()} />
+          <LoadFailed what="the item list" onRetry={() => refetchInventory()} />
         ) : paginatedInventory.length === 0 ? (
           <EmptyState message="No items found." />
         ) : isPhone ? (

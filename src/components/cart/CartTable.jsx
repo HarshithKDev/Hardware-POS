@@ -38,8 +38,8 @@ const CartTable = React.memo(function CartTable({
           <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3 bg-[var(--color-error-bg)] text-[var(--color-error)]">
             <Trash2 className="w-7 h-7" aria-hidden="true" />
           </div>
-          <p className="text-base font-bold mb-1 text-[var(--text-primary)]">{isWorkerCart ? 'This Worker Cart is Empty' : 'This Held Cart is Empty'}</p>
-          <p className="text-xs mb-5 max-w-sm text-[var(--text-tertiary)]">{isWorkerCart ? 'All items have been removed from this worker cart. You can discard it completely, or return to your local cart.' : 'All items have been removed from this held cart. You can cancel and delete it completely, or return to your local cart.'}</p>
+          <p className="text-base font-bold mb-1 text-[var(--text-primary)]">{isWorkerCart ? 'This Staff Cart is Empty' : 'This Held Cart is Empty'}</p>
+          <p className="text-xs mb-5 max-w-sm text-[var(--text-tertiary)]">{isWorkerCart ? 'All items have been removed from this staff cart. You can discard it completely, or return to your local cart.' : 'All items have been removed from this held cart. You can cancel and delete it completely, or return to your local cart.'}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"

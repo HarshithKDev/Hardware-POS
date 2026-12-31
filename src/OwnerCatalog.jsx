@@ -9,7 +9,7 @@ import { fetchAllShopBarcodes, nextNumericBarcode } from './services/catalog';
 import { SCREW_BOX_UNIT } from './constants';
 import { logActivity } from './services/auditLog';
 
-import { Spinner, CreatableDropdown } from './SharedUI';
+import { Spinner } from './SharedUI';
 import { saveInventoryBatch, initDB, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
 import PageTitleReset from './components/PageTitleReset';
 import { buttonClass, Select } from './components/ui';
@@ -219,7 +219,7 @@ export default function OwnerCatalog() {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       setForm(f => ({ ...f, category: newCategoryName, sub_category: '' }));
     } catch (err) {
-      showAlert(err.message, "Couldn't save product");
+      showAlert(err.message, "Couldn't add category");
     }
   };
 
@@ -232,16 +232,16 @@ export default function OwnerCatalog() {
       queryClient.invalidateQueries({ queryKey: ['subcategories'] });
       setForm(f => ({ ...f, sub_category: newSubcategoryName }));
     } catch (err) {
-      showAlert(err.message, "Couldn't save product");
+      showAlert(err.message, "Couldn't add sub-category");
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (addItemMutation.isPending) return; // prevent double-submit
-    if (!form.name.trim()) return showAlert("Item name is required.", "Check the product details");
-    if (!form.category.trim()) return showAlert("Category is required.", "Check the product details");
-    if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Check the product details");
+    if (!form.name.trim()) return showAlert("Item name is required.", "Check the item details");
+    if (!form.category.trim()) return showAlert("Category is required.", "Check the item details");
+    if (!form.sub_category.trim()) return showAlert("Sub-category is required.", "Check the item details");
     if (Number(form.msp) < Number(form.cost_price)) return showAlert("MSP cannot be lower than Cost Price.", "Check the prices");
     if (Number(form.price) < Number(form.msp)) return showAlert("MRP cannot be lower than MSP.", "Check the prices");
     if (!nextBarcode) return showAlert("System is generating the next barcode, please wait.", "Barcode not ready");
@@ -259,7 +259,7 @@ export default function OwnerCatalog() {
           canReset={Object.keys(EMPTY_FORM).some(key => form[key] !== EMPTY_FORM[key])}
             className="mb-2"
             resetLabel="Clear form"
-            tooltip="Clear the product form"
+            tooltip="Clear the item form"
           />
           <p className="text-sm font-medium text-[var(--text-secondary)]">
             Assigned Barcode: <span className=" font-bold text-lg text-[var(--color-accent)]">{nextBarcode || '...'}</span>
@@ -276,7 +276,7 @@ export default function OwnerCatalog() {
 
           <div className="md:col-span-2 lg:col-span-4">
             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-description">
-              Product Description (Optional)
+              Item Description (Optional)
             </label>
             <textarea
               id="item-description"
@@ -291,36 +291,35 @@ export default function OwnerCatalog() {
 
           <div className="lg:col-span-2">
             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-cat">Category <span className="text-[var(--color-error)]">*</span></label>
-            <CreatableDropdown
+            <Select
+              id="item-cat"
+              required
               value={form.category}
-              onChange={(val) => setForm({ ...form, category: val, sub_category: '' })}
-              options={(categories || []).map(c => typeof c === 'string' ? c : (c?.name || '')).filter(Boolean)}
-              placeholder="Select or type to create…"
-              label="Category"
+              onChange={(e) => setForm({ ...form, category: e.target.value, sub_category: '' })}
+              placeholder="Choose or add a category"
               onCreate={handleCreateCategory}
-              required={true}
-            />
+              className="w-full h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
+            >
+              {(categories || []).map(c => (typeof c === 'string' ? c : c?.name)).filter(Boolean).map(name => <option key={name} value={name}>{name}</option>)}
+            </Select>
           </div>
 
           <div className="lg:col-span-2">
             <label className="block text-xs font-semibold mb-2 text-[var(--text-secondary)]" htmlFor="item-subcat">Sub-category <span className="text-[var(--color-error)]">*</span></label>
-            <CreatableDropdown
-              value={form.sub_category}
-              onChange={(val) => setForm({ ...form, sub_category: val })}
-              options={(subcategories || [])
-                .filter(sub => {
-                  if (!form.category) return true;
-                  const catName = typeof sub === 'string' ? '' : (sub?.category_name || '');
-                  return catName.toLowerCase() === form.category.toLowerCase();
-                })
-                .map(s => typeof s === 'string' ? s : (s?.name || ''))
-                .filter(Boolean)}
-              label="Sub-category"
-              placeholder="Select or type to create…"
-              onCreate={handleCreateSubcategory}
+            <Select
+              id="item-subcat"
+              required
               disabled={!form.category}
-              required={true}
-            />
+              value={form.sub_category}
+              onChange={(e) => setForm({ ...form, sub_category: e.target.value })}
+              placeholder={form.category ? 'Choose or add a sub-category' : 'Choose a category first'}
+              onCreate={handleCreateSubcategory}
+              className="w-full h-10 pl-3 pr-8 text-sm focus:outline-none rounded-md" style={{ border: '1px solid var(--border-input)', backgroundColor: 'var(--bg-input)', color: 'var(--text-input)' }}
+            >
+              {(subcategories || [])
+                .filter(sub => (sub?.category_name || '').toLowerCase() === form.category.toLowerCase())
+                .map(sub => <option key={sub.name} value={sub.name}>{sub.name}</option>)}
+            </Select>
           </div>
 
           <div className="lg:col-span-2">
