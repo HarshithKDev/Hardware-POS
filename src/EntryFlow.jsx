@@ -7,10 +7,11 @@ import { buttonClass, CloseButton, Select } from './components/ui';
 import { generateId, escapeIlike } from './utils';
 import { readLoginNotice, clearLoginNotice } from './services/loginNotice';
 import { setAuthPersistence } from './services/authSession';
+import { forgetPreviousShop } from './services/shopSwitch';
 
-const ALREADY_HAS_SHOP = 'This system already has a shop. Log in with the owner email instead.';
-const CONFIRM_EMAIL = 'The shop is not registered yet. If your shop is already set up, tap "Log in here" below and use the owner email. If this is a new shop, open the link sent to this email, then press Register again.';
-const NOT_ALLOWED = 'A new shop cannot be registered here. If your shop is already set up, tap "Log in here" below and use the owner email.';
+const CONFIRM_EMAIL = 'Almost done. Open the link sent to this email, then log in here with the same password. Your shop is created at that first login.';
+const NOT_ALLOWED = 'The shop could not be saved. Log in with this email and password, then try again.';
+const EMAIL_HAS_SHOP = 'This email already has a shop. Please log in instead, or use another email for the new shop.';
 
 export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComplete, shopSettings }) {
   const [step, setStep] = useState(1);
@@ -70,22 +71,16 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
     }
   }, [step, role, shopSettings]);
 
-  // Once there is a shop, the database refuses new ones: offer only the login
-  const [registrationClosed, setRegistrationClosed] = useState(false);
-  useEffect(() => {
-    if (!isSetupNeeded) return undefined;
-    let alive = true;
-    (async () => {
-      try {
-        const { data } = await supabase.rpc('pos_registration_open');
-        if (alive && data === false) {
-          setRegistrationClosed(true);
-          setIsExistingLogin(true);
-        }
-      } catch { /* offline, or the database script has not been run: both stay available */ }
-    })();
-    return () => { alive = false; };
-  }, [isSetupNeeded]);
+  // Open the shop on this device. Anything an earlier shop left here outside its own storage
+  // is dropped first, so nothing of one shop ever shows up in another.
+  const openShop = (shop, email) => {
+    forgetPreviousShop(shop.id);
+    localStorage.setItem('owner_email', email);
+    localStorage.setItem('shop_id', shop.id);
+    try { localStorage.setItem('cached_shop_settings', JSON.stringify(shop)); } catch { /* storage full */ }
+    onSetupComplete(shop);
+    if (onLoginSuccess) onLoginSuccess('owner', true);
+  };
 
   const [isSendingReset, setIsSendingReset] = useState(false);
   const [resetSent, setResetSent] = useState('');
@@ -126,6 +121,16 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
     }
   };
 
+  const createShop = async (details, email) => {
+    const { data, error: dbError } = await supabase
+      .from('shop_settings')
+      .insert([{ ...details, admin_email: email }])
+      .select();
+    if (dbError) throw dbError;
+    if (!data?.length) throw new Error('The shop could not be saved. Please try again.');
+    return data[0];
+  };
+
   const handleOwnerLogin = async (e) => {
     e.preventDefault();
     const cleanEmail = ownerEmail.trim();
@@ -137,30 +142,30 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
     try {
       setAuthPersistence(true); // this device is being set up for the shop: stay signed in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: cleanPass
       });
-      if (signInError) throw signInError;
+      if (signInError) {
+        throw /not confirmed/i.test(signInError.message || '') ? new Error('This email is not confirmed yet. Open the link sent to it, then log in.') : signInError;
+      }
 
       const { data: shopData, error: dbError } = await supabase
         .from('shop_settings')
         .select('*')
-        .ilike('admin_email', cleanEmail)
-        .single();
-
-      if (dbError?.code === 'PGRST116') throw new Error('No shop uses this email. Log in with the email the shop was registered with.');
+        .ilike('admin_email', escapeIlike(cleanEmail))
+        .maybeSingle();
       if (dbError) throw new Error('Could not load your shop details. Check the internet and try again.');
-      
-      localStorage.setItem('owner_email', cleanEmail);
-      localStorage.setItem('shop_id', shopData.id);
-      try {
-        localStorage.setItem('cached_shop_settings', JSON.stringify(shopData));
-      } catch (e) {}
-      onSetupComplete(shopData);
-      if (onLoginSuccess) {
-        onLoginSuccess('owner', true);
-      }
+      if (shopData) return openShop(shopData, cleanEmail);
+
+      // First login after confirming the email: create the shop that was filled in before
+      const saved = signInData?.user?.user_metadata?.new_shop;
+      if (saved?.shop_name) return openShop(await createShop(saved, cleanEmail), cleanEmail);
+
+      // A login without a shop: let them register one
+      setConfirmPassword(cleanPass);
+      setIsExistingLogin(false);
+      setError('This email has no shop yet. Fill in the shop details below to create one.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -185,15 +190,19 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
 
     try {
       setAuthPersistence(true); // first-time shop setup: stay signed in on this device
-      // Ask first: a refused registration must not leave a login without a shop behind
-      const { data: open } = await supabase.rpc('pos_registration_open');
-      if (open === false) {
-        setRegistrationClosed(true);
-        setIsExistingLogin(true);
-        throw new Error(ALREADY_HAS_SHOP);
-      }
-
-      const { data: signUpData, error: authError } = await supabase.auth.signUp({ email: cleanEmail, password: cleanPass });
+      const details = {
+        shop_name: cleanShop,
+        owner_name: cleanOwner,
+        shop_address: shopAddress.trim() || null,
+        phone: phone.trim() || null,
+        upi_id: upiId.trim() || null,
+      };
+      const { data: signUpData, error: authError } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password: cleanPass,
+        // Kept with the login, so the shop can be created after the email is confirmed
+        options: { data: { new_shop: details }, emailRedirectTo: `${window.location.origin}/` },
+      });
 
       if (authError) {
         if (authError.message.toLowerCase().includes('already registered')) {
@@ -211,7 +220,11 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
       } else if (!signUpData?.session) {
         // Supabase waits for the email to be confirmed. Without a login the shop cannot be saved.
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: cleanPass });
-        if (signInError) throw new Error(CONFIRM_EMAIL);
+        if (signInError) {
+          setIsExistingLogin(true);
+          setNotice(CONFIRM_EMAIL);
+          return;
+        }
       }
 
       // Upload logo if provided
@@ -232,44 +245,12 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
         }
       }
 
-      const shopRecord = {
-        shop_name: cleanShop,
-        owner_name: cleanOwner,
-        admin_email: cleanEmail,
-        shop_address: shopAddress.trim() || null,
-        phone: phone.trim() || null,
-        upi_id: upiId.trim() || null,
-        logo_url: logoUrl,
-      };
-
-      const { data, error: dbError } = await supabase
-        .from('shop_settings')
-        .insert([shopRecord])
-        .select();
-
-      if (dbError) {
-        if (dbError.message?.includes('shop_settings_admin_email_key') || dbError.code === '23505') {
-          throw new Error('This email is already registered. Please log in instead.');
-        }
-        throw dbError;
-      }
-      
-      if (data && data.length > 0) {
-        localStorage.setItem('owner_email', cleanEmail);
-        localStorage.setItem('shop_id', data[0].id);
-        try {
-          localStorage.setItem('cached_shop_settings', JSON.stringify(data[0]));
-        } catch (e) {}
-        onSetupComplete(data[0]);
-        if (onLoginSuccess) {
-          onLoginSuccess('owner', true);
-        }
-      }
+      openShop(await createShop({ ...details, logo_url: logoUrl }, cleanEmail), cleanEmail);
     } catch (err) {
       // Sometimes Postgres errors come as objects with a message or details property
       const msg = err.details || err.message || JSON.stringify(err);
-      if (msg.includes('shop_settings_admin_email_key')) {
-        setError('This email is already registered. Please log in instead.');
+      if (err.code === '23505' || /shop_settings_(admin|owner)_email/.test(msg)) {
+        setError(EMAIL_HAS_SHOP);
       } else if (err.code === '42501' || /permission denied|row-level security/i.test(msg)) {
         setError(NOT_ALLOWED);
       } else {
@@ -396,13 +377,11 @@ export default function EntryFlow({ onLoginSuccess, isSetupNeeded, onSetupComple
                 {isSettingUp ? <Spinner className="w-5 h-5 text-white" /> : 'Log In'}
               </button>
               {forgotPassword}
-              {!registrationClosed && (
               <div className="text-center pt-2">
                 <button type="button" onClick={() => { setIsExistingLogin(false); setError(''); }} className="text-sm font-semibold hover:underline focus:outline-none text-[var(--color-accent)]">
-                  Don't have a shop? Register instead
+                  New shop? Register here
                 </button>
               </div>
-              )}
             </form>
           </div>
         </div>

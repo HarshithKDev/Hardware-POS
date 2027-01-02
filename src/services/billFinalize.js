@@ -31,7 +31,8 @@ function writePending(list) {
 
 function savePending(patch) {
   const list = readPending().filter((p) => p.billId !== patch.billId);
-  list.push({ ...patch, queued_at: patch.queued_at || new Date().toISOString() });
+  // The shop is kept too: this browser may be signed in to another shop when it is retried
+  list.push({ shopId: localStorage.getItem('shop_id') || null, ...patch, queued_at: patch.queued_at || new Date().toISOString() });
   writePending(list);
 }
 
@@ -132,7 +133,12 @@ export async function flushPendingBillPatches() {
   if (list.length === 0) return;
 
   const remaining = [];
+  const shopId = localStorage.getItem('shop_id');
   for (const patch of list) {
+    if (patch.shopId && patch.shopId !== shopId) { // waits until that shop is open here again
+      remaining.push(patch);
+      continue;
+    }
     try {
       // attempt index > 0 → screws insert only happens after a successful "already exists?" check
       await applyOnce(patch, 1);
