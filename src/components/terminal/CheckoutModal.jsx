@@ -161,13 +161,13 @@ export default function CheckoutModal({
             />
             {screwPrice > 0 && (
               <div className="mt-1.5 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)]">
-                <span>Screws: ₹{formatINR(screwPrice, 2)} (Fixed price)</span>
+                <span>Hardware: ₹{formatINR(screwPrice, 2)} (Fixed price)</span>
                 <span className="text-xs text-[var(--text-tertiary)] font-normal">Discount applies to other items only</span>
               </div>
             )}
             {freeScrewValue > 0 && (
               <div className="mt-1.5 flex items-center justify-between text-xs font-semibold px-2.5 py-1.5 rounded-md border bg-[var(--color-success-bg)] border-[var(--color-success)] text-[var(--color-success)]">
-                <span>Screws: FREE (₹{formatINR(freeScrewValue, 2)})</span>
+                <span>Hardware: FREE (₹{formatINR(freeScrewValue, 2)})</span>
                 <span className="text-xs font-normal">Not added to the total</span>
               </div>
             )}
@@ -178,12 +178,12 @@ export default function CheckoutModal({
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < screwPrice && (
               <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
-                Warning: Negotiated amount cannot be less than ₹{formatINR(screwPrice, 2)} (Screws price is fixed at ₹{formatINR(screwPrice, 2)}).
+                Warning: Negotiated amount cannot be less than ₹{formatINR(screwPrice, 2)} (Hardware price is fixed at ₹{formatINR(screwPrice, 2)}).
               </p>
             )}
             {checkoutModal.negotiatedTotal !== '' && Number(checkoutModal.negotiatedTotal) < minPossibleTotal && Number(checkoutModal.negotiatedTotal) >= screwPrice && (
               <p className="text-xs font-semibold mt-1.5 leading-snug text-[var(--color-error)] tabular-nums">
-                This is below the lowest allowed price{screwPrice > 0 ? ' (screws included)' : ''}. Tap “Lowest: ***” above to see it.
+                This is below the lowest allowed price{screwPrice > 0 ? ' (hardware included)' : ''}. Tap “Lowest: ***” above to see it.
               </p>
             )}
           </div>

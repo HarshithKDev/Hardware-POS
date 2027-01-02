@@ -416,12 +416,12 @@ describe('WorkerScanner Integration', () => {
     });
 
     // Click "Include Screws" button
-    const includeScrewsBtn = screen.getByText('Include Screws');
+    const includeScrewsBtn = screen.getByText('Include Hardware');
     fireEvent.click(includeScrewsBtn);
 
     // Enter price in screws modal
     await waitFor(() => {
-      expect(screen.getByText('Include Screws', { selector: 'h3' })).toBeInTheDocument();
+      expect(screen.getByText('Include Hardware', { selector: 'h3' })).toBeInTheDocument();
     });
     const priceInput = screen.getByLabelText(/Price \(₹\)/i);
     fireEvent.change(priceInput, { target: { value: '15' } });
@@ -432,7 +432,7 @@ describe('WorkerScanner Integration', () => {
 
     // Verify Screws is now in the cart
     await waitFor(() => {
-      expect(screen.getByText(/Screws: ₹/i)).toBeInTheDocument();
+      expect(screen.getByText(/Hardware: ₹/i)).toBeInTheDocument();
       expect(screen.getAllByText('1 SET').length).toBeGreaterThan(0);
     });
 
@@ -485,11 +485,11 @@ describe('WorkerScanner Integration', () => {
     });
 
     // Add screws at ₹30
-    const includeScrewsBtn = screen.getByText('Include Screws');
+    const includeScrewsBtn = screen.getByText('Include Hardware');
     fireEvent.click(includeScrewsBtn);
 
     await waitFor(() => {
-      expect(screen.getByText('Include Screws', { selector: 'h3' })).toBeInTheDocument();
+      expect(screen.getByText('Include Hardware', { selector: 'h3' })).toBeInTheDocument();
     });
     const priceInput = screen.getByLabelText(/Price \(₹\)/i);
     fireEvent.change(priceInput, { target: { value: '30' } });
@@ -498,7 +498,7 @@ describe('WorkerScanner Integration', () => {
     fireEvent.submit(addScrewsBtn.closest('form'));
 
     await waitFor(() => {
-      expect(screen.getByText(/Screws: ₹/i)).toBeInTheDocument();
+      expect(screen.getByText(/Hardware: ₹/i)).toBeInTheDocument();
     });
 
     // Open checkout modal (F4)
@@ -507,7 +507,7 @@ describe('WorkerScanner Integration', () => {
     await waitFor(() => {
       expect(screen.getByText('Complete Sale')).toBeInTheDocument();
       // Should show screws helper
-      expect(screen.getByText(/Screws: ₹30\.00 \(Fixed price\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Hardware: ₹30\.00 \(Fixed price\)/i)).toBeInTheDocument();
     });
 
     // Enter negotiated total: 120 (Cart total was 100 + 30 = 130, discount is 10)
@@ -580,11 +580,11 @@ describe('WorkerScanner Integration', () => {
     });
 
     // Add screws at ₹20
-    const includeScrewsBtn = screen.getByText('Include Screws');
+    const includeScrewsBtn = screen.getByText('Include Hardware');
     fireEvent.click(includeScrewsBtn);
 
     await waitFor(() => {
-      expect(screen.getByText('Include Screws', { selector: 'h3' })).toBeInTheDocument();
+      expect(screen.getByText('Include Hardware', { selector: 'h3' })).toBeInTheDocument();
     });
     const priceInput = screen.getByLabelText(/Price \(₹\)/i);
     fireEvent.change(priceInput, { target: { value: '20' } });
@@ -593,7 +593,7 @@ describe('WorkerScanner Integration', () => {
     fireEvent.submit(addScrewsBtn.closest('form'));
 
     await waitFor(() => {
-      expect(screen.getByText(/Screws: ₹/i)).toBeInTheDocument();
+      expect(screen.getByText(/Hardware: ₹/i)).toBeInTheDocument();
     });
 
     // Open checkout modal (F4)
