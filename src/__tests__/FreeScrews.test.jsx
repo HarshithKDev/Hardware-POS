@@ -4,11 +4,11 @@ import ScrewsModal from '../components/terminal/ScrewsModal';
 import ReceiptTemplate from '../ReceiptTemplate';
 
 describe('Free screws', () => {
-  it('saves the entered amount with the free flag when "Give screws for free" is ticked', () => {
+  it('saves the entered amount with the free flag when "Give hardware for free" is ticked', () => {
     const onSave = vi.fn();
     render(<ScrewsModal isOpen onClose={() => {}} onSave={onSave} />);
     fireEvent.change(screen.getByLabelText(/Total Price/), { target: { value: '30' } });
-    fireEvent.click(screen.getByLabelText(/Give screws for free/));
+    fireEvent.click(screen.getByLabelText(/Give hardware for free/));
     fireEvent.click(screen.getByRole('button', { name: 'Add as Free' }));
     expect(onSave).toHaveBeenCalledWith(30, true);
   });
@@ -23,7 +23,7 @@ describe('Free screws', () => {
 
   it('reopens an existing free screws line with the box still ticked', () => {
     render(<ScrewsModal isOpen onClose={() => {}} onSave={() => {}} initialPrice="30" initialFree isUpdate />);
-    expect(screen.getByLabelText(/Give screws for free/)).toBeChecked();
+    expect(screen.getByLabelText(/Give hardware for free/)).toBeChecked();
     expect(screen.getByLabelText(/Total Price/)).toHaveValue(30);
   });
 

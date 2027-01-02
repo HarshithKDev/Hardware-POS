@@ -131,7 +131,7 @@ const CartMobileView = React.memo(function CartMobileView({
         <div className="flex justify-between items-start">
           <div className="pr-2 flex-1">
             <div className="flex justify-between items-start w-full">
-              <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name || (item.is_screw || item.barcode === 'SCREWS' ? 'Screws' : 'Item')}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">{isScrewItem ? (item.is_free ? 'Hardware (FREE)' : 'Hardware') : (item.name || 'Item')}</p>
               <button type="button" onClick={() => onRemoveItem(item.id)} className="tap-area relative  text-[var(--text-secondary)] hover:bg-[var(--color-error-bg)] hover:text-[var(--color-error)]" aria-label={`Remove ${item.name}`} title={`Remove ${item.name}`}>
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -140,7 +140,7 @@ const CartMobileView = React.memo(function CartMobileView({
               <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {unitText(item.unit)}</p>
             )}
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-xs">
-            <span className="font-mono text-[var(--color-accent)]">{item.scanned_barcode || item.barcode}</span>
+            <span className="font-mono text-[var(--color-accent)]">{isScrewItem ? 'HARDWARE' : (item.scanned_barcode || item.barcode)}</span>
             {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
               <span className="font-medium text-[var(--text-secondary)] tabular-nums">
                 MRP: ₹{formatINR(Number(item.price || 0), 2)}{item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''} • <span tabIndex={-1} className="outline-none group/msp cursor-help tabular-nums">MSP: {userRole === 'owner' ? `₹${formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}${item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}` : <span className="transition-all duration-300"><span className="group-hover/msp:hidden group-focus/msp:hidden">***</span><span className="hidden group-hover/msp:inline group-focus/msp:inline tabular-nums">₹{formatINR(Number(item.msp_price !== undefined ? item.msp_price : item.msp || 0), 2)}{item.is_loose_item && item.unit?.toUpperCase() === 'KG' ? '/kg' : ''}</span></span>}</span>

@@ -127,10 +127,10 @@ const CartTable = React.memo(function CartTable({
                 }}
               >
                 <td className="font-mono py-4 px-3 text-center align-middle text-sm font-semibold" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
-                  {item.scanned_barcode && item.scanned_barcode.includes('-') ? item.scanned_barcode : (item.batch_number ? `${item.barcode}-${String(item.batch_number).padStart(2, '0')}` : item.scanned_barcode || item.instance_barcode || item.barcode)}
+                  {item.barcode === 'SCREWS' ? 'HARDWARE' : item.scanned_barcode && item.scanned_barcode.includes('-') ? item.scanned_barcode : (item.batch_number ? `${item.barcode}-${String(item.batch_number).padStart(2, '0')}` : item.scanned_barcode || item.instance_barcode || item.barcode)}
                 </td>
                 <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">{item.barcode === 'SCREWS' ? (item.is_free ? 'Hardware (FREE)' : 'Hardware') : item.name}</p>
                   {item.pieceLength && (
                     <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {unitText(item.unit)}</p>
                   )}

@@ -4,6 +4,8 @@ import { Modal, Button, Input } from '../ui';
 
 /**
  * Clean, professional modal for adding untracked screws/fasteners to the bill.
+ * On the checkout screen this is called "Hardware". The saved bill line is still named "Screws":
+ * the database writes that name, and reports and old bills look for it.
  * Provides quick price presets (₹10, ₹20, ₹30, ₹50, ₹100) and direct input.
  * "Give for free" keeps the entered amount for reference but adds ₹0 to the bill.
  */
@@ -46,7 +48,7 @@ export default function ScrewsModal({
       as="form"
       onSubmit={handleSubmit}
       onClose={onClose}
-      title={isUpdate ? 'Update Screws Total' : 'Include Screws'}
+      title={isUpdate ? 'Update Hardware Total' : 'Include Hardware'}
       subtitle={isFree ? 'Not counted in stock · Given free (₹0 on the bill)' : 'Not counted in stock · Fixed total (never discounted)'}
       titleId="screws-modal-title"
       size="sm"
@@ -57,7 +59,7 @@ export default function ScrewsModal({
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" disabled={!isValid} className="min-w-[120px]">
-            {isUpdate ? 'Update Screws' : (isFree ? 'Add as Free' : 'Add to Bill')}
+            {isUpdate ? 'Update Hardware' : (isFree ? 'Add as Free' : 'Add to Bill')}
           </Button>
         </>
       )}
@@ -115,10 +117,10 @@ export default function ScrewsModal({
           className="mt-0.5 w-4 h-4 cursor-pointer accent-[var(--color-accent-solid)]"
         />
         <span className="flex flex-col">
-          <span className="text-sm font-semibold text-[var(--text-primary)]">Give screws for free</span>
+          <span className="text-sm font-semibold text-[var(--text-primary)]">Give hardware for free</span>
           <span className="text-xs text-[var(--text-secondary)] tabular-nums">
             {isFree && isValid
-              ? `₹${formatINR(Number(price), 2)} of screws will NOT be added to the bill total.`
+              ? `₹${formatINR(Number(price), 2)} of hardware will NOT be added to the bill total.`
               : 'The amount is noted, but not added to the bill total.'}
           </span>
         </span>

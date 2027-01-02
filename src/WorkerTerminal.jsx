@@ -1170,7 +1170,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
 
   const handleSaveScrews = useCallback((priceNum, isFree = false) => {
     if (!priceNum || isNaN(priceNum) || priceNum <= 0) {
-      showAlertRef.current("Please enter a valid price for the screws.", "Invalid Screws Price");
+      showAlertRef.current("Please enter a valid price for the hardware.", "Invalid Hardware Price");
       return;
     }
 
@@ -1336,15 +1336,15 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         const otherItems = finalCart.filter(item => !item.is_screw && item.barcode !== 'SCREWS');
 
         if (otherItems.length === 0) {
-          const errMsg = `Screws price (₹${formatINR(screwPrice, 2)}) is fixed and cannot be discounted. Discount is only applicable to other items.`;
+          const errMsg = `Hardware price (₹${formatINR(screwPrice, 2)}) is fixed and cannot be discounted. Discount is only applicable to other items.`;
           setCheckoutModal(prev => ({ ...prev, error: errMsg }));
-          showAlert(errMsg, "Screws Price Fixed");
+          showAlert(errMsg, "Hardware Price Fixed");
           setIsCheckingOut(false);
           return;
         }
 
         if (targetTotal < screwPrice) {
-          const errMsg = `Negotiated amount cannot be less than ₹${formatINR(screwPrice, 2)} (Screws price is fixed at ₹${formatINR(screwPrice, 2)}).`;
+          const errMsg = `Negotiated amount cannot be less than ₹${formatINR(screwPrice, 2)} (Hardware price is fixed at ₹${formatINR(screwPrice, 2)}).`;
           setCheckoutModal(prev => ({ ...prev, error: errMsg }));
           showAlert(errMsg, "Invalid Total");
           setIsCheckingOut(false);
@@ -1379,7 +1379,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         const minAllowedTotal = Math.round((otherItemsMspTotal + screwPrice) * 100) / 100;
 
         if (targetTotal < minAllowedTotal || totalDiscountToGive > maxTotalDiscountable) {
-          const errMsg = `Cannot sell for ₹${formatINR(targetTotal, 2)}. Absolute minimum allowed total is ₹${formatINR(minAllowedTotal, 2)}${screwPrice > 0 ? ` (including ₹${formatINR(screwPrice, 2)} for screws)` : ''}. Products cannot be sold below MSP.`;
+          const errMsg = `Cannot sell for ₹${formatINR(targetTotal, 2)}. Absolute minimum allowed total is ₹${formatINR(minAllowedTotal, 2)}${screwPrice > 0 ? ` (including ₹${formatINR(screwPrice, 2)} for hardware)` : ''}. Products cannot be sold below MSP.`;
           setCheckoutModal(prev => ({ ...prev, error: errMsg }));
           showAlert(errMsg, "Minimum Price Error");
           setIsCheckingOut(false);
@@ -2515,13 +2515,13 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                           setScrewsModal(screwsModalStateFor(existing));
                         }}
                         className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity"
-                        title="Click to edit screws price"
+                        title="Click to edit hardware price"
                       >
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{(() => {
                           const sc = cart.find(i => i.is_screw || i.barcode === 'SCREWS');
-                          if (sc?.is_free) return `Screws: FREE (₹${formatINR(Number(sc.screw_value) || 0, 2)})`;
-                          return `Screws: ₹${formatINR(Number(sc?.customPriceInput !== undefined ? sc.customPriceInput : (sc?.price || 0)), 2)}`;
+                          if (sc?.is_free) return `Hardware: FREE (₹${formatINR(Number(sc.screw_value) || 0, 2)})`;
+                          return `Hardware: ₹${formatINR(Number(sc?.customPriceInput !== undefined ? sc.customPriceInput : (sc?.price || 0)), 2)}`;
                         })()}</span>
                       </button>
                       <span className="opacity-30">|</span>
@@ -2529,8 +2529,8 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                         type="button"
                         onClick={() => setCart(prev => prev.filter(i => !i.is_screw && i.barcode !== 'SCREWS'))}
                         className="tap-area relative w-4 h-4 flex items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--color-error)] transition-colors cursor-pointer"
-                        title="Remove screws from bill"
-                        aria-label="Remove screws"
+                        title="Remove hardware from bill"
+                        aria-label="Remove hardware"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -2542,7 +2542,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
                       className={buttonClass({ variant: 'secondary', size: 'sm', className: 'max-md:h-10 bg-[var(--bg-input)]' })}
                     >
                       <Plus className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
-                      <span>Include Screws</span>
+                      <span>Include Hardware</span>
                     </button>
                   )}
                 </div>
