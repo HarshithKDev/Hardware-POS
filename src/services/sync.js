@@ -15,7 +15,7 @@ import {
   isLocalCatalogPartial,
   clearLocalCatalogPartial,
 } from './db';
-import { finalizeBillMetadata, flushPendingBillPatches, buildScrewRow } from './billFinalize';
+import { finalizeBillMetadata, getPendingBillPatchCount, flushPendingBillPatches, buildScrewRow } from './billFinalize';
 import { beginCriticalWork } from './busyGuard';
 import { routeReceivedStockToStore } from './atomicStock';
 import { processSaleAtomic, saleArgsFromPayload } from './posRpc';
@@ -473,6 +473,11 @@ async function reportFailedSync(tx, message) {
 
 async function flushOfflineQueueUnlocked() {
   const currentShopId = localStorage.getItem('shop_id');
+  // Runs every minute on every device: nothing waiting to be sent, nothing to ask the server
+  const queue = (await getOfflineQueue(currentShopId)) || [];
+  const waiting = queue.some(t => !t.status || t.status === 'pending' || t.status === 'submitting');
+  if (!waiting && getPendingBillPatchCount() === 0) return true;
+
   const tableName = 'product_master_public';
   let pingQuery = supabase.from(tableName).select('barcode');
   if (currentShopId) {
@@ -487,8 +492,6 @@ async function flushOfflineQueueUnlocked() {
   } catch (e) {
     console.warn('[Sync] Pending bill patch flush warning:', e?.message);
   }
-
-  const queue = (await getOfflineQueue(currentShopId)) || [];
 
   // A sale left in "submitting" means a previous flush was cut off mid-request
   // (tab closed, crash, reload). If it carries a checkout reference, the database can

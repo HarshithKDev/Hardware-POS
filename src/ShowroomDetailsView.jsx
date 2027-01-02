@@ -1,20 +1,29 @@
 import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabaseClient';
-import { formatDateTime, formatINR, unitText } from './utils';
+import { billLabel, formatDateTime, formatINR, getPerformedBy, unitText } from './utils';
+import { useApp } from './AppContext';
+import { beginCriticalWork } from './services/busyGuard';
+import { returnItemsAtomic } from './services/posRpc';
+import ReturnItemsModal from './components/ledger/ReturnItemsModal';
 import {
   ArrowLeft,
-  Phone
+  Phone,
+  Undo2
 } from 'lucide-react';
-import { buttonClass, TableSkeleton } from './components/ui';
+import { Badge, buttonClass, TableSkeleton } from './components/ui';
 import { LoadFailed } from './SharedUI';
 import { lineName } from './services/legacyScrews';
 
 export default function ShowroomDetailsView({
   bill,
   onBack,
-  cachedItems
+  cachedItems,
+  onChanged
 }) {
+  const { showAlert } = useApp();
+  const queryClient = useQueryClient();
+  const [isReturnOpen, setIsReturnOpen] = useState(false);
   const [currentBill, setCurrentBill] = useState(bill);
 
   useEffect(() => {
@@ -42,6 +51,43 @@ export default function ShowroomDetailsView({
   });
   const items = loadedItems || cachedItems || [];
 
+  const isReturned = currentBill.status === 'voided';
+
+  // Stock sent by mistake (or not sold there) goes back to the batches it came from. The database
+  // does the stock, the entry's value and the audit log together, or nothing at all.
+  const returnToStore = async (chosen, isAll) => {
+    const endCriticalWork = beginCriticalWork(); // holds back app auto-update reloads
+    try {
+      const res = await returnItemsAtomic({
+        billId: currentBill.id,
+        items: chosen.map(i => ({ bill_item_id: i.id, quantity: Number(i.returnQuantity) })),
+        voidAll: isAll,
+        performedBy: getPerformedBy(),
+      });
+      if (res.unavailable) throw new Error('The database needs its latest update before showroom stock can be returned.');
+      if (res.error) throw res.error;
+      const newTotal = res.data?.new_total;
+      const changed = {
+        ...currentBill,
+        status: isAll || Number(newTotal) <= 0.001 && newTotal !== null && newTotal !== undefined ? 'voided' : currentBill.status,
+        // A fully returned entry keeps its value (crossed out), like a returned bill
+        total_amount: isAll || newTotal === null || newTotal === undefined ? currentBill.total_amount : Number(newTotal),
+      };
+      setCurrentBill(changed);
+      onChanged?.(changed);
+      setIsReturnOpen(false);
+      showAlert(`${isAll ? 'Everything in this entry is' : 'The selected items are'} back in store stock.`, 'Success');
+      ['showroom-sales', 'showroom-sales-total', 'showroom_bill_items', 'inventory', 'dashboard-stats'].forEach(key => {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      });
+    } catch (e) {
+      console.error(e);
+      showAlert(e.message, "Couldn't return to store");
+    } finally {
+      endCriticalWork();
+    }
+  };
+
   const { datePart, timePart } = formatDateTime(currentBill.created_at);
 
   return (
@@ -58,13 +104,26 @@ export default function ShowroomDetailsView({
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
         </button>
+        {isReturned ? (
+          <Badge tone="error">RETURNED</Badge>
+        ) : items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setIsReturnOpen(true)}
+            className={buttonClass({ variant: 'secondary', size: 'sm', className: 'gap-1.5' })}
+            title="Put this stock back in the store"
+          >
+            <Undo2 className="w-4 h-4" />
+            <span>Return to Store</span>
+          </button>
+        )}
       </div>
 
       {/* ESSENTIAL BILL & CUSTOMER INFO HEADER */}
       <div className="bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-light)] p-4 sm:p-5 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm shrink-0">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
-            <span>Showroom Dispatch #{currentBill.id.split('-')[0]}</span>
+            <span>Showroom Dispatch #{billLabel(currentBill)}</span>
             <span>•</span>
             <span>{datePart} at {timePart}</span>
           </div>
@@ -87,7 +146,7 @@ export default function ShowroomDetailsView({
           <span className="text-xs font-semibold text-[var(--text-secondary)] block mb-0.5">
             Total Dispatched Value
           </span>
-          <span className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums">
+          <span className={`text-xl sm:text-2xl font-bold tabular-nums ${isReturned ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'}`}>
             ₹{formatINR(Number(currentBill.total_amount || 0), 2)}
           </span>
         </div>
@@ -201,6 +260,17 @@ export default function ShowroomDetailsView({
           </>
         )}
       </div>
+
+      {isReturnOpen && (
+        <ReturnItemsModal
+          isOpen
+          showroom
+          onClose={() => setIsReturnOpen(false)}
+          bill={currentBill}
+          items={items}
+          onReturnItems={returnToStore}
+        />
+      )}
     </div>
   );
 }

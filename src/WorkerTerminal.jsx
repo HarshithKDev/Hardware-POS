@@ -2449,14 +2449,14 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
         )}
 
         <div className="p-3 short:p-2 md:p-4 shrink-0 flex flex-col short:flex-row short:items-center md:flex-row justify-between gap-3 md:gap-4 border-b border-b-[var(--border-medium)] bg-[var(--bg-tertiary)]">
-          <div className="flex flex-col w-full min-w-0 md:w-auto flex-1 md:flex-none">
+          <div className="flex flex-col w-full min-w-0 md:w-auto flex-1">
             <h2 className="short:sr-only text-xl sm:text-2xl font-semibold leading-tight text-[var(--text-primary)]">
               {activeTab === 'receive' ? 'Receive Stock' : activeTab === 'transfer' ? 'Move to Store' : 'Checkout'}
             </h2>
             
-            <div className="mt-2 short:mt-0 md:mt-3 flex flex-wrap short:flex-nowrap items-center gap-2.5">
-              <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full short:flex-1 min-w-0 md:w-auto flex items-center gap-2 md:block">
-                <div className="flex items-center w-full md:w-80 lg:w-[26rem] h-11 md:h-10 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
+            <div className="mt-2 short:mt-0 md:mt-3 flex flex-wrap short:flex-nowrap md:flex-nowrap items-center gap-2.5">
+              <form onSubmit={(e) => { e.preventDefault(); processScan(manualBarcode); setManualBarcode(''); setShowSuggestions(false); }} className="relative w-full short:flex-1 min-w-0 md:flex-1 md:max-w-[26rem] flex items-center gap-2 md:block">
+                <div className="flex items-center w-full h-11 md:h-10 rounded-md overflow-hidden transition-colors focus-within:border-[var(--color-accent)] focus-within:ring-1 focus-within:ring-[var(--color-accent)] border border-[var(--border-input)] bg-[var(--bg-input)]">
                   <Search className="w-4 h-4 ml-3 shrink-0 pointer-events-none text-[var(--text-tertiary)]" aria-hidden="true" />
                   <label htmlFor="manual-barcode" className="sr-only">Barcode</label>
                   <input id="manual-barcode" type="text" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} onFocus={() => { setIsInputFocused(true); manualBarcode.trim().length >= 2 && setShowSuggestions(true); }} onBlur={() => { setIsInputFocused(false); setTimeout(() => setShowSuggestions(false), 200); }} placeholder="Search barcode or name…" className="compact-field h-full w-full pl-2 pr-3 text-sm text-ellipsis placeholder:text-ellipsis focus:outline-none flex-1 min-w-0 bg-transparent border-none outline-none rounded-none focus:ring-0 focus:border-transparent focus:shadow-none" style={{ color: 'var(--text-input)', outline: 'none', border: 'none', boxShadow: 'none' }} autoComplete="off" />
@@ -2552,7 +2552,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
           </div>
           <div className="text-left md:text-right flex flex-row flex-wrap md:flex-col items-baseline md:items-stretch gap-x-3 md:gap-x-0 short:flex-col short:items-end justify-end pt-2 short:pt-0 md:pt-0 border-t short:border-t-0 border-[var(--border-light)] md:border-t-0 shrink-0">
             <span className="text-xs uppercase font-semibold tracking-wider block short:sr-only md:mb-1 text-[var(--text-secondary)]">{activeTab === 'checkout' ? 'Total Price' : 'Total Units'}</span>
-            <span className="text-3xl short:text-2xl md:text-5xl font-bold tabular-nums leading-none text-[var(--color-accent)]" aria-live="polite">
+            <span className="text-3xl short:text-2xl md:text-4xl xl:text-5xl font-bold tabular-nums leading-none text-[var(--color-accent)]" aria-live="polite">
               {activeTab === 'checkout' ? `₹${formatINR(cartTotal, 2)}` : cartUnits}
             </span>
             {activeTab === 'checkout' && cart.length > 0 && (

@@ -5,8 +5,9 @@ import { supabase } from '../supabaseClient';
  * columns; the owner reads the full tables. After the database update
  * (20261111_cost_protection.sql) the full tables are owner-only.
  *
- * If a view is missing (database not updated yet) or fails, the read falls back to the
- * table, so the app works before and after the update.
+ * If a view is missing (database not updated yet) the read falls back to the table, so the app
+ * works before and after the update. Any other failure is returned as it is: once the tables are
+ * owner-only they answer staff with an empty list, which would look like "no sales".
  */
 const STAFF_VIEW = {
   product_master: 'product_master_public',
@@ -40,9 +41,11 @@ export async function readRows(table, build, { owner = isOwnerSession() } = {}) 
   const res = await build(supabase.from(view));
   if (res && res.error) {
     const msg = `${res.error.code || ''} ${res.error.message || ''}`;
-    // remember views that don't exist yet so we don't ask twice
-    if (/PGRST205|42P01|does not exist|Could not find the table/i.test(msg)) unavailableViews.add(view);
-    return build(supabase.from(table));
+    // ("column … does not exist" is a fault in the question, not a missing view)
+    if (/PGRST205|42P01|relation .* does not exist|Could not find the table/i.test(msg)) {
+      unavailableViews.add(view); // don't ask twice
+      return build(supabase.from(table));
+    }
   }
   return res;
 }

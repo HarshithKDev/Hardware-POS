@@ -25,3 +25,24 @@ export const hasBatchBreakdown = (item, field) => stockBatches(item, field).leng
 
 /** Products with at least one batch get the hover card (a single batch still shows its MRP). */
 export const hasBatchCard = (item, field) => stockBatches(item, field).length > 0;
+
+/**
+ * Tidies a product read from this device. Its stock is the sum of its active batches: that is what
+ * is sold from and received into, and the product's own total can be out of date. Extra spaces
+ * around its name are dropped (they also put the item at the wrong place in A–Z order).
+ */
+export function tidyProduct(item) {
+  if (!item) return item;
+  const active = (item.batches || []).filter(b => b && b.is_active !== false);
+  if (active.length > 0) {
+    for (const field of ['stock_store', 'stock_warehouse']) {
+      if (active.some(b => b[field] === undefined)) continue; // not loaded
+      item[field] = Math.round(active.reduce((sum, b) => sum + (Number(b[field]) || 0), 0) * 10000) / 10000;
+    }
+  }
+  if (typeof item.name === 'string') item.name = cleanName(item.name);
+  return item;
+}
+
+/** A name as it is saved and shown: no spaces at the ends, single spaces inside. */
+export const cleanName = (name) => String(name || '').trim().replace(/\s+/g, ' ');

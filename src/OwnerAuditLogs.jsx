@@ -589,12 +589,12 @@ export default function OwnerAuditLogs() {
           <table className="block md:table w-full text-left md:text-center md:whitespace-nowrap border-collapse min-w-full">
           <thead className="hidden md:table-header-group sticky top-0 z-20 glass-header" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
             <tr className="h-10 text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-              <th className="p-3 w-40 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
-              <th className="p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Action</th>
-              <th className="p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Barcode</th>
-              <th className="p-3 w-64 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Item Name</th>
+              <th className="p-3 max-xl:px-2 w-40 max-xl:w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Date &amp; Time</th>
+              <th className="p-3 max-xl:px-2 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Action</th>
+              <th className="p-3 max-xl:px-2 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Barcode</th>
+              <th className="p-3 max-xl:px-2 w-64 max-xl:w-40 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Item Name</th>
               <th className="p-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Changes Logged</th>
-              <th className="p-3 w-24 text-center">User</th>
+              <th className="p-3 max-xl:px-2 w-24 text-center">User</th>
             </tr>
           </thead>
           <tbody className="block tablet:grid tablet:grid-cols-2 tablet:gap-2.5 tablet:[&>tr:only-child]:col-span-2 md:table-row-group">
@@ -634,10 +634,10 @@ export default function OwnerAuditLogs() {
                     )}
                   </td>
                   
-                  <td className="hidden md:table-cell p-3 w-40 text-xs font-medium text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
+                  <td className="hidden md:table-cell p-3 max-xl:px-2 w-40 max-xl:w-24 max-xl:whitespace-normal text-xs font-medium text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-secondary)' }}>
                     {log.date}
                   </td>
-                  <td className="hidden md:table-cell p-3 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
+                  <td className="hidden md:table-cell p-3 max-xl:px-2 w-24 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
                     <span className="px-2 py-1 text-2xs font-semibold uppercase tracking-wider rounded-md" style={{ 
                       backgroundColor: styles.bg,
                       color: styles.text
@@ -645,18 +645,18 @@ export default function OwnerAuditLogs() {
                       {String(log.action_type || '').replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="hidden md:table-cell p-3 w-24 text-sm font-semibold text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
+                  <td className="hidden md:table-cell p-3 max-xl:px-2 w-24 text-sm font-semibold text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                     {log.barcodeLabel ? <span style={{ color: 'var(--text-secondary)' }}>{log.barcodeLabel}</span> : log.barcode === 'CATEGORY' || log.barcode === 'SUB-CATEGORY' || log.barcode === '---' ? <span style={{ color: 'var(--text-tertiary)' }}>—</span> : log.barcode}
                   </td>
-                  <td className="hidden md:table-cell p-3 w-64 text-sm font-medium text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
-                    <div title={String(log.item_name ?? '')} className={`max-w-[220px] overflow-hidden text-ellipsis mx-auto ${log.grouped ? 'line-clamp-2' : ''}`}>{log.item_name}</div>
+                  <td className="hidden md:table-cell p-3 max-xl:px-2 w-64 max-xl:w-40 text-sm font-medium text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+                    <div title={String(log.item_name ?? '')} className={`max-w-[150px] xl:max-w-[220px] overflow-hidden text-ellipsis mx-auto ${log.grouped ? 'line-clamp-2' : ''}`}>{log.item_name}</div>
                   </td>
                   <td className="hidden md:table-cell p-3 text-sm text-center whitespace-normal" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
                     <div className="flex flex-col items-center gap-1 max-w-[560px] mx-auto">
                       <span className={`break-words ${log.summary === '—' ? 'text-[var(--text-tertiary)]' : ''}`}>{log.summary}</span>
                     </div>
                   </td>
-                  <td className="hidden md:table-cell p-3 w-24 text-xs text-center font-semibold capitalize" style={{ color: 'var(--text-secondary)' }}>
+                  <td className="hidden md:table-cell p-3 max-xl:px-2 w-24 max-xl:whitespace-normal text-xs text-center font-semibold capitalize" style={{ color: 'var(--text-secondary)' }}>
                     {log.performed_by}
                   </td>
                 </tr>

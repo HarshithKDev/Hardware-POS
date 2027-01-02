@@ -75,22 +75,22 @@ const CartTable = React.memo(function CartTable({
   };
 
   return (
-    <table className="w-full min-w-[760px] xl:min-w-[900px] text-center whitespace-nowrap border-collapse" role="table">
+    <table className="w-full min-w-[680px] xl:min-w-[900px] text-center whitespace-nowrap border-collapse" role="table">
       <thead className="sticky top-0 z-20" style={{ backgroundColor: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-medium)' }}>
         <tr className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-          <th className="py-4 px-3 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Barcode</th>
-          <th className="py-4 px-3 w-1/3 min-w-[160px] text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Item Name</th>
-          <th className="p-3 text-center w-48 lg:w-64" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
+          <th className="py-4 px-3 max-xl:px-2 w-28 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Barcode</th>
+          <th className="py-4 px-3 max-xl:px-2 w-1/3 min-w-[160px] text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>Item Name</th>
+          <th className="p-3 text-center w-40 xl:w-64" style={{ borderRight: '1px solid var(--border-medium)' }}>Quantity</th>
           {activeTab === 'checkout' && (
             <>
-              <th className="py-4 px-3 text-center w-28 lg:w-36 min-w-[120px] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>Price (₹)</th>
-              <th className="py-4 px-3 text-center w-40 min-w-[150px]" style={{ borderRight: '1px solid var(--border-medium)' }}>Total</th>
+              <th className="py-4 px-3 max-xl:px-2 text-center w-28 xl:w-36 min-w-[110px] xl:min-w-[120px] tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>Price (₹)</th>
+              <th className="py-4 px-3 max-xl:px-2 text-center w-32 xl:w-40 min-w-[120px] xl:min-w-[150px]" style={{ borderRight: '1px solid var(--border-medium)' }}>Total</th>
             </>
           )}
           {activeTab === 'receive' && (
             <>
-              <th className="py-4 px-3 text-center w-28 lg:w-32 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MSP (₹)</th>
-              <th className="py-4 px-3 text-center w-28 lg:w-32 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
+              <th className="py-4 px-3 max-xl:px-2 text-center w-28 lg:w-32 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MSP (₹)</th>
+              <th className="py-4 px-3 max-xl:px-2 text-center w-28 lg:w-32 tabular-nums" style={{ borderRight: '1px solid var(--border-medium)' }}>MRP (₹)</th>
             </>
           )}
           <th className="py-4 px-2 w-12"></th>
@@ -126,16 +126,16 @@ const CartTable = React.memo(function CartTable({
                   borderBottom: '1px solid var(--border-medium)'
                 }}
               >
-                <td className="font-mono py-4 px-3 text-center align-middle text-sm font-semibold" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
+                <td className="font-mono py-4 px-3 max-xl:px-2 text-center align-middle text-sm font-semibold" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--color-accent)' }}>
                   {item.barcode === 'SCREWS' ? 'HARDWARE' : item.scanned_barcode && item.scanned_barcode.includes('-') ? item.scanned_barcode : (item.batch_number ? `${item.barcode}-${String(item.batch_number).padStart(2, '0')}` : item.scanned_barcode || item.instance_barcode || item.barcode)}
                 </td>
-                <td className="py-4 px-3 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">{item.barcode === 'SCREWS' ? (item.is_free ? 'Hardware (FREE)' : 'Hardware') : item.name}</p>
+                <td className="py-4 px-3 max-xl:px-2 text-center align-middle" style={{ borderRight: '1px solid var(--border-medium)' }}>
+                  <p className="text-sm font-semibold whitespace-normal break-words text-[var(--text-primary)]">{item.barcode === 'SCREWS' ? (item.is_free ? 'Hardware (FREE)' : 'Hardware') : item.name}</p>
                   {item.pieceLength && (
                     <p className="text-2xs font-semibold mt-1 text-[var(--text-tertiary)]">Length per piece: {item.pieceLength} {unitText(item.unit)}</p>
                   )}
                   {activeTab === 'checkout' && !item.is_screw && item.barcode !== 'SCREWS' && (
-                    <div className="flex justify-center gap-2 mt-1">
+                    <div className="flex max-xl:flex-wrap justify-center gap-2 max-xl:gap-1 mt-1">
                         <span className="text-sm font-medium px-1.5 py-0.5 bg-[var(--bg-hover)] text-[var(--text-secondary)] border border-[var(--border-light)] tabular-nums">
                           MRP: ₹{formatINR(Number(item.price || 0), 2)}{isLooseKg ? '/kg' : ''}
                         </span>

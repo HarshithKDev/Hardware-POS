@@ -835,7 +835,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
       const discount = Number(b.discount) || 0;
       const total = Number(b.total_amount) || 0;
       const isShowroomBill = isShowroom(b);
-      const status = isShowroomBill ? 'SHOWROOM DEDUCTION' : (b.status || 'completed').toUpperCase();
+      const status = isShowroomBill && b.status !== 'voided' ? 'SHOWROOM DEDUCTION' : (b.status || 'completed').toUpperCase();
 
       const row = salesSheet.addRow({
         id: (b.bill_no !== undefined && b.bill_no !== null) ? String(b.bill_no) : b.id,
@@ -1108,8 +1108,9 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
         unit: it.unit || '--',
         price,
         value: Math.round(quantity * price * 100) / 100,
-        refund: idx === 0 ? Number(ret.refund_amount) || 0 : '--',
-        method: ret.refund_method || '--',
+        // Stock back from the showroom: no money changed hands
+        refund: isShowroom(bill) ? '--' : idx === 0 ? Number(ret.refund_amount) || 0 : '--',
+        method: isShowroom(bill) ? 'Showroom' : ret.refund_method || '--',
         by: ret.cashier_name || '--'
       });
       ['price', 'value', 'refund'].forEach(k => { row.getCell(k).numFmt = INR_EXCEL_FORMAT; });
@@ -1174,6 +1175,11 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
   // Build a complete matrix of categories and subcategories
   const seenCatSub = new Set();
   const categoryRows = [];
+  // Counted from the batches, like every other sheet
+  const unitsInStock = (p) => {
+    const own = batchMap.get(p.barcode) || [];
+    return (own.length > 0 ? own : [p]).reduce((sum, s) => sum + (Number(s.stock_store) || 0) + (Number(s.stock_warehouse) || 0), 0);
+  };
 
   // 1. Process all declared subcategories
   (subcategories || []).forEach(sub => {
@@ -1183,7 +1189,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
 
     const matchedProds = (products || []).filter(p => (p.category || 'General') === catName && (p.sub_category || 'General') === subName);
     const prodCount = matchedProds.length;
-    const stockUnits = matchedProds.reduce((sum, p) => sum + (Number(p.stock_store) || 0) + (Number(p.stock_warehouse) || 0), 0);
+    const stockUnits = matchedProds.reduce((sum, p) => sum + unitsInStock(p), 0);
 
     categoryRows.push({
       cat_name: catName,
@@ -1202,7 +1208,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
         seenCatSub.add(key);
         const matchedProds = (products || []).filter(p => (p.category || 'General') === cat.name);
         const prodCount = matchedProds.length;
-        const stockUnits = matchedProds.reduce((sum, p) => sum + (Number(p.stock_store) || 0) + (Number(p.stock_warehouse) || 0), 0);
+        const stockUnits = matchedProds.reduce((sum, p) => sum + unitsInStock(p), 0);
 
         categoryRows.push({
           cat_name: cat.name,
@@ -1226,7 +1232,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
         cat_name: catName,
         sub_name: subName,
         prod_count: matchedProds.length,
-        stock_units: matchedProds.reduce((sum, pr) => sum + (Number(pr.stock_store) || 0) + (Number(pr.stock_warehouse) || 0), 0)
+        stock_units: matchedProds.reduce((sum, pr) => sum + unitsInStock(pr), 0)
       });
     }
   });

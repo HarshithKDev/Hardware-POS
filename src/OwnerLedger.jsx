@@ -24,11 +24,13 @@ import { usePhoneLayout } from './hooks/useMediaQuery';
 import SaleContents from './components/ledger/SaleContents';
 import { fetchSaleItems } from './services/saleItems';
 import { useListPlace } from './hooks/useListPlace';
+import ReturnItemsModal from './components/ledger/ReturnItemsModal';
+import { isRebuiltScrews } from './services/returnLines';
 import DayClosingModal from './components/reports/DayClosingModal';
 
 // Day closing report: hidden for now at the owner's request. Set to true to bring the button back.
 const SHOW_DAY_CLOSING = false;
-import { Badge, Button, buttonClass, DateField, useSort, SortTh, SortControl, TableSkeleton, Modal, PaymentBadge } from './components/ui';
+import { Badge, Button, buttonClass, DateField, useSort, SortTh, SortControl, TableSkeleton, PaymentBadge } from './components/ui';
 
 // Click-to-sort columns for the sales list (sorting happens on the loaded day/page only)
 const LEDGER_SORT = {
@@ -46,33 +48,22 @@ const LEDGER_SORT_OPTIONS = [
   { key: 'payment', label: 'Payment', textual: true },
 ];
 
-
 // Searching by bill number is switched on once bills loaded from the database include
 // the bill_no column (after the bill-number SQL update); before that the query would fail.
+// Kept per kind of login: staff read another source than the owner, which may not have the column.
 // Most bills an item-name search adds (their ids go in the request address, which has a size limit)
 const MAX_ITEM_SEARCH_BILLS = 150;
 
-let billNoSearchEnabled = false;
-// Same for the sale reference (client_ref) that offline receipt numbers are made from
-let clientRefSearchEnabled = false;
-const noteBillNoColumn = (rows) => {
+// clientRef: the sale reference that offline receipt numbers are made from
+const searchable = { owner: { billNo: false, clientRef: false }, staff: { billNo: false, clientRef: false } };
+const noteSearchColumns = (rows, known) => {
   const has = (col) => (rows || []).some(r => r && Object.prototype.hasOwnProperty.call(r, col));
-  if (!billNoSearchEnabled && has('bill_no')) billNoSearchEnabled = true;
-  if (!clientRefSearchEnabled && has('client_ref')) clientRefSearchEnabled = true;
+  if (!known.billNo && has('bill_no')) known.billNo = true;
+  if (!known.clientRef && has('client_ref')) known.clientRef = true;
 };
 
-// The "Screws" line rebuilt for a very old bill (its screws charge was only in the bill total).
-// It is not a saved bill line, so it is refunded only by returning the whole bill.
-const isRebuiltScrews = (item) => String(item?.id || '').startsWith('screw-legacy-');
-const fullQty = (item) => Number(item.billable_quantity || item.actual_quantity || item.quantity);
-
-const isItemCuttable = (item) => {
-  return Boolean(
-    item?.is_cuttable === true ||
-    item?.instance_barcode ||
-    (item?.cut_length !== null && item?.cut_length !== undefined && Number(item?.cut_length) > 0)
-  );
-};
+// Old and not yet numbered bills have none
+const hasBillNo = (bill) => bill.bill_no !== undefined && bill.bill_no !== null && bill.bill_no !== '';
 
 const enrichBillItems = async (rawItems) => {
   if (!rawItems || rawItems.length === 0) return [];
@@ -294,13 +285,13 @@ export default function OwnerLedger({ isActive }) {
         const raw = typed.replace(/[,()]/g, '');
         if (raw) {
           // A receipt printed offline ("OFFL-7F3A2B") finds the bill it became
-          const offlineRef = clientRefSearchEnabled ? offlineReceiptRef(raw) : null;
+          const offlineRef = searchable[isOwner ? 'owner' : 'staff'].clientRef ? offlineReceiptRef(raw) : null;
           // Bill ids are UUIDs: they are matched by range, never with ilike (that fails the whole search)
           const idFilter = billIdFilter(raw);
           query = query.or([
             ilikeAny(['customer_phone', 'customer_name'], typed),
             idFilter,
-            billNoSearchEnabled && /^\d{1,12}$/.test(raw) ? `bill_no.eq.${raw}` : null,
+            searchable[isOwner ? 'owner' : 'staff'].billNo && /^\d{1,12}$/.test(raw) ? `bill_no.eq.${raw}` : null,
             offlineRef ? `client_ref.ilike.${offlineRef}%` : null,
             itemBillIds.length ? `id.in.(${itemBillIds.join(',')})` : null,
           ].filter(Boolean).join(','));
@@ -322,7 +313,7 @@ export default function OwnerLedger({ isActive }) {
     };
     const { data, error } = await readRows('bills', build, { owner: isOwner });
     if (error) throw error;
-    noteBillNoColumn(data);
+    noteSearchColumns(data, searchable[isOwner ? 'owner' : 'staff']);
     
     // Stock receipts are now tagged 'Warehouse-Inbound' when saved (and old ones are fixed by the
     // SQL migration), so the ledger no longer writes to the database while loading.
@@ -812,7 +803,7 @@ export default function OwnerLedger({ isActive }) {
             </colgroup>
             <thead className="hidden md:table-header-group sticky top-0 z-20 glass-header" style={{ borderBottom: '1px solid var(--border-medium)', backgroundColor: 'var(--bg-tertiary)' }}>
               <tr className="text-2xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                <SortTh label="Date & Time" sortKey="date" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
+                <SortTh label="Bill & Date" sortKey="date" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
                 <SortTh label="Customer & Items" sortKey="customer" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
                 <SortTh label="Cashier" sortKey="cashier" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
                 <SortTh label="Payment" sortKey="payment" sort={billSort} onSort={toggleBillSort} className="h-10 px-1.5 xl:px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }} />
@@ -840,7 +831,7 @@ export default function OwnerLedger({ isActive }) {
                   {/* Mobile Row Card */}
                   <td className="md:hidden block p-4 border-none">
                     <div className="flex justify-between items-center gap-2">
-                      <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{isSearching ? formatDateTime(bill.created_at).full : formatDateTime(bill.created_at).timePart}</div>
+                      <div className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{hasBillNo(bill) && <span className="text-[var(--text-primary)]">#{bill.bill_no} · </span>}{isSearching ? formatDateTime(bill.created_at).full : formatDateTime(bill.created_at).timePart}</div>
                       <span className={`shrink-0 text-base font-bold tabular-nums ${bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'}`}>₹{formatINR(Number(bill.total_amount), 2)}</span>
                     </div>
                     <div className="mt-2">{saleContents(bill, false)}</div>
@@ -872,6 +863,7 @@ export default function OwnerLedger({ isActive }) {
 
                   {/* Desktop Table Cells - Center Aligned */}
                   <td className="hidden md:table-cell py-4 px-1.5 xl:px-3 text-sm text-center" style={{ borderRight: '1px solid var(--border-medium)', color: 'var(--text-primary)' }}>
+                    {hasBillNo(bill) && <span className="block mb-0.5 text-sm font-bold tabular-nums">#{bill.bill_no}</span>}
                     {/* The time drops to a second line on narrow laptops */}
                     <span className="font-semibold text-xs text-[var(--text-primary)] xl:whitespace-nowrap">
                       {formatDateTime(bill.created_at).datePart}, <span className="whitespace-nowrap">{formatDateTime(bill.created_at).timePart}</span>
@@ -1010,221 +1002,5 @@ export default function OwnerLedger({ isActive }) {
         />
       )}
     </div>
-  );
-}
-
-function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
-  const [returnQuantities, setReturnQuantities] = useState({});
-  const [isReturning, setIsReturning] = useState(false);
-
-  if (!isOpen || !bill) return null;
-
-  const returnableItems = items.filter(item => !isItemCuttable(item) && !isRebuiltScrews(item));
-  const hasRebuiltScrews = items.some(isRebuiltScrews);
-
-  const handleQtyChange = (item, delta) => {
-    setReturnQuantities(prev => {
-      const current = prev[item.id] || 0;
-      const maxQty = Number(item.billable_quantity || item.actual_quantity || item.quantity);
-      let newQty = current + delta;
-      if (newQty < 0) newQty = 0;
-      if (newQty > maxQty) newQty = maxQty;
-      
-      const updated = { ...prev, [item.id]: newQty };
-      if (newQty === 0) delete updated[item.id];
-      return updated;
-    });
-  };
-
-  const handleCheckbox = (item) => {
-    setReturnQuantities(prev => {
-      if (prev[item.id]) {
-        const updated = { ...prev };
-        delete updated[item.id];
-        return updated;
-      } else {
-        return { ...prev, [item.id]: Number(item.billable_quantity || item.actual_quantity || item.quantity) };
-      }
-    });
-  };
-
-  const handleSelectAll = () => {
-    setReturnQuantities(prev => {
-      const allSelected = returnableItems.length > 0 && returnableItems.every(i => prev[i.id] === Number(i.billable_quantity || i.actual_quantity || i.quantity));
-      if (allSelected) {
-        return {};
-      }
-      const updated = {};
-      returnableItems.forEach(i => {
-        updated[i.id] = Number(i.billable_quantity || i.actual_quantity || i.quantity);
-      });
-      return updated;
-    });
-  };
-
-  const itemsToReturn = Object.keys(returnQuantities).map(id => {
-    const item = items.find(i => i.id === id);
-    return { ...item, returnQuantity: returnQuantities[id] };
-  }).filter(Boolean);
-
-  // Every saved line returned in full = the whole bill (an old bill's rebuilt screws line included)
-  const savedLines = items.filter(item => !isRebuiltScrews(item));
-  const isAll = savedLines.length > 0 && savedLines.length === itemsToReturn.length && savedLines.every(item => returnQuantities[item.id] === fullQty(item));
-  const refundAmount = isAll && hasRebuiltScrews
-    ? Number(bill.total_amount || 0)
-    : itemsToReturn.reduce((sum, item) => sum + (Number(item.price_at_sale) * item.returnQuantity), 0);
-
-  const handleConfirm = async () => {
-    setIsReturning(true);
-    try {
-      await onReturnItems(itemsToReturn, isAll, bill);
-    } finally {
-      setIsReturning(false);
-    }
-  };
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Process Return & Refund"
-      subtitle={`Bill #${billLabel(bill)} • ${formatDateTime(bill.created_at).datePart}${bill.customer_phone ? ` • Phone: ${bill.customer_phone}` : ''}`}
-      titleId="return-items-title"
-      size="lg"
-      closeOnBackdrop
-      zIndex={200}
-      footer={(
-        <div className="w-full flex flex-col gap-3">
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-semibold text-[var(--text-secondary)]">Total Refund Amount:</span>
-            <span className="text-2xl font-bold tabular-nums text-[var(--color-error)]">₹{formatINR(refundAmount, 2)}</span>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={onClose} disabled={isReturning}>
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={handleConfirm} disabled={itemsToReturn.length === 0} loading={isReturning} className="min-w-[140px]">
-              {isAll ? 'Void Full Bill' : 'Confirm Return'}
-            </Button>
-          </div>
-        </div>
-      )}
-    >
-      <div>
-        <div className="flex justify-between items-center mb-3">
-          <p className="text-sm text-[var(--text-secondary)]">Select items and quantities to return:</p>
-          {returnableItems.length > 1 && (
-            <button
-              type="button"
-              onClick={handleSelectAll}
-              className="text-xs font-semibold text-[var(--color-accent)] hover:underline"
-            >
-              {returnableItems.every(i => returnQuantities[i.id] === Number(i.billable_quantity || i.actual_quantity || i.quantity)) ? 'Deselect All' : 'Select All'}
-            </button>
-          )}
-        </div>
-        
-        <div className="flex flex-col gap-3">
-          {items.map(item => {
-            const maxQty = Number(item.billable_quantity || item.actual_quantity || item.quantity);
-            const returnQty = returnQuantities[item.id] || 0;
-            const isSelected = returnQty > 0;
-            const isCuttable = isItemCuttable(item);
-            if (isRebuiltScrews(item)) {
-              return (
-                <div key={item.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border text-sm" style={{ backgroundColor: isAll ? 'var(--color-accent-bg)' : 'var(--bg-secondary)', borderColor: isAll ? 'var(--color-accent)' : 'var(--border-light)' }}>
-                  <div>
-                    <div className="font-semibold text-[var(--text-primary)]">{lineName(item)}</div>
-                    <div className="text-xs text-[var(--text-secondary)] tabular-nums">₹{formatINR(Number(item.price_at_sale), 2)} (old bill)</div>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)] text-right">
-                    {isAll ? 'Refunded with the full bill' : 'Refunded only with the full bill'}
-                  </span>
-                </div>
-              );
-            }
-
-            return (
-              <div key={item.id} className="flex flex-col gap-2 p-3 rounded-lg border transition-colors tabular-nums" style={{ backgroundColor: isSelected ? 'var(--color-accent-bg)' : 'var(--bg-secondary)', borderColor: isSelected ? 'var(--color-accent)' : 'var(--border-light)' }}>
-                {/* Phones: the quantity buttons go under the name, so long names keep their width */}
-                <div className="flex items-center justify-between gap-2 max-md:flex-col max-md:items-stretch">
-                  <label className={`flex items-center gap-3 flex-1 min-w-0 ${isCuttable ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`} onClick={(e) => { e.preventDefault(); if (!isCuttable) handleCheckbox(item); }}>
-                    <input 
-                      type="checkbox" 
-                      checked={isSelected} 
-                      readOnly
-                      disabled={isCuttable}
-                      className="w-4 h-4 rounded-md cursor-pointer pointer-events-none"
-                      style={{ accentColor: 'var(--color-accent)' }}
-                    />
-                    <div>
-                      <div className="text-sm font-semibold text-[var(--text-primary)]">{lineName(item)}</div>
-                      <div className="text-xs text-[var(--text-secondary)] tabular-nums">
-                        {Number(item.free_amount) > 0
-                          ? `Given free (₹${formatINR(Number(item.free_amount), 2)}) · nothing to refund`
-                          : `Sold at: ₹${formatINR(Number(item.price_at_sale), 2)}/${unitText(item.unit)}`}
-                      </div>
-                    </div>
-                  </label>
-
-                  {isCuttable ? (
-                    <div className="flex items-center">
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)]">
-                        Non-returnable (Cut Item)
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 max-md:self-end">
-                      <button 
-                        type="button"
-                        onClick={() => handleQtyChange(item, -1)} 
-                        disabled={returnQty <= 0} 
-                        className="tap-area relative w-7 h-7 max-md:w-10 max-md:h-10 rounded-md border border-[var(--border-medium)] flex items-center justify-center bg-[var(--bg-secondary)] text-[var(--text-primary)] disabled:opacity-40 hover:bg-[var(--bg-hover)] transition-colors text-sm font-bold"
-                      >
-                        -
-                      </button>
-                      <input
-                        type="number" inputMode="decimal"
-                        aria-label={`Quantity of ${lineName(item)} to return`}
-                        min="0"
-                        max={maxQty}
-                        value={returnQty}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          if (val >= 0 && val <= maxQty) {
-                            setReturnQuantities(prev => {
-                              const updated = { ...prev, [item.id]: val };
-                              if (val === 0) delete updated[item.id];
-                              return updated;
-                            });
-                          }
-                        }}
-                        className="w-12 h-7 max-md:h-10 text-center font-bold text-sm rounded-md border border-[var(--border-medium)] bg-[var(--bg-input)] text-[var(--text-primary)] focus:outline-none"
-                      />
-                      <button 
-                        type="button"
-                        onClick={() => handleQtyChange(item, 1)} 
-                        disabled={returnQty >= maxQty} 
-                        className="tap-area relative w-7 h-7 max-md:w-10 max-md:h-10 rounded-md border border-[var(--border-medium)] flex items-center justify-center bg-[var(--bg-secondary)] text-[var(--text-primary)] disabled:opacity-40 hover:bg-[var(--bg-hover)] transition-colors text-sm font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex justify-between items-center text-xs pt-2 border-t border-[var(--border-light)]">
-                  <span className="text-[var(--text-secondary)]">Purchased: {maxQty} {unitText(item.unit)}</span>
-                  {!isCuttable && (
-                    <span className="font-bold text-[var(--text-primary)] tabular-nums">Item Refund: ₹{formatINR((Number(item.price_at_sale) * returnQty), 2)}</span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-    </Modal>
   );
 }

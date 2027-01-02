@@ -1,5 +1,6 @@
 import { openDB } from 'idb';
 import { ilikeAny } from '../utils';
+import { tidyProduct } from './batchStock';
 import { chunk, fetchAllRows } from './fetchAll';
 import { supabase } from '../supabaseClient';
 
@@ -197,7 +198,7 @@ export const getInventoryItemByBarcode = async (barcode) => {
   if (item && item.batches) {
     item.batches = item.batches.filter(b => b.is_active !== false);
   }
-  return item;
+  return tidyProduct(item);
 };
 
 // Cached Categories & Subcategories helpers for instant 0ms loads
@@ -504,6 +505,7 @@ export const getInventoryByQuery = async ({
     if (i.batches) {
       i.batches = i.batches.filter(b => b.is_active !== false);
     }
+    tidyProduct(i);
   });
 
   // Cold start fallback if local IndexedDB is empty and app is online
