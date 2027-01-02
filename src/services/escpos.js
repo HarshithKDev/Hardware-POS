@@ -3,6 +3,7 @@
  * Communicates directly with POS thermal receipt printers (Epson, TVS, NGX, Rongta, Munbyn, Xprinter, etc.)
  * via WebSerial or WebUSB for instant (sub-100ms) printing, native paper cutting, and cash drawer kick pulses.
  */
+import { lineName } from './legacyScrews';
 import { formatINR } from '../utils';
 import { formatGramRate, looseGrams } from './looseItems';
 
@@ -185,7 +186,7 @@ export function buildEscPosReceipt(receiptData, shopSettings = {}, options = {})
   const items = receiptData?.items || [];
   items.forEach(item => {
     const isScrew = Boolean(item.is_screw || item.barcode === 'SCREWS');
-    const itemName = item.name || (isScrew ? 'Screws' : 'Item');
+    const itemName = lineName(item);
     const qty = isScrew ? 1 : Number(item.quantity || 1);
     const unit = isScrew ? 'SET' : (item.unit || 'PCS');
     const rate = Number(item.finalRate || item.selling_price || item.price || 0);

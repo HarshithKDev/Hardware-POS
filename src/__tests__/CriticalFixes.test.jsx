@@ -150,7 +150,7 @@ describe('Critical & High Severity Fixes Verification', () => {
       const bytes = buildEscPosReceipt(receipt, { shop_name: 'Test Hardware' }, { charsPerLine: 32 });
       const text = new TextDecoder().decode(new Uint8Array(bytes));
 
-      expect(text).toContain('Screws');
+      expect(text).toContain('Hardware');
       expect(text).toContain('1 SET');
     });
   });

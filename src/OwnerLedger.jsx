@@ -14,7 +14,7 @@ import { Search, Undo2, X, Phone, Calendar, ChevronLeft, ChevronRight } from 'lu
 import BillDetailsView from './BillDetailsView';
 import { getInventoryItemByBarcode } from './services/db';
 import { readRows } from './services/secureRead';
-import { withLegacyScrews } from './services/legacyScrews';
+import { withLegacyScrews, lineName, searchesHardware } from './services/legacyScrews';
 import { useDayStepper } from './hooks/useDayStepper';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import PageTitleReset from './components/PageTitleReset';
@@ -262,7 +262,10 @@ export default function OwnerLedger({ isActive }) {
     const itemText = isSearching ? searchQuery.trim().replace(/^#/, '').replace(/[,()]/g, '') : '';
     if (itemText.length >= 2) {
       const { data: itemRows, error: itemErr } = await readRows('bill_items', (q) => {
-        let iq = q.select('bill_id').ilike('name', `%${escapeIlike(itemText)}%`);
+        let iq = q.select('bill_id');
+        iq = searchesHardware(itemText)
+          ? iq.or(`${ilikeAny(['name'], itemText)},barcode.eq.SCREWS`)
+          : iq.ilike('name', `%${escapeIlike(itemText)}%`);
         if (shopId) iq = iq.eq('shop_id', shopId);
         return iq.order('id', { ascending: false }).limit(2000);
       }, { owner: isOwner });
@@ -429,7 +432,7 @@ export default function OwnerLedger({ isActive }) {
       // A rebuilt screws line is not a saved line: voiding the bill refunds it with the rest
       const realLines = itemsToReturn.filter(i => !isRebuiltScrews(i));
       if (!isAll && realLines.length < itemsToReturn.length) {
-        throw new Error('The screws charge on this old bill can only be refunded by returning the whole bill.');
+        throw new Error('The hardware charge on this old bill can only be refunded by returning the whole bill.');
       }
       const allRealLines = realLines.every(i => /^[0-9a-f-]{36}$/i.test(String(i.id)));
       if (allRealLines) {
@@ -513,8 +516,8 @@ export default function OwnerLedger({ isActive }) {
               });
             } catch (stockErr) {
               // Keep processing the remaining items (same as before), but report it instead of failing silently
-              console.error(`Stock restore failed for ${item.name}:`, stockErr);
-              stockRestoreFailures.push(`${item.name} (${qtyToRestore} ${item.unit || ''})`.trim());
+              console.error(`Stock restore failed for ${lineName(item)}:`, stockErr);
+              stockRestoreFailures.push(`${lineName(item)} (${qtyToRestore} ${item.unit || ''})`.trim());
             }
           }
 
@@ -525,7 +528,7 @@ export default function OwnerLedger({ isActive }) {
             action_type: isAll ? 'VOID' : 'RETURN',
             changes: isAll 
               ? `Restored ${qtyToRestore} ${item.unit} (Bill #${billLabel(bill)})` 
-              : `Returned ${qtyToRestore} ${item.unit} of ${item.name} from Bill #${billLabel(bill)}`,
+              : `Returned ${qtyToRestore} ${item.unit} of ${lineName(item)} from Bill #${billLabel(bill)}`,
             performed_by: performedBy
           }]);
 
@@ -538,7 +541,7 @@ export default function OwnerLedger({ isActive }) {
                 delItem = delItem.eq('shop_id', shopId);
               }
               const { error: delError } = await delItem;
-              if (delError) throw new Error(`The refund and stock were saved, but ${item.name} could not be removed from the bill (${delError.message}). Open the bill and check it before trying again.`);
+              if (delError) throw new Error(`The refund and stock were saved, but ${lineName(item)} could not be removed from the bill (${delError.message}). Open the bill and check it before trying again.`);
             } else {
               // Update quantity for partial return
               const newQty = currentQty - qtyToRestore;
@@ -557,7 +560,7 @@ export default function OwnerLedger({ isActive }) {
                 updateItem = updateItem.eq('shop_id', shopId);
               }
               const { error: updError } = await updateItem;
-              if (updError) throw new Error(`The refund and stock were saved, but the quantity of ${item.name} on the bill could not be updated (${updError.message}). Open the bill and check it before trying again.`);
+              if (updError) throw new Error(`The refund and stock were saved, but the quantity of ${lineName(item)} on the bill could not be updated (${updError.message}). Open the bill and check it before trying again.`);
             }
           }
         }
@@ -1131,7 +1134,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
               return (
                 <div key={item.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border text-sm" style={{ backgroundColor: isAll ? 'var(--color-accent-bg)' : 'var(--bg-secondary)', borderColor: isAll ? 'var(--color-accent)' : 'var(--border-light)' }}>
                   <div>
-                    <div className="font-semibold text-[var(--text-primary)]">{item.name}</div>
+                    <div className="font-semibold text-[var(--text-primary)]">{lineName(item)}</div>
                     <div className="text-xs text-[var(--text-secondary)] tabular-nums">₹{formatINR(Number(item.price_at_sale), 2)} (old bill)</div>
                   </div>
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-light)] text-[var(--text-secondary)] text-right">
@@ -1155,7 +1158,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                       style={{ accentColor: 'var(--color-accent)' }}
                     />
                     <div>
-                      <div className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</div>
+                      <div className="text-sm font-semibold text-[var(--text-primary)]">{lineName(item)}</div>
                       <div className="text-xs text-[var(--text-secondary)] tabular-nums">
                         {Number(item.free_amount) > 0
                           ? `Given free (₹${formatINR(Number(item.free_amount), 2)}) · nothing to refund`
@@ -1182,7 +1185,7 @@ function ReturnItemsModal({ isOpen, onClose, bill, items, onReturnItems }) {
                       </button>
                       <input
                         type="number" inputMode="decimal"
-                        aria-label={`Quantity of ${item.name} to return`}
+                        aria-label={`Quantity of ${lineName(item)} to return`}
                         min="0"
                         max={maxQty}
                         value={returnQty}

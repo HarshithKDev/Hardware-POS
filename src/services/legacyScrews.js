@@ -7,6 +7,40 @@
 
 export const isScrewLine = (it) => it?.barcode === 'SCREWS' || it?.name === 'Screws' || Boolean(it?.is_screw);
 
+// The shop calls this charge "Hardware". It is still saved as "Screws" / barcode SCREWS, because
+// the database writes that and older bills have it, so only the words on screen and paper change.
+// Real items with "Screws" in their name are never touched.
+const isHardwareCharge = (it) => it?.barcode === 'SCREWS' || Boolean(it?.is_screw)
+  || (!it?.barcode && /^Screws( \(FREE\))?$/.test(it?.name || it?.item_name || ''));
+
+/** The name to show for a bill line. */
+export function lineName(it, fallback = 'Item') {
+  if (!isHardwareCharge(it)) return it?.name || it?.item_name || fallback;
+  const free = it.is_free || Number(it.free_amount) > 0 || /\(FREE\)$/.test(it.name || it.item_name || '');
+  return free ? 'Hardware (FREE)' : 'Hardware';
+}
+
+/** The code to show for a bill line. */
+export const lineCode = (barcode) => (barcode === 'SCREWS' ? 'HARDWARE' : barcode);
+
+/** An audit log entry with the charge called Hardware, in its name, code and text. */
+export function withHardwareWords(log) {
+  const charge = log.barcode === 'SCREWS';
+  let changes = log.changes;
+  if (typeof changes === 'string') {
+    changes = changes.replace(/free screws ₹/g, 'free hardware ₹');
+    if (charge) changes = changes.replace(/\bof Screws\b/g, 'of Hardware');
+    if (log.action_type === 'CART CLEARED') changes = changes.replace(/(— |, )Screws( \(FREE\))? ×/g, '$1Hardware$2 ×');
+  }
+  return { ...log, changes, barcode: lineCode(log.barcode), item_name: charge ? lineName(log) : log.item_name };
+}
+
+/** True when a search for this text should also find the hardware charge (saved as "Screws"). */
+export const searchesHardware = (text) => {
+  const t = String(text || '').trim().toLowerCase();
+  return t.length >= 3 && 'hardware'.startsWith(t);
+};
+
 /** Rupees of unrecorded screws on an old bill, or 0. */
 export function legacyScrewAmount(bill, lines = []) {
   const totalCents = Math.round(Number(bill?.total_amount || 0) * 100);

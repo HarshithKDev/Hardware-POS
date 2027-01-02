@@ -37,6 +37,7 @@ import { productSummary } from './services/productSummary';
 import SaleSummary from './components/terminal/SaleSummary';
 import { logActivity } from './services/auditLog';
 import { isLooseByWeight } from './services/looseItems';
+import { lineName } from './services/legacyScrews';
 
 // The phone camera scanner (a large barcode library) loads only when the camera is opened,
 // so a counter that never uses the camera never downloads it
@@ -1101,7 +1102,7 @@ export default function WorkerTerminal({ activeTab, shopSettings, cashierName })
     const qtyOf = (i) => Number(i.actual_quantity !== undefined && i.actual_quantity !== '' ? i.actual_quantity : i.quantity) || 0;
     const priceOf = (i) => Number(i.customPriceInput !== undefined && i.customPriceInput !== '' ? i.customPriceInput : (i.price || 0)) || 0;
     const value = list.reduce((s, i) => s + (i.is_screw ? priceOf(i) : priceOf(i) * qtyOf(i)), 0);
-    const names = list.slice(0, 5).map(i => `${i.name} ×${qtyOf(i)}`).join(', ') + (list.length > 5 ? ` +${list.length - 5} more` : '');
+    const names = list.slice(0, 5).map(i => `${lineName(i)} ×${qtyOf(i)}`).join(', ') + (list.length > 5 ? ` +${list.length - 5} more` : '');
     logActivity({
       action: 'CART CLEARED',
       itemName: label,

@@ -1,3 +1,4 @@
+import { lineName } from './services/legacyScrews';
 import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { formatGramRate, looseGrams } from './services/looseItems';
@@ -133,7 +134,7 @@ export default function ReceiptTemplate({ lastReceipt, shopSettings, formatDateT
             return [
               <tr key={`${i}-name`} style={{ backgroundColor: 'transparent' }}>
                 <td colSpan={4} className="pt-1.5 text-left text-black break-words" style={{ color: '#000' }}>
-                  {i + 1}. {item.name}
+                  {i + 1}. {lineName(item)}
                 </td>
               </tr>,
               <tr key={`${i}-nums`} className={last ? '' : 'border-b border-black border-dotted'} style={{ backgroundColor: 'transparent' }}>

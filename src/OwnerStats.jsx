@@ -1151,8 +1151,8 @@ export default function OwnerStats({ isActive }) {
         <StatCard hero title="Revenue" value={signedINR(tfTrueRevenue)}>
           <DayChange figure={comparison?.rev} isToday={comparison?.isToday} />
           {tfScrews > 0 && (
-            <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)] tabular-nums" title="Screws are counted in Cash/UPI received but not in Revenue or Profit">
-              + ₹{formatINR(tfScrews, 0)} screws
+            <p className="text-2xs mt-0.5 truncate text-[var(--text-tertiary)] tabular-nums" title="Hardware is counted in Cash/UPI received but not in Revenue or Profit">
+              + ₹{formatINR(tfScrews, 0)} hardware
             </p>
           )}
         </StatCard>

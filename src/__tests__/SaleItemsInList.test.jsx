@@ -58,7 +58,7 @@ describe('summary of a sale', () => {
   ];
   const text = (search) => summariseSale(lines, search).map(i => `${i.name} ${i.quantity}`);
   it('joins the same product, puts the highest amounts first and screws last', () => {
-    expect(text()).toEqual(['Fevicol × 1', 'Hinge × 5', 'Tower Bolt × 1', 'Screws × 1']);
+    expect(text()).toEqual(['Fevicol × 1', 'Hinge × 5', 'Tower Bolt × 1', 'Hardware × 1']);
   });
   it('puts the item searched for first', () => {
     expect(text('tower')[0]).toBe('Tower Bolt × 1');
