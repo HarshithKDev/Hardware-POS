@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatDateTime, formatINR, billLabel, unitText } from './utils';
 import { readRows } from './services/secureRead';
-import { withLegacyScrews } from './services/legacyScrews';
+import { withLegacyScrews, lineName, lineCode } from './services/legacyScrews';
 import { LoadFailed } from './SharedUI';
 import { buttonClass, TableSkeleton, PaymentBadge } from './components/ui';
 import { useApp } from './AppContext';
@@ -289,13 +289,13 @@ export default function BillDetailsView({
                             #{idx + 1}
                           </span>
                           <span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">
-                            {it.name || it.item_name || (it.barcode === 'SCREWS' ? 'Screws' : 'Item')}
+                            {lineName(it)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
                           {it.barcode && (
                             <span className="text-xs text-[var(--text-secondary)] font-mono">
-                              {it.barcode}
+                              {lineCode(it.barcode)}
                             </span>
                           )}
                           {it.instance_barcode && (
@@ -402,12 +402,12 @@ export default function BillDetailsView({
 
                         <td className="py-3 px-3 text-center" style={{ borderRight: '1px solid var(--border-medium)' }}>
                           <div className="font-semibold text-sm text-[var(--text-primary)]">
-                            {it.name || it.item_name || (it.barcode === 'SCREWS' ? 'Screws' : 'Item')}
+                            {lineName(it)}
                           </div>
                           <div className="flex items-center justify-center gap-2 mt-0.5 flex-wrap">
                             {it.barcode && (
                               <span className="text-xs text-[var(--text-secondary)] font-mono">
-                                {it.barcode}
+                                {lineCode(it.barcode)}
                               </span>
                             )}
                             {it.instance_barcode && (

@@ -3,7 +3,7 @@
 import { billLabel } from '../utils';
 import { getInventoryItemByBarcode } from './db';
 import { isWeighed } from './looseItems';
-import { isScrewLine } from './legacyScrews';
+import { isScrewLine, lineName } from './legacyScrews';
 
 /** Barcodes on a bill that may be loose items (only the item itself says so, not the bill). */
 export const weighedBarcodes = (lines = []) =>
@@ -28,7 +28,7 @@ export function billToReceipt(bill, lines = [], looseBarcodes = []) {
     const finalRate = Number(it.price_at_sale || 0);
     return {
       barcode: it.barcode,
-      name: it.name || (isScrew ? 'Screws' : 'Item'),
+      name: lineName(it),
       unit: it.unit,
       quantity,
       finalRate,

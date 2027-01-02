@@ -1,6 +1,6 @@
 import { supabase } from '../supabaseClient';
 import { fetchAllRows as fetchAllRowsPaged } from './fetchAll';
-import { withLegacyScrews } from './legacyScrews';
+import { withLegacyScrews, lineName, lineCode, withHardwareWords } from './legacyScrews';
 const fetchAllRowsWithExportSize = (buildQuery) => fetchAllRowsPaged(buildQuery, { pageSize: EXPORT_PAGE_SIZE });
 import { formatDateTime } from '../utils';
 import { staffRoleFromTag, STAFF_ROLES } from './staffRole';
@@ -959,8 +959,8 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
       const row = itemsSheet.addRow({
         bill_id: it.bill_id || it.billId || '--',
         date: rowDate,
-        barcode: it.barcode || '--',
-        item_name: (it.item_name || it.name || pLookup?.name || 'Item Sold')
+        barcode: lineCode(it.barcode) || '--',
+        item_name: lineName(it, pLookup?.name || 'Item Sold')
           + (Number(it.free_amount) > 0 ? ` — given free, worth ₹${Number(it.free_amount).toFixed(2)}` : ''),
         quantity: qty,
         unit: (it.unit || pLookup?.unit || 'PCS').toUpperCase(),
@@ -1102,8 +1102,8 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
         bill: bill?.bill_no ? `#${bill.bill_no}` : String(ret.original_bill_id || '--').split('-')[0],
         bill_date: bill?.created_at ? formatDateTime(bill.created_at).full : '--',
         reason: ret.reason || '--',
-        barcode: it.barcode || '--',
-        name: it.name || '--',
+        barcode: lineCode(it.barcode) || '--',
+        name: lineName(it, '--'),
         quantity,
         unit: it.unit || '--',
         price,
@@ -1141,8 +1141,8 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
         cart: cart.name || 'Held cart',
         date: cart.created_at ? formatDateTime(cart.created_at).full : '--',
         by: cart.held_by || '--',
-        barcode: it.barcode || '--',
-        name: it.name || '--',
+        barcode: lineCode(it.barcode) || '--',
+        name: lineName(it, '--'),
         quantity: Number(it.quantity) || 0,
         unit: it.unit || '--'
       });
@@ -1362,7 +1362,7 @@ export async function exportCompleteShopData(shopSettings, onProgress) {
     });
     applyRowStyle(emptyRow, false);
   } else {
-    auditLogs.forEach((log, idx) => {
+    auditLogs.map(withHardwareWords).forEach((log, idx) => {
       const action = (log.action_type || 'ACTIVITY').toUpperCase();
       const row = auditSheet.addRow({
         date: log.created_at ? formatDateTime(log.created_at).full : (log.date || '--'),

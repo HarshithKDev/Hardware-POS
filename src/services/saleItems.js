@@ -1,7 +1,7 @@
 // What each sale contained, for the Sales list: read for the whole page of bills at once.
 import { unitText } from '../utils';
 import { readRows } from './secureRead';
-import { withLegacyScrews, isScrewLine } from './legacyScrews';
+import { withLegacyScrews, isScrewLine, lineName } from './legacyScrews';
 import { looseGrams } from './looseItems';
 import { weighedBarcodes, findLooseBarcodes } from './billReceipt';
 
@@ -57,7 +57,7 @@ export function saleQuantity(line) {
 export function summariseSale(lines = [], searchText = '') {
   const products = new Map();
   lines.forEach((line) => {
-    const name = line.name || (isScrewLine(line) ? 'Screws' : 'Item');
+    const name = lineName(line);
     const key = `${line.barcode || ''}|${name}|${line.unit || ''}`;
     const amount = lineQty(line) * Number(line.price_at_sale || 0);
     const seen = products.get(key);

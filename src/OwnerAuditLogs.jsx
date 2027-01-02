@@ -14,6 +14,7 @@ import { useDayStepper } from './hooks/useDayStepper';
 import { useActiveDays, ACTIVE_DAYS_STEP } from './hooks/useActiveDays';
 import AuditLogDetailsModal from './components/audit/AuditLogDetailsModal';
 import { getInventoryByQuery } from './services/db';
+import { withHardwareWords, searchesHardware } from './services/legacyScrews';
 
 /** barcode -> unit from the catalog kept on this device (falls back to the server if it is empty). */
 async function loadUnitMap(shopId) {
@@ -293,7 +294,7 @@ export default function OwnerAuditLogs() {
         // GLOBAL SEARCH: Search all available data across all history
         const raw = debouncedSearch.trim();
         auditQuery = auditQuery
-          .or(ilikeAny(['barcode', 'item_name', 'performed_by', 'action_type'], raw))
+          .or(ilikeAny(['barcode', 'item_name', 'performed_by', 'action_type'], raw) + (searchesHardware(raw) ? ',barcode.eq.SCREWS' : ''))
           .order('created_at', { ascending: sortOrder === 'oldest' })
           .range(searchPage * AUDIT_SEARCH_PER_PAGE, (searchPage + 1) * AUDIT_SEARCH_PER_PAGE - 1);
       } else {
@@ -340,7 +341,7 @@ export default function OwnerAuditLogs() {
         return changesStr;
       };
 
-      const normalizedAudit = (auditData || []).map(log => {
+      const normalizedAudit = (auditData || []).map(withHardwareWords).map(log => {
         const actionType = (log.action_type === 'RECEIVE' || log.action_type === 'STOCK_IN') ? 'STOCK IN' : log.action_type;
         return {
           id: `audit-${log.id}`,
