@@ -83,7 +83,8 @@ function App() {
     enabled: !!cashierName && !!userRole && userRole !== 'owner',
     retry: false,
     // A removed person may no longer receive the shop's live changes, so this also asks regularly
-    refetchInterval: 15 * 1000,
+    // (removing someone also ends their session in the database, and open devices are told live)
+    refetchInterval: 60 * 1000,
     refetchIntervalInBackground: false,
   });
 

@@ -10,7 +10,7 @@ import SaleContents from './components/ledger/SaleContents';
 import { fetchSaleItems } from './services/saleItems';
 import { useListPlace } from './hooks/useListPlace';
 import { activatableRow } from './hooks/rowActivation';
-import { buttonClass, TableSkeleton } from './components/ui';
+import { Badge, buttonClass, TableSkeleton } from './components/ui';
 
 const SHOWROOM_PAGE_SIZE = 20;
 
@@ -77,7 +77,8 @@ export default function OwnerShowroom() {
           .from('bills')
           .select('total_amount')
           .eq('location', 'Store')
-          .or('status.eq.showroom_pending,payment_method.eq.SHOWROOM,status.eq.showroom');
+          .or('status.eq.showroom_pending,payment_method.eq.SHOWROOM,status.eq.showroom')
+          .neq('status', 'voided'); // returned to the store
         if (shopId) q = q.eq('shop_id', shopId);
         const { data, error } = await q.order('created_at', { ascending: false }).order('id').range(from, from + PAGE - 1);
         if (error) throw error;
@@ -95,6 +96,7 @@ export default function OwnerShowroom() {
         <ShowroomDetailsView
           bill={selectedBill}
           onBack={() => setSelectedBill(null)}
+          onChanged={setSelectedBill}
         />
       </div>
     );
@@ -154,7 +156,10 @@ export default function OwnerShowroom() {
                       <td className="block p-0 border-none">
                         <div className="flex justify-between items-center gap-2 mb-1.5">
                           <p className="text-xs font-semibold text-[var(--text-secondary)] min-w-0">{formatDateTime(bill.created_at).full}</p>
-                          <p className="shrink-0 text-base font-bold text-[var(--text-primary)] tabular-nums">₹{formatINR(Number(bill.total_amount), 2)}</p>
+                          <p className="shrink-0 flex items-center gap-2 text-base font-bold text-[var(--text-primary)] tabular-nums">
+                            {bill.status === 'voided' && <Badge tone="error">RETURNED</Badge>}
+                            <span className={bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : ''}>₹{formatINR(Number(bill.total_amount), 2)}</span>
+                          </p>
                         </div>
                         <SaleContents bill={bill} lines={sentItems?.[bill.id]} isLoading={isLoadingItems} failed={itemsFailed} />
                       </td>
@@ -175,7 +180,8 @@ export default function OwnerShowroom() {
                       </td>
                       <td className="py-4 px-6 text-sm font-bold text-center align-middle tabular-nums" style={{ color: 'var(--text-primary)' }}>
                         <div className="flex items-center justify-center gap-2">
-                          <span>₹{formatINR(Number(bill.total_amount), 2)}</span>
+                          {bill.status === 'voided' && <Badge tone="error">RETURNED</Badge>}
+                          <span className={bill.status === 'voided' ? 'line-through text-[var(--text-tertiary)]' : ''}>₹{formatINR(Number(bill.total_amount), 2)}</span>
                           <ChevronRight className="w-4 h-4 text-[var(--text-tertiary)] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity" />
                         </div>
                       </td>

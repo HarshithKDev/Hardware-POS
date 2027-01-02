@@ -10,6 +10,8 @@ import { usePhoneLayout, useTwoColumnCards, inPairs } from './hooks/useMediaQuer
 import { ilikeAny, debounce, useSessionState, formatINR, stockUnit } from './utils';
 import { STORE_LOW_STOCK_THRESHOLD, WAREHOUSE_LOW_STOCK_THRESHOLD, INV_PER_PAGE, STALE_TIME_5MIN } from './constants';
 import { getInventoryByQuery, getLocalCategories, setLocalCategories, getLocalSubcategories, setLocalSubcategories, savedListSeed } from './services/db';
+import { stockBatches, hasBatchBreakdown } from './services/batchStock';
+import { BatchHoverCard, BatchStockList } from './components/BatchStockBreakdown';
 import PageTitleReset from './components/PageTitleReset';
 import { staffTabsForRole, splitStaffBar } from './services/staffRole';
 import { useDialogFocus } from './hooks/useDialogFocus';
@@ -481,25 +483,21 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
   const paginatedInventory = useMemo(() => inventoryData?.pages.flatMap(page => page.items) || [], [inventoryData]);
 
-  const expandedRows = useMemo(() => {
-    return paginatedInventory.flatMap(item => {
-      const activeBatches = (item.batches || []).filter(b => b.is_active !== false);
-      if (activeBatches.length === 0) {
-        return [{ item, batch: null, batchIndex: 0, totalBatches: 1 }];
-      }
-      const sorted = [...activeBatches].sort((a, b) => {
-        const an = Number(a.batch_number ?? 0);
-        const bn = Number(b.batch_number ?? 0);
-        return an - bn;
-      });
-      return sorted.map((batch, idx) => ({
-        item,
-        batch,
-        batchIndex: idx,
-        totalBatches: sorted.length,
-      }));
-    });
-  }, [paginatedInventory]);
+  // One row per item: its batches are added up, and listed under it (phones) or when pointed at
+  const itemRows = useMemo(() => paginatedInventory.map(item => {
+    const batches = stockBatches(item, 'stock_store');
+    // What a customer is charged now: batches that are sold out don't count
+    const left = batches.filter(b => b.qty > 0);
+    const prices = (left.length > 0 ? left : batches).map(b => b.mrp);
+    const low = prices.length > 0 ? Math.min(...prices) : Number(item.price ?? 0);
+    const high = prices.length > 0 ? Math.max(...prices) : low;
+    return {
+      item,
+      batchText: batches.length === 0 ? '' : batches.length === 1 ? `#${String(batches[0].no).padStart(2, '0')}` : `${batches.length} batches`,
+      mrp: low === high ? `₹${formatINR(low, 2)}` : `₹${formatINR(low, 2)} – ₹${formatINR(high, 2)}`,
+    };
+  }), [paginatedInventory]);
+  const [batchHover, setBatchHover] = useState(null);
 
   // The product list is read from this device's local copy. When the background download
   // finishes (first login on a device, or new/changed items), show the fresh, complete list.
@@ -516,7 +514,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
 
   const isPhone = usePhoneLayout();
   const twoColumns = useTwoColumnCards();
-  const cardRows = useMemo(() => (twoColumns ? inPairs(expandedRows) : expandedRows.map(r => [r])), [expandedRows, twoColumns]);
+  const cardRows = useMemo(() => (twoColumns ? inPairs(itemRows) : itemRows.map(r => [r])), [itemRows, twoColumns]);
   // Phones: the dropdown filters and sorting open with the Filter button next to the search box
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [lowFiltersOpen, setLowFiltersOpen] = useState(false);
@@ -549,9 +547,17 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         }}
       />
     )),
-    TableRow: (props) => (
+    TableRow: ({ item: row, ...props }) => (
       <tr
         {...props}
+        // The batches of an item kept in more than one show while it is pointed at or focused
+        {...(row && hasBatchBreakdown(row.item, 'stock_store') ? {
+          tabIndex: 0,
+          onMouseEnter: (e) => setBatchHover({ item: row.item, field: 'stock_store', rect: e.currentTarget.getBoundingClientRect() }),
+          onMouseLeave: () => setBatchHover(null),
+          onFocus: (e) => setBatchHover({ item: row.item, field: 'stock_store', rect: e.currentTarget.getBoundingClientRect() }),
+          onBlur: () => setBatchHover(null),
+        } : {})}
         className={`transition-colors hover:bg-[var(--bg-hover)] text-center ${props.className || ''}`}
         style={{
           ...props.style,
@@ -746,11 +752,11 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
         ) : paginatedInventory.length === 0 ? (
           <EmptyState message="No items found." />
         ) : isPhone ? (
-          // Phones: one card per item/batch instead of a squeezed 5-column table
+          // Phones: one card per item instead of a squeezed 5-column table
           <Virtuoso
             key={twoColumns ? 'pairs' : 'single'} // start fresh when the phone is turned: the rows are different
             data={cardRows}
-            computeItemKey={(index, [row]) => `${row.item.id}-${row.batch?.batch_number ?? row.batchIndex ?? 'single'}`}
+            computeItemKey={(index, [row]) => row.item.id || row.item.barcode}
             style={{ height: '100%', width: '100%' }}
             defaultItemHeight={76}
             increaseViewportBy={{ top: 300, bottom: 300 }}
@@ -758,22 +764,21 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             components={{ Footer: () => (isFetchingNextPage ? <div className="py-3 text-center text-xs font-semibold text-[var(--text-tertiary)]">Loading more…</div> : null) }}
             itemContent={(index, row) => (
               <div className={twoColumns ? 'grid grid-cols-2 [&>*:first-child]:border-r [&>*:first-child]:border-r-[var(--border-medium)]' : ''}>
-              {row.map(({ item, batch, batchIndex }) => {
-              const batchNum = batch ? String(batch.batch_number || batchIndex + 1).padStart(2, '0') : null;
-              const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
-              const stockStore = batch ? Number(batch.stock_store ?? 0) : Number(item.stock_store ?? 0);
-              const stockWarehouse = batch ? Number(batch.stock_warehouse ?? 0) : Number(item.stock_warehouse ?? 0);
+              {row.map(({ item, batchText, mrp }) => {
+              const stockStore = Number(item.stock_store ?? 0);
+              const stockWarehouse = Number(item.stock_warehouse ?? 0);
               // Red when the product's total stock is below its own minimum (same rule as the low-stock list)
               const lowStore = isLowStore(item);
               const lowWarehouse = isLowWarehouse(item);
               return (
-                <div key={`${item.id}-${batchNum ?? 'single'}`} className="flex items-start justify-between gap-3 px-3.5 py-3 border-b border-b-[var(--border-medium)]">
+                <div key={item.id || item.barcode} className="px-3.5 py-3 border-b border-b-[var(--border-medium)]">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-snug break-words text-[var(--text-primary)]">{item.name}</p>
                     <p className="mt-1 text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
                       <span className="font-mono text-[var(--color-accent)]">{item.barcode}</span>
-                      {batchNum && <span> · Batch #{batchNum}</span>}
-                      <span> · MRP ₹{formatINR(mrp, 2)}</span>
+                      {batchText && <span> · {batchText.startsWith('#') ? `Batch ${batchText}` : batchText}</span>}
+                      <span> · MRP {mrp}</span>
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -784,6 +789,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                     )}
                   </div>
                 </div>
+                {hasBatchBreakdown(item, 'stock_store') && <div className="mt-2"><BatchStockList item={item} field="stock_store" /></div>}
+                </div>
               );
               })}
               </div>
@@ -791,8 +798,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           />
         ) : (
           <TableVirtuoso
-            data={expandedRows}
-            computeItemKey={(index, row) => `${row.item.id}-${row.batch?.batch_number ?? row.batchIndex ?? 'single'}`}
+            data={itemRows}
+            computeItemKey={(index, row) => row.item.id || row.item.barcode}
             useWindowScroll={false}
             style={{ height: '100%', width: '100%' }}
             className="overflow-x-hidden"
@@ -800,7 +807,7 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
             // Render a first screenful straight away (also lets tests without a real screen see rows).
             // Must stay below the page size: at the full row count the list never reports reaching
             // the end, so further products were never loaded.
-            initialItemCount={Math.min(expandedRows.length, 30)}
+            initialItemCount={Math.min(itemRows.length, 30)}
             increaseViewportBy={{ top: 300, bottom: 300 }}
             fixedHeaderContent={fixedHeaderContent}
             components={tableComponents}
@@ -809,23 +816,21 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
                 fetchNextPage();
               }
             }}
-            itemContent={(index, { item, batch, batchIndex }) => {
-              const batchNum = batch ? String(batch.batch_number || batchIndex + 1).padStart(2, '0') : null;
-              const mrp = batch ? Number(batch.selling_price ?? item.price ?? 0) : Number(item.price ?? 0);
-              const stockStore = batch ? Number(batch.stock_store ?? 0) : Number(item.stock_store ?? 0);
-              const stockWarehouse = batch ? Number(batch.stock_warehouse ?? 0) : Number(item.stock_warehouse ?? 0);
+            itemContent={(index, { item, batchText, mrp }) => {
+              const stockStore = Number(item.stock_store ?? 0);
+              const stockWarehouse = Number(item.stock_warehouse ?? 0);
               const lowStore = isLowStore(item);
               const lowWarehouse = isLowWarehouse(item);
               return (
                 <>
                   <td className="font-mono p-1.5 md:p-3 font-semibold tracking-wider truncate align-middle" style={{ color: 'var(--color-accent)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{item.barcode}</td>
-                  <td className="p-1.5 md:p-3 align-middle font-semibold" style={{ color: batchNum ? 'var(--text-secondary)' : 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)', letterSpacing: '0.04em', fontSize: '0.75rem' }}>
-                    {batchNum ? `#${batchNum}` : '—'}
+                  <td className="p-1.5 md:p-3 align-middle font-semibold" style={{ color: batchText ? 'var(--text-secondary)' : 'var(--text-tertiary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)', letterSpacing: '0.04em', fontSize: '0.75rem' }}>
+                    {batchText || '—'}
                   </td>
                   <td className="p-1.5 md:p-3 font-medium leading-tight break-words align-middle text-center" style={{ color: 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>
                     {item.name}
                   </td>
-                  <td className="p-1.5 md:p-3 align-middle font-semibold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>₹{formatINR(mrp, 2)}</td>
+                  <td className="p-1.5 md:p-3 align-middle font-semibold tabular-nums" style={{ borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}>{mrp}</td>
                   {!isWarehouseDisabled && (
                     <td className="p-1.5 md:p-3 font-bold align-middle" style={{ color: lowWarehouse ? 'var(--color-error)' : 'var(--text-primary)', borderRight: '1px solid var(--border-medium)', borderBottom: '1px solid var(--border-medium)' }}><StockQty value={stockWarehouse} unit={item.unit} /></td>
                   )}
@@ -836,6 +841,8 @@ export default function WorkerDashboardView({ isBillable = true, staffRole = nul
           />
         )}
       </div>
+
+      {batchHover && !isPhone && <BatchHoverCard {...batchHover} />}
 
       {lowStockModal.isOpen && createPortal(
         <div

@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { cleanName } from './services/batchStock';
 import { getPerformedBy, unitText } from './utils';
 import { supabase } from './supabaseClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -124,7 +125,7 @@ export default function OwnerCatalog() {
           id: generateId(),
           shop_id: shopId,
           barcode: currentBarcode,
-          name: itemData.name,
+          name: cleanName(itemData.name),
           category: itemData.category || null,
           sub_category: itemData.sub_category || null,
           description: itemData.description?.trim() || null,
